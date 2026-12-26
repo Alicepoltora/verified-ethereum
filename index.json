@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM WHIR rotated basis/stack pairing is exact: dotA of basisTableA and stackTableA equals basisNat against the natural stack (formal)",
       "targets": "LeanVM.Parameters.E LeanVM.Prover.ClaimDesc LeanVM.Parameters.K LeanVM.Prover.dotA LeanVM.Prover.basisTableA LeanVM.Prover.stackTableA LeanVM.Prover.basisNat NPow.toPow Monoid.toNPow LeanVM.Parameters.ofK LeanVM.Parameters.instZeroK lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5680-33c56db0f10c-9a8cae46ff88.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51989804900",
-      "updatedAt": "2026-12-26T21:10:41.378Z",
+      "updatedAt": "2026-12-26T21:10:47.850Z",
       "commentId": 8091263503,
       "githubAuthorId": 279905927,
       "prCreatedAt": "2026-12-26T10:54:28Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T21:10:47.850Z"
     },
     {
       "id": "pr-5678-3136f5dc03ed-ba3f682a5c25",
