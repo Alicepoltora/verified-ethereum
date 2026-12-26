@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM verifier blockForm evaluates to the prover's tableTabA leaves: executed rows exact, padding rows 1, leaf product (formal)",
       "targets": "LeanVM.Parameters.K LeanVM.Parameters.E LeanVM.Protocol.Verifier.BusBlock LeanVM.Prover.tableTabA NPow.toPow Monoid.toNPow LeanVM.Protocol.Verifier.BusBlock.logRows LeanVM.Parameters.instZeroE LeanVM.Protocol.Verifier.BusBlock.rows",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5700-4d3a702f15a4-29c06114d220.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T22:46:42.965Z",
+      "updatedAt": "2026-12-26T22:46:50.865Z",
       "commentId": 8104509890,
       "githubAuthorId": 189799993,
       "prCreatedAt": "2026-12-26T12:36:15Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T22:46:50.865Z"
     },
     {
       "id": "pr-5693-7601f89019dc-c8ba3ba53e27",
