@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 Collatz (Syracuse) step exact frontier: 9-instruction branchless parity select, unique fixed point, increase/decrease dichotomy (formal)",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrZr MachineData.regs RegOrZr.X0 Operation.interp Operation.AND_i RegOrSp.X1 ConstExpr.int64 Int64.instOfNat Operation.SUB_s RegOrZr.X2 RegOrZr.low XRegOrXzr.XZR RegOrZr.X1 ShiftType.LSL",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5619-26b6d31c3e6a-0895ba9cc918.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51976979537",
-      "updatedAt": "2026-12-26T17:39:31.060Z",
+      "updatedAt": "2026-12-26T17:39:37.493Z",
       "commentId": 8086089920,
       "githubAuthorId": 100896703,
       "prCreatedAt": "2026-12-26T05:59:55Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T17:39:37.493Z"
     },
     {
       "id": "pr-5617-40c44a9fbcb3-220a181b6549",
