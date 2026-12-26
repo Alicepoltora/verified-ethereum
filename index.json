@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM BF64.clmulStep exact frontier: no-op iff bit clear or b = 0, exact bit-flip window (formal)",
       "targets": "BF64.clmulStep",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5622-fb730239497c-cf180fc23253.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51984647912",
-      "updatedAt": "2026-12-26T17:49:29.314Z",
+      "updatedAt": "2026-12-26T17:49:37.419Z",
       "commentId": 8086176579,
       "githubAuthorId": 318156755,
       "prCreatedAt": "2026-12-26T06:04:03Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T17:49:37.419Z"
     },
     {
       "id": "pr-5479-5ffa8fc76f85-0bdc82ca1d3f",
