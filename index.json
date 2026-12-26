@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 packed BCD decimal-add adjust exact frontier: digit carries, packed byte, +6 adjust identity",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrZr MachineData.regs RegOrZr.X1 RegOrZr.X2 RegOrZr.X3 RegOrZr.X4 RegOrZr.X5 RegOrZr.X6 Operation.interp Operation.ADD_s RegOrZr.X7 Int64.instOfNat ShiftType.LSL RegOrZr.X13 Operation.UDIV RegOrZr.X8",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5592-cdd0f6164b6f-d29275baa2d5.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51956268643",
-      "updatedAt": "2026-12-26T15:37:56.813Z",
+      "updatedAt": "2026-12-26T15:38:04.058Z",
       "commentId": 8084735835,
       "githubAuthorId": 322333115,
       "prCreatedAt": "2026-12-26T04:40:11Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T15:38:04.058Z"
     },
     {
       "id": "pr-5583-a1247bc467fa-d6355db9abf0",
