@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 operation unchecked classification frontier: Operation/operand census (formal)",
       "targets": "MemWidth.W8 MemWidth.W16 MemWidth.W32 MemWidth.W64 RegWidth.W32 RegWidth.W64 RegWidth.bits RegWidth.bytes ExtendType.UXTB ExtendType.SXTB ExtendType.UXTH ExtendType.SXTH ExtendType.UXTW ExtendType.SXTW ExtendType.UXTX ExtendType.SXTX",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5668-ae7d763f9ba0-9e389929aed8.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51989804900",
-      "updatedAt": "2026-12-26T20:06:45.334Z",
+      "updatedAt": "2026-12-26T20:06:52.351Z",
       "commentId": 8089938865,
       "githubAuthorId": 280343319,
       "prCreatedAt": "2026-12-26T09:37:37Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T20:06:52.351Z"
     },
     {
       "id": "pr-5666-cf9ccb19808a-9d00e7f57849",
