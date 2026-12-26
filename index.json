@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM Elf64 resolveGotSlot certifies RELRO GOT slot while RELATIVE rela rewrites writable RELRO phdr p_type",
       "targets": "NativeRustc.Binary.Elf64.File NativeRustc.Binary.Elf64.Ehdr.eType NativeRustc.Binary.Elf64.File.ehdr NativeRustc.Binary.Elf64.ET_DYN NativeRustc.Binary.Elf64.File.lazyBindWords NativeRustc.Binary.Elf64.File.inRelro",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5579-e07051c7b8da-1b87fe9e18bc.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51956268643",
-      "updatedAt": "2026-12-26T16:23:19.487Z",
+      "updatedAt": "2026-12-26T16:23:28.207Z",
       "commentId": 8083542184,
       "githubAuthorId": 279906407,
       "prCreatedAt": "2026-12-26T03:29:44Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T16:23:28.207Z"
     },
     {
       "id": "pr-5580-d95eb2059899-91531af16598",
