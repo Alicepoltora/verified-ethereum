@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 quadratic-probing triangular-offset exact frontier: add/mul/lsr/add/and visits every table slot exactly once (formal)",
       "targets": "Reg64s.getRegOrZr MachineData.regs RegWidth.W64 RegOrZr.low XRegOrXzr.reg XReg.X0 XReg.X1 XReg.X3 NPow.toPow Monoid.toNPow Operation.interp Operation.ADD_e RegOrSp.low XRegOrSp.reg XReg.X2 ExtOrImmReg.imm ConstExpr.int64 Int64.instOfNat",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5677-d0527bdccf13-296fca63d61c.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51989804900",
-      "updatedAt": "2026-12-26T21:05:28.404Z",
+      "updatedAt": "2026-12-26T21:05:35.108Z",
       "commentId": 8091142631,
       "githubAuthorId": 280220303,
       "prCreatedAt": "2026-12-26T10:47:44Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T21:05:35.108Z"
     },
     {
       "id": "pr-5688-8d3b128d320c-42e7b45d91c5",
