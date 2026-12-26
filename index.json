@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 Fletcher-255 byte step frontier: ADD/UDIV/MSUB chain with W7=255 is exact mod-255 checksum update, recoverable, fixed iff a=0 and d in {0,255}",
       "targets": "RegWidth.type RegWidth.W32 Reg64s.getRegOrZr MachineData.regs RegOrZr.W0 RegOrZr.W1 RegOrZr.W2 RegOrZr.W7 Operation.interp Operation.ADD_s RegOrZr.W3 Int64.instOfNat ShiftType.LSL Operation.UDIV RegOrZr.W4 Operation.MSUB RegOrZr.W5",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5694-a15cf43c59be-2c40654acc9d.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T22:29:38.101Z",
+      "updatedAt": "2026-12-26T22:29:45.195Z",
       "commentId": 8104428577,
       "githubAuthorId": 280562920,
       "prCreatedAt": "2026-12-26T11:57:29Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T22:29:45.195Z"
     },
     {
       "id": "pr-5705-3bf8a35a1a16-2e4ed644ae6f",
