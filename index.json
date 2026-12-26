@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 RegOrSp write exact frontier: readback, W32 zero-extend vs W64 truncate, frame, identity iff (formal)",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrSp Reg64s.setRegOrSp RegOrSp.low RegWidth.W32 Reg64s.getRegOrSp64 MemWidth.bits instToExprRegWidth.toExpr MemWidth.W32 MemWidth.W64 Reg64s XRegOrSp lambda RegWidth MemWidth",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5712-b8889d66d466-212e845fa14a.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52016895136",
-      "updatedAt": "2026-12-26T23:26:23.091Z",
+      "updatedAt": "2026-12-26T23:26:30.053Z",
       "commentId": 8095848233,
       "githubAuthorId": 354909917,
       "prCreatedAt": "2026-12-26T14:52:11Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T23:26:30.053Z"
     },
     {
       "id": "pr-5710-4a463af7ac3f-aa76c779d041",
