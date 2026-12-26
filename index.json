@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM KECCAK input words exact ends: 13 flag bits first, part_b/part_a low limbs last (formal)",
       "targets": "LeanVM.Semantics.KeccakState LeanVM.Protocol.Verifier.keccakFlagCount LeanVM.Protocol.Verifier.inputWords lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5697-18a0bc1bd1cf-47ebd0e4f1eb.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T22:03:46.270Z",
+      "updatedAt": "2026-12-26T22:03:52.464Z",
       "commentId": 8092642536,
       "githubAuthorId": 283515511,
       "prCreatedAt": "2026-12-26T12:11:42Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T22:03:52.464Z"
     },
     {
       "id": "pr-5687-540684d3c0e2-9a39dd5f570f",
