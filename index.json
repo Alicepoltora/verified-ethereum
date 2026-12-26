@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 Speck128 round exact frontier: five-instruction EXTR/ADD/EOR sequence is the ARX round bijection (formal)",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrZr MachineData.regs RegOrZr.X0 RegOrZr.X1 RegOrZr.X2 MemWidth.bits instToExprRegWidth.toExpr MemWidth.W32 MemWidth.W64 Operation.interp Operation.EXTR RegOrZr.X3 Operation.ADD_s Int64.instOfNat",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5666-cf9ccb19808a-9d00e7f57849.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51989804900",
-      "updatedAt": "2026-12-26T20:04:56.847Z",
+      "updatedAt": "2026-12-26T20:05:02.712Z",
       "commentId": 8089780143,
       "githubAuthorId": 280403791,
       "prCreatedAt": "2026-12-26T09:30:20Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T20:05:02.712Z"
     },
     {
       "id": "pr-5668-ae7d763f9ba0-9e389929aed8",
