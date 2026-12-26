@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM sumcheck round reconstruction exact: guest batching polynomial is the verifier plain quadratic message, omitted coefficient forced in both modes (formal)",
       "targets": "LeanVM.Parameters.E LeanVM.Guest.Batch.sumcheckRoundPolynomial LeanVM.Protocol.Verifier.polyEval LeanVM.Parameters.instAddE LeanVM.Parameters.instOneE LeanVM.Parameters.instZeroE LeanVM.Protocol.Verifier.sumE LeanVM.Parameters.instMulE",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5648-f461383944d9-a6521248c97f.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51984647912",
-      "updatedAt": "2026-12-26T19:13:52.245Z",
+      "updatedAt": "2026-12-26T19:13:59.060Z",
       "commentId": 8087904484,
       "githubAuthorId": 280397816,
       "prCreatedAt": "2026-12-26T07:43:30Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T19:13:59.060Z"
     },
     {
       "id": "pr-5647-d38a13eb35d3-eb75bb3bcb2e",
