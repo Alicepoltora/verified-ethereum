@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 ceiling-division exact frontier: udiv/msub/cmp/cinc ne leaves ceil(a/b), quotient iff b divides a, zero divisor frontier (formal)",
       "targets": "Kraken.Directive.instr RegWidth.W64 Operation.UDIV RegOrZr.low XRegOrXzr.reg XReg.X2 XReg.X0 XReg.X1 Operation.MSUB XReg.X3 Operation.SUBS_e XRegOrXzr.XZR RegOrSp.low XRegOrSp.reg ExtOrImmReg.imm ConstExpr.int64 Int64.instOfNat ImmShift.S0",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5675-044376cc20db-a031324f345a.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51989804900",
-      "updatedAt": "2026-12-26T20:30:46.326Z",
+      "updatedAt": "2026-12-26T20:30:51.692Z",
       "commentId": 8091006440,
       "githubAuthorId": 109879760,
       "prCreatedAt": "2026-12-26T10:39:46Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T20:30:51.692Z"
     },
     {
       "id": "pr-5674-54f6e8fbcf21-4a9e682c200f",
