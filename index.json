@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 HIGHT F0/F1 exact frontier: SWAR shifted-EOR sequences, bijective with exact fixed-point sets (formal)",
       "targets": "RegWidth.type RegWidth.W32 Reg64s.getRegOrZr MachineData.regs RegOrZr.W0 Operation.interp Operation.EOR_s RegOrZr.W3 RegOrZr.WZR Int64.instOfNat ShiftType.ROR Reg64s.setRegOrZr MachineData.status MachineData.dmem Labels Int64 MachineData",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5641-34187df30928-5b55ae14caa7.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51984647912",
-      "updatedAt": "2026-12-26T19:04:09.364Z",
+      "updatedAt": "2026-12-26T19:04:16.781Z",
       "commentId": 8087158075,
       "githubAuthorId": 280228025,
       "prCreatedAt": "2026-12-26T07:01:16Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T19:04:16.781Z"
     },
     {
       "id": "pr-5647-d38a13eb35d3-eb75bb3bcb2e",
