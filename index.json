@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM RustcIngest parseData reads a data word label difference as one label: .long .Lend-.Lstart names a label no line can define (formal)",
       "targets": "Ingest.Datum Ingest.parseData Ingest.Datum.word lambda long Lend Lstart Name Ingest labelOf",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5560-7b9ef32e7ed7-7ca8668ebd6c.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51932942816",
-      "updatedAt": "2026-12-26T12:57:19.459Z",
+      "updatedAt": "2026-12-26T12:57:26.316Z",
       "commentId": 8081739267,
       "githubAuthorId": 56746534,
       "prCreatedAt": "2026-12-26T01:49:29Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T12:57:26.316Z"
     },
     {
       "id": "pr-5559-25c9f6715122-8528044e5208",
