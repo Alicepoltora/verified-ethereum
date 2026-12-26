@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM logSize-0 sole-instruction zero-step valid execution: soundness/completeness degenerate frontier, committed size 50764 (formal)",
       "targets": "LeanVM.Semantics.LeanIsaInstruction LeanVM.Semantics.PublicInput LeanVM.Semantics.LeanIsaProgram LeanVM.Semantics.Execution LeanVM.Semantics.LeanIsaProgram.logSize LeanVM.Semantics.LeanIsaProgram.instructions",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5704-2b430bb2256b-9688f1600d12.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T22:24:51.195Z",
+      "updatedAt": "2026-12-26T22:24:57.375Z",
       "commentId": 8093682459,
       "githubAuthorId": 282214097,
       "prCreatedAt": "2026-12-26T13:01:33Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T22:24:57.375Z"
     },
     {
       "id": "pr-5703-3b7f6dce8ffe-a1c4ae778c9f",
