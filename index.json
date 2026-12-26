@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM public-input binding: distinct digests agree on the three limb lines at at most one challenge (sharp 2^-192 floor, locus in K) (formal)",
       "targets": "LeanVM.Protocol.Digest256 LeanVM.Parameters.E LeanVM.Protocol.Verifier.multilinearEval LeanVM.Parameters.ofK LeanVM.Parameters.E.limb LeanVM.Protocol.KeccakHash.digestHalves LeanVM.Parameters.IsInK lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5621-b5bb6c476dc7-1b4b3341b657.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51976979537",
-      "updatedAt": "2026-12-26T17:41:46.916Z",
+      "updatedAt": "2026-12-26T17:41:53.872Z",
       "commentId": 8086174326,
       "githubAuthorId": 280257256,
       "prCreatedAt": "2026-12-26T06:03:41Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T17:41:53.872Z"
     },
     {
       "id": "pr-5619-26b6d31c3e6a-0895ba9cc918",
