@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 MMIX LCG two-step exact frontier: madd/madd is a bijection with explicit inverse and no cycle of length dividing two (formal)",
       "targets": "Reg64s.getRegOrZr MachineData.regs RegWidth.W64 RegOrZr.low XRegOrXzr.reg XReg.X0 XReg.X1 XReg.X2 Operation.interp Operation.MADD Reg64s.setRegOrZr MachineData.status MachineData.dmem Labels MachineData Int64 Effects lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5631-0b12d0124e0a-672048fd5603.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51984647912",
-      "updatedAt": "2026-12-26T18:20:13.409Z",
+      "updatedAt": "2026-12-26T18:20:20.799Z",
       "commentId": 8086441929,
       "githubAuthorId": 280220303,
       "prCreatedAt": "2026-12-26T06:19:57Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T18:20:20.799Z"
     },
     {
       "id": "pr-5630-9095a007889c-a281c2df1675",
