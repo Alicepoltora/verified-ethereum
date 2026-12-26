@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 parser accepts bare Wm register-offset index: ldr x0, [x1, w2] elaborates as uxtw",
       "targets": "Kraken.Directive.instr RegWidth.W64 Operation.LDR RegOrZr.low XRegOrXzr.reg XReg.X0 AddrOrLit.addr RegOrSp.low XRegOrSp.reg XReg.X1 AddrOff.reg RegWidth.W32 XReg.X2 MemExtendType.UXTW MemExtendAmount.E0 RegOrZr.X0 RegOrSp.X1 RegOrZr.W2",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5633-a32e70dbd4fd-b51e9996bb54.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51984647912",
-      "updatedAt": "2026-12-26T18:25:23.364Z",
+      "updatedAt": "2026-12-26T18:25:30.168Z",
       "commentId": 8086707706,
       "githubAuthorId": 318123272,
       "prCreatedAt": "2026-12-26T06:34:23Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T18:25:30.168Z"
     },
     {
       "id": "pr-5630-9095a007889c-a281c2df1675",
