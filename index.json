@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM RustcIngest parseData rejects the .zero fill operand: .zero 4,255 is bad .zero, .zero 4 ingests four zero bytes (formal)",
       "targets": "Ingest.Datum Ingest.parseData Ingest.Datum.bytes lambda zero Ltable bad",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5673-7cba17e21c98-c3c911ef4907.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51989804900",
-      "updatedAt": "2026-12-26T20:25:58.315Z",
+      "updatedAt": "2026-12-26T20:26:06.170Z",
       "commentId": 8090325753,
       "githubAuthorId": 56746534,
       "prCreatedAt": "2026-12-26T10:01:56Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T20:26:06.170Z"
     },
     {
       "id": "pr-5670-a46126e2f9fb-f24a0c28a839",
