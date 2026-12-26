@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanvm-monad-morphism-transport-exact-frontier: monad-morphism transport of absorbWith/keccak256With/mapM is functorial, both laws sharp (formal)",
       "targets": "LeanVM.Semantics.KeccakState LeanVM.Protocol.KeccakHash.absorbWith LeanVM.Protocol.Digest256 LeanVM.Protocol.KeccakHash.keccak256With Alternative.toApplicative LawfulMonad lambda StateM",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5676-5e4f2e58c932-e12a409455b8.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51989804900",
-      "updatedAt": "2026-12-26T20:50:01.061Z",
+      "updatedAt": "2026-12-26T20:50:07.008Z",
       "commentId": 8091066275,
       "githubAuthorId": 280417158,
       "prCreatedAt": "2026-12-26T10:42:53Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T20:50:07.008Z"
     },
     {
       "id": "pr-5680-33c56db0f10c-9a8cae46ff88",
