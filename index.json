@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 Bresenham line-drawing step exact frontier: carry crossing test, sharp threshold, invariant and error conservation (formal)",
       "targets": "RegWidth.W32 RegOrZr.low XRegOrXzr.reg XReg.X0 XReg.X1 XReg.X2 XReg.X3 XReg.X4 XReg.X5 Reg64s.getRegOrZr MachineData.regs Operation.interp Operation.ADD_s Int64.instOfNat ShiftType.LSL Operation.SUBS_s Operation.CSEL CondCode.CS",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5684-a46d141af8be-3af53813eddd.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T21:22:21.967Z",
+      "updatedAt": "2026-12-26T21:22:27.847Z",
       "commentId": 8091925986,
       "githubAuthorId": 280255806,
       "prCreatedAt": "2026-12-26T11:18:49Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T21:22:27.847Z"
     },
     {
       "id": "pr-5479-5ffa8fc76f85-0bdc82ca1d3f",
