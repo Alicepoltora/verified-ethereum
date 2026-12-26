@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Exactly which sampled rows recover the leanVM additive NTT message for every twiddle table?",
       "targets": "LeanVM.Parameters.K NPow.toPow Monoid.toNPow LeanVM.Prover.ntt LeanVM.Parameters.instZeroK lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5714-443cf09e0148-058013fa3f5a.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52016895136",
-      "updatedAt": "2026-12-26T23:28:59.395Z",
+      "updatedAt": "2026-12-26T23:29:04.800Z",
       "commentId": 8096046565,
       "githubAuthorId": 69322289,
       "prCreatedAt": "2026-12-26T15:00:44Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T23:29:04.800Z"
     },
     {
       "id": "pr-5709-271637546269-938c4ab41412",
