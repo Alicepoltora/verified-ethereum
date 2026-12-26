@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 CORDIC rotation-mode step exact frontier: sign-chosen direction, norm gain two and residual contraction (formal)",
       "targets": "RegWidth.W32 RegOrZr.low XRegOrXzr.reg XReg.X0 XReg.X1 XReg.X2 XReg.X3 XReg.X4 XReg.X5 XReg.X6 Reg64s.getRegOrZr MachineData.regs Operation.interp Operation.SUBS_s XRegOrXzr.XZR Int64.instOfNat ShiftType.LSL Operation.CSNEG CondCode.MI",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5710-4a463af7ac3f-aa76c779d041.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52016895136",
-      "updatedAt": "2026-12-26T23:24:35.172Z",
+      "updatedAt": "2026-12-26T23:24:41.422Z",
       "commentId": 8094918660,
       "githubAuthorId": 280255806,
       "prCreatedAt": "2026-12-26T14:05:39Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T23:24:41.422Z"
     },
     {
       "id": "pr-5723-07300f00a028-63b4d67631f7",
