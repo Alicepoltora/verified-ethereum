@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 branchless hex-digit encode exact frontier: and/cmp/add/add/csel maps low nibble to ASCII 0-9/A-F, fiber and decode exact (formal)",
       "targets": "RegWidth.type RegWidth.W32 Reg64s.getRegOrZr MachineData.regs RegOrZr.W1 Operation.interp Operation.AND_i RegOrSp.W0 ConstExpr.int64 Int64.instOfNat Operation.SUBS_e RegOrZr.WZR ExtOrImmReg.imm ImmShift.S0 Operation.ADD_e RegOrSp.W2",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5632-c4899b0396b8-81277863e452.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51984647912",
-      "updatedAt": "2026-12-26T18:22:33.814Z",
+      "updatedAt": "2026-12-26T18:22:43.514Z",
       "commentId": 8086551919,
       "githubAuthorId": 153964677,
       "prCreatedAt": "2026-12-26T06:24:38Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T18:22:43.514Z"
     },
     {
       "id": "pr-5631-0b12d0124e0a-672048fd5603",
