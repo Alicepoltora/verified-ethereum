@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM DecodeX64 rejects every non-scalar/system x86-64 class: VEX/EVEX/SSE/x87/syscall/LOCK/segment/addr32 error at every pc (formal)",
       "targets": "NativeRustc.Binary.Elf64.readU8 NativeRustc.Binary.X64.decodeX64Instr lambda Instr",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5561-913237ee8a37-f6e386637220.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51932942816",
-      "updatedAt": "2026-12-26T12:59:12.544Z",
+      "updatedAt": "2026-12-26T12:59:17.758Z",
       "commentId": 8081833018,
       "githubAuthorId": 346147193,
       "prCreatedAt": "2026-12-26T01:54:33Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T12:59:17.758Z"
     },
     {
       "id": "pr-5560-7b9ef32e7ed7-7ca8668ebd6c",
