@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM executor loop least-budget exact frontier: sub-least is exactly stepLimit, supra-least identical, sharp 0-vs-1 witness (formal)",
       "targets": "LeanVM.Prover.Exec.Ctx LeanVM.Prover.Exec.St LeanVM.Prover.Exec.Fault LeanVM.Prover.Exec.loop LeanVM.Prover.Exec.Fault.stepLimit LeanVM.Prover.Exec.Op LeanVM.Prover.Exec.Op.set LeanVM.Parameters.E LeanVM.Parameters.instZeroE",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5727-0548bf0c8e9f-c5d466886700.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52016895136",
-      "updatedAt": "2026-12-26T23:54:46.931Z",
+      "updatedAt": "2026-12-26T23:54:52.835Z",
       "commentId": 8097359310,
       "githubAuthorId": 64903752,
       "prCreatedAt": "2026-12-26T16:06:23Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T23:54:52.835Z"
     },
     {
       "id": "pr-5726-a4ea4aedf024-f2f2927ea565",
