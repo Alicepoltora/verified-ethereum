@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "CostMachine budget bypass: input/output copy unbounded-limb Nat at flat price 1, budget 3 outputs N+1 limbs for all N (formal)",
       "targets": "LeanVM.CostMachine.output LeanVM.CostMachine.Instruction LeanVM.CostMachine.Instruction.input LeanVM.CostMachine.Instruction.output LeanVM.CostMachine.limbs LeanVM.CostMachine.Program.size",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5593-64d5c810d5f4-e1ca49ed23a0.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51956268643",
-      "updatedAt": "2026-12-26T15:49:17.870Z",
+      "updatedAt": "2026-12-26T15:49:24.083Z",
       "commentId": 8084770073,
       "githubAuthorId": 64903752,
       "prCreatedAt": "2026-12-26T04:41:26Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T15:49:24.083Z"
     },
     {
       "id": "pr-5587-e8247a2e752b-14bd2a39b8fe",
