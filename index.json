@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM verifyKeccak terminal slice-weight gamma exact frontier: three rows, coefficients a, b*gamma, b*gamma^2 (formal)",
       "targets": "LeanVM.Protocol.Verifier.KeccakClaim LeanVM.Parameters.E LeanVM.Protocol.Verifier.dot LeanVM.Parameters.instAddE LeanVM.Parameters.instMulE LeanVM.Protocol.Verifier.keccakSlotRow LeanVM.Protocol.Verifier.keccakSegments",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5698-d37facf868e7-93d46d47b213.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T22:06:29.160Z",
+      "updatedAt": "2026-12-26T22:06:35.476Z",
       "commentId": 8092949661,
       "githubAuthorId": 282216953,
       "prCreatedAt": "2026-12-26T12:23:57Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T22:06:35.476Z"
     },
     {
       "id": "pr-5687-540684d3c0e2-9a39dd5f570f",
