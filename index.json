@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken load equivalence after fixed writes can be checked on two input memories",
       "targets": "Mem.storeBytes Mem.loadBytes Mem lambda Name ExtHashMap get ite head",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5583-a1247bc467fa-d6355db9abf0.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51956268643",
-      "updatedAt": "2026-12-26T15:43:33.285Z",
+      "updatedAt": "2026-12-26T15:43:39.606Z",
       "commentId": 8083992890,
       "githubAuthorId": 208794750,
       "prCreatedAt": "2026-12-26T03:57:06Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T15:43:39.606Z"
     },
     {
       "id": "pr-5593-64d5c810d5f4-e1ca49ed23a0",
