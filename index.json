@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 ARMv8-A ARM conformance for all 63 remaining operations and exhaustive status-flag preservation across all 80 non-flag-setting operations",
       "targets": "RegWidth.W32 RegWidth.W64 MemWidth.W8 MemWidth.W16 MemWidth.W32 instToExprRegWidth.toExpr MemWidth.W64 MemWidth.bits Operation.interp RegWidth.type Reg64s.setRegOrZr MachineData.regs MachineData.status MachineData.dmem Reg64s.setRegOrSp",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5686-6307352a8d63-82c9afb1e280.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T21:25:16.857Z",
+      "updatedAt": "2026-12-26T21:25:23.359Z",
       "commentId": 8091788872,
       "githubAuthorId": 10135872,
       "prCreatedAt": "2026-12-26T11:24:41Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T21:25:23.359Z"
     },
     {
       "id": "pr-5479-5ffa8fc76f85-0bdc82ca1d3f",
