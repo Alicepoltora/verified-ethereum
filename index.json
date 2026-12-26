@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 NORX G exact frontier: 12-instruction ARX quarter-round, rotations 32/24/16/63 (formal)",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrZr MachineData.regs RegOrZr.X0 RegOrZr.X1 RegOrZr.X2 RegOrZr.X3 Operation.interp Operation.EOR_s Int64.instOfNat ShiftType.LSL Operation.ORR_s RegOrZr.XZR ShiftType.ROR Operation.ADD_s",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5519-ad1dc54c68fd-1755b0bd733e.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51956268643",
-      "updatedAt": "2026-12-26T15:26:06.884Z",
+      "updatedAt": "2026-12-26T15:26:12.172Z",
       "commentId": 8077250831,
       "githubAuthorId": 279915592,
       "prCreatedAt": "2026-12-25T21:49:24Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T15:26:12.172Z"
     },
     {
       "id": "pr-5479-5ffa8fc76f85-0bdc82ca1d3f",
