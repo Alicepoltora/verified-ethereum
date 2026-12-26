@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanSPHINCS FORS opening slices exact frontier: 17 chunks of 220, flatten is first 3740 bytes (formal)",
       "targets": "Sphincs.forsOpeningBytes Sphincs.forsTreeHeight HashSig.valueBytes Sphincs.forsTreeCount HashSig.chunks Min.min lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5690-ef1a24d4c5ed-307ce0e225bb.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52009926191",
-      "updatedAt": "2026-12-26T21:48:14.410Z",
+      "updatedAt": "2026-12-26T21:48:20.490Z",
       "commentId": 8092102342,
       "githubAuthorId": 283515511,
       "prCreatedAt": "2026-12-26T11:41:40Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T21:48:20.490Z"
     },
     {
       "id": "pr-5696-77e556837c30-fefdb7e4b84a",
