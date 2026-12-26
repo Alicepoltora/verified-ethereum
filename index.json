@@ -14,7 +14,7 @@
       "verification": "verified",
       "title": "leanVM stackCodes/levelCodes lane distance composition: total-weight bound (formal)",
       "targets": "LeanVM.Parameters.K NPow.toPow Monoid.toNPow LeanVM.Parameters.instZeroK LeanVM.Prover.stackCodes LeanVM.Parameters.instDecidableEqK LeanVM.Parameters.E LeanVM.Parameters.E.limb LeanVM.Parameters.instZeroE LeanVM.Prover.levelCodes lambda",
-      "status": "submitted",
+      "status": "provisional",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -22,7 +22,7 @@
       ],
       "report": "reports/pr-5609-4ca0da0e9d97-ebb0761c18fc.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51976979537",
-      "updatedAt": "2026-12-26T16:50:17.285Z",
+      "updatedAt": "2026-12-26T16:50:23.379Z",
       "commentId": 8085292436,
       "githubAuthorId": 208847254,
       "prCreatedAt": "2026-12-26T05:10:22Z",
