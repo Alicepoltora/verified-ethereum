@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "Kraken AArch64 UBFM+SUB double-exponent exact frontier: bias range -1023..1024, zero/inf dichotomy",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrZr MachineData.regs RegOrZr.low XRegOrXzr.reg Operation.interp Operation.UBFM Operation.SUB_e RegOrSp.low XRegOrSp.reg Int64.instOfNat Reg64s.setRegOrSp Reg64s.setRegOrZr MemWidth.bits",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5649-c8e85b72812f-c27bf3da2b4c.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/51984647912",
-      "updatedAt": "2026-12-26T19:15:47.664Z",
+      "updatedAt": "2026-12-26T19:15:53.683Z",
       "commentId": 8088129983,
       "githubAuthorId": 280396744,
       "prCreatedAt": "2026-12-26T07:57:34Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-26T19:15:53.683Z"
     },
     {
       "id": "pr-5648-f461383944d9-a6521248c97f",
