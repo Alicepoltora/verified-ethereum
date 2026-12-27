@@ -15,7 +15,7 @@
       "title": "Kraken AArch64 EVM memory-expansion delta exact: thirteen-instruction sequence leaves Cmem(new)-Cmem(old), zero iff word counts agree (formal)",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrZr MachineData.regs RegOrZr.X1 RegOrZr.X4 Operation.interp Operation.ADD_e RegOrSp.X0 RegOrSp.X1 Int64.instOfNat Operation.ORR_s RegOrZr.X0 RegOrZr.XZR ShiftType.LSR Operation.MADD RegOrZr.X2",
       "status": "credited",
-      "points": "380",
+      "points": "413",
       "walletTotalPoints": {
         "impact_points": "31",
         "initial_points": "1055",
@@ -36,15 +36,15 @@
       "awardBudget": "475",
       "initialPaid": "380",
       "impactReserve": "95",
-      "reserveReturned": "0",
-      "reserveSettled": false,
+      "reserveReturned": "33",
+      "reserveSettled": true,
       "impact": {
         "downstream": "pr-5746-c85e6a9b67c6-9f248976bfb0",
-        "status": "provisional",
+        "status": "settled",
         "budget": 95,
         "band_points": 31,
-        "paid_points": "0",
-        "returned_points": "0",
+        "paid_points": "62",
+        "returned_points": "33",
         "allocations": [
           {
             "band": 2,
@@ -61,7 +61,7 @@
       ],
       "report": "reports/pr-5746-c85e6a9b67c6-9f248976bfb0.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52016895136",
-      "updatedAt": "2026-12-27T01:12:27.426Z",
+      "updatedAt": "2026-12-27T01:12:35.546Z",
       "commentId": 8100967862,
       "githubAuthorId": 153964677,
       "prCreatedAt": "2026-12-26T19:03:56Z",
