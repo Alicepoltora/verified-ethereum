@@ -14,13 +14,15 @@
       "verification": "verified",
       "title": "Kraken AArch64 EVM memory-expansion delta exact: thirteen-instruction sequence leaves Cmem(new)-Cmem(old), zero iff word counts agree (formal)",
       "targets": "RegWidth.type RegWidth.W64 Reg64s.getRegOrZr MachineData.regs RegOrZr.X1 RegOrZr.X4 Operation.interp Operation.ADD_e RegOrSp.X0 RegOrSp.X1 Int64.instOfNat Operation.ORR_s RegOrZr.X0 RegOrZr.XZR ShiftType.LSR Operation.MADD RegOrZr.X2",
-      "status": "verifying",
+      "status": "submitted",
       "points": "0",
       "impact": null,
-      "dependencies": [],
+      "dependencies": [
+        "pr-5617-40c44a9fbcb3-220a181b6549"
+      ],
       "report": "reports/pr-5746-c85e6a9b67c6-9f248976bfb0.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52016895136",
-      "updatedAt": "2026-12-27T00:56:35.471Z",
+      "updatedAt": "2026-12-27T00:56:41.184Z",
       "commentId": 8100967862,
       "githubAuthorId": 153964677,
       "prCreatedAt": "2026-12-26T19:03:56Z",
