@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM eqKernel concatenated-point tensor factorization exact frontier (formal)",
       "targets": "LeanVM.Parameters.E LeanVM.Protocol.Verifier.eqKernel LeanVM.Parameters.instMulE lambda",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5742-fc56eb03e861-6054857256c1.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52037669824",
-      "updatedAt": "2026-12-27T01:55:46.523Z",
+      "updatedAt": "2026-12-27T01:55:52.552Z",
       "commentId": 8100306805,
       "githubAuthorId": 283516480,
       "prCreatedAt": "2026-12-26T18:32:12Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-27T01:55:52.552Z"
     },
     {
       "id": "pr-5758-301c431e6816-6fddf47ca869",
