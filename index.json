@@ -14,17 +14,20 @@
       "verification": "verified",
       "title": "leanVM ringSwitchClaim weight fiber exact frontier: claim equality iff target and weight agree up to variableCount (formal)",
       "targets": "LeanVM.Protocol.Verifier.Layout LeanVM.Parameters.E LeanVM.Protocol.Verifier.StackClaim LeanVM.Protocol.Verifier.ringSwitchClaim LeanVM.Protocol.Verifier.Placement.variableCount LeanVM.Protocol.Verifier.Layout.placement",
-      "status": "verifying",
+      "status": "rejected",
+      "reason": "one active contribution per GitHub account; finish or expire the existing claim",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5744-e09ee39ddb38-7e64d1ae6a9a.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52036702419",
-      "updatedAt": "2026-12-27T01:20:32.054Z",
+      "updatedAt": "2026-12-27T01:20:37.583Z",
       "commentId": 8100378963,
       "githubAuthorId": 283516480,
       "prCreatedAt": "2026-12-26T18:35:56Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-27T01:20:37.583Z"
     },
     {
       "id": "pr-5479-5ffa8fc76f85-0bdc82ca1d3f",
