@@ -14,17 +14,19 @@
       "verification": "verified",
       "title": "leanVM DecodeArm rejects every AArch64 exclusive/ordered and LSE atomic encoding: LDXR/STXR/LDAR/STLR/CAS and LDADD/SWP classes error at every pc (formal)",
       "targets": "NativeRustc.Binary.Arm.bits NativeRustc.Binary.Arm.bit NativeRustc.Binary.Arm.decodeArmWord lambda Instr",
-      "status": "provisional",
+      "status": "rejected",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-5747-7cb201f34c00-cab3eedaa856.json",
       "run": "https://github.com/MuncleUscles/verified-ethereum/actions/runs/52016895136",
-      "updatedAt": "2026-12-27T01:08:44.884Z",
+      "updatedAt": "2026-12-27T01:08:52.543Z",
       "commentId": 8101199261,
       "githubAuthorId": 280255806,
       "prCreatedAt": "2026-12-26T19:17:30Z",
-      "needsResume": true
+      "failureKind": "jury-rejection",
+      "needsResume": true,
+      "decidedAt": "2026-12-27T01:08:52.543Z"
     },
     {
       "id": "pr-5746-c85e6a9b67c6-9f248976bfb0",
