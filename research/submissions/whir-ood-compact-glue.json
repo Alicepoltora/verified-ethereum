@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "WHIR OOD and level glue: exact compact equality factors with byte-identical stacked openings",
+  "claim": "For pinned leanVM WHIR non-final levels, the theorem establishes exact factorization of Spec.Prover.eqTable over a low/high split, equality of the native OOD dotA to grouped row contractions, and equality of glueTablesA to direct factor-scaled weight updates for all point challenges and rectangular row arrays. It discharges the field laws with the pinned Common.FieldLaws instance for E, and proves the two factors have exactly 2^lo.length + 2^hi.length entries versus 2^(lo.length+hi.length) in the expanded equality table. The test-only Rust implementation retains the factors across the OOD transmission and the subsequent lambda sample, then fuses their scaled products with the query-basis contribution. The transcript order, commitment, polynomial, and verifier are unchanged.",
+  "novelty": "The pinned and current whir.rs still builds a dense eq_table before drawing the batching challenge and retains it until glue. The new method contracts the polynomial by low-factor rows to obtain the OOD value, retains only the two factors and scales the high factor after the native lambda sample. Prior upstream #694 fuses the introduction/glue traversal but reports no memory reduction, and #825 vectorizes deeper OOD inner products in experimental F128 while compacting separate NTT scratch; neither retains only OOD tensor factors across the transcript. A stronger SIMD dense-dot comparison is implemented using current F192. Exact native tests cover 108 profiles and 3,145,716 weight entries plus four full stacked openings with 532,336 byte-identical proof bytes. At 2^20 entries the retained equality-factor payload changes from 24 MiB to 48 KiB. Shared-host one-thread isolated results are shape dependent (1.53–2.31x versus current dense, 1.25–1.65x versus SIMD dense test).",
+  "limitations": "The Lean result concerns the exact pinned arithmetic and rectangular layouts, not machine-code refinement or a cryptographic security proof. The storage count is for the retained OOD factor/equality payload, excluding the polynomial, existing weight and query-basis vectors, accumulator scratch and allocator effects; it is not whole-process RSS. The timings are isolated, single-thread and noisy. Full native opening replay exercises four synthetic legal configurations and compares exact proof bytes, not all possible protocol executions. The test-only hook is not a production patch. Prior OOD SIMD and fused traversal are acknowledged, and no priority for those ideas is claimed.",
+  "research_direction": "IV-D WHIR prover: compact out-of-domain equality weights across native transcript and level glue.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/694",
+      "relationship": "Earlier single-pass introduction and glue traversal with byte-identical openings; memory reported unchanged. This result removes the retained dense OOD equality table rather than claiming traversal fusion as novel."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/825",
+      "relationship": "Earlier experimental F128 vectorized deep OOD dot, compact sparse NTT scratch, and Dense fusion; our F192 comparison includes a vectorized dense-dot baseline and proves the distinct two-factor retained OOD layout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/511",
+      "relationship": "Existing honest WHIR level gluing and OOD value correctness; our refinement proves the compact replacement of the existing equality array and direct glue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6172",
+      "relationship": "Entry-level glue weights for lambda powers; we prove the exact joined OOD contraction and scaled factors used by the current native level."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/whir.rs",
+      "relationship": "Pinned native non-final WHIR levels and original dense equality allocation. The current checked upstream has the same file blob."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Whir.lean",
+      "relationship": "Pinned dotA, glueTablesA and levelsA definitions used by the formal statement."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the current and pinned native recursive prover; observed the equality table remaining live until glue. Independently derived the split contraction and delayed factor scaling, then screened the existing OOD vectorization and glue traversal work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-ood-compact-glue.json",
+    "reproduce": "Run pnp check research/submissions/whir-ood-compact-glue.json --lean. Extract the BEGIN RUST and BEGIN PYTHON TEST HOOK blocks from the artifact source into replay.rs and hook.py. On leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7 run python3 hook.py crates/prover/pcs/src/whir.rs replay.rs, then cargo +1.101.0 test --locked --release -p pcs --lib whir::ood_compact_replay -- --nocapture --test-threads=1. Only synthetic legal fixtures; current native whir.rs and multilinear.rs match the pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived the factorized OOD value and delayed high-factor scaling, wrote the Lean equivalence and exact sizes, developed the native test-only hook, and checked output equivalence and full transcript replay."
+  }
+}
