@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "counterexample",
+  "title": "Kraken AArch64 parser: identical ldp/ldpsw destinations bypass checkLdpRegisters via a repeated antiquoted register",
+  "claim": "KrakenLdpIdentical.result proves that for every width w and register r : RegOrZr w, the pinned Kraken@6930e39c AArch64 parser elaborates the program `ldp <r>, <r>, [x0]` (same antiquoted register twice) to Operation.LDP r r [x0], and likewise `ldpsw <r>, <r>, [x0]` to Operation.LDPSW r r [x0] at W64. Identical destination registers in ldp are unpredictable in ARM and the parser is designed to reject them: checkLdpRegisters in Kraken/AArch64/Parser/Elab.lean throws 'unpredictable: identical destination registers in ldp instruction', and ParserTests records `ldp x0, x0, [sp, #16]` and `ldp xzr, xzr, [x0]` as elaboration errors. The check only fires when regIndex? succeeds on both destination expressions, so a repeated antiquotation — identical at every instantiation — passes the top-level parser entry point unchecked.",
+  "novelty": "No credited brick covers identical-destination ldp through antiquotation (bricks search 'identical destination': 0 hits, 2026-12-31). The concrete-register rejection is upstream's own documented guard; the defect is that the guard is bypassed by antiquotation, so downstream consumers of the parser (assembler/codegen over antiquoted registers) can emit an unpredictable instruction the parser claims to reject. This is a top-level-entry defect witness under valid caller preconditions, not a restatement of the concrete case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6484",
+      "relationship": "Same root defect, closed 2026-12-30T21:41Z as terminal invalid before merit review (no_self_defs_in_statement: the statement referenced a candidate-defined match_1); merit was never judged. This is an independent formalization whose root statement is a direct equality over pinned Kraken declarations with no candidate-defined definitions or match in the statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6483",
+      "relationship": "Open neighbouring Kraken LDP/STP/LDPSW access-order result under Effects.All; different root (memory ordering, not destination-register validation), no overlap with the identical-destination bypass."
+    }
+  ],
+  "research_direction": "Kraken AArch64 parser validation soundness (antiquotation vs concrete-register guards)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Hourly monitor found PR 6484 closed as invalid (statement self-def) releasing a defect-form window; read checkLdpRegisters in the pinned Kraken source, confirmed regIndex? only matches concrete registers, and formalized the repeated-antiquotation elaboration directly as an equality over pinned declarations, compiled locally with lean --trust=0 (no axioms)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-ldp-ldpsw-identical-destination-antiquotation-bypass.json",
+    "reproduce": "pnp check research/submissions/kraken-ldp-ldpsw-identical-destination-antiquotation-bypass.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4cf663394040F05d714C5b1c32e0Ec38dE8A7066",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Independent formalization of the antiquotation bypass of checkLdpRegisters, with AI assistance.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "The witness covers ldp at every width and ldpsw at W64 with base x0 and zero offset; writeback forms and other pair instructions are not claimed. Whether the assembler later rejects identical destinations at encoding time is outside the parser entry point proved here."
+}
