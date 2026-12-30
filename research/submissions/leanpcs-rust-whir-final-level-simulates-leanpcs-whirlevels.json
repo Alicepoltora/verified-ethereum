@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS Rust verify_whir final level, with fold rounds, query sampling and row helpers, simulates the imported LeanPcs.whirLevels under run",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Lpv.result` proves that the last turn of the Rust `verify_whir` loop (crates/verifier/src/whir.rs L340-388) simulates the last level of the imported, unchanged `LeanPcs.whirLevels` (formal/Spec/Schemes/LeanPcsVerifier.lean L335-374) under `LeanPcs.run`, from any state: its `fold_rounds` (L300-315: a degree-2 sumcheck round, the fold grind, the challenge), then the final level (L361-388): `next_scalars(1 << mu)`, the 17-bit query grind, `sample_queries` (L176-190), the tree's opening, each row checked with `fold_row` (L257-267) against `novel_eval` (L250-253) at `Subspace::new(mu).at` (L193-228), the closing `sumcheck` (transcript.rs L312-326), the glued claims' weights and `multilinear_eval` (multilinear.rs L45-59). Simulates: if the Rust panics or returns Err, the run rejects; on Ok it continues, for every continuation, from a state the Rust's state holds, with the same roots.\nHypotheses: the transcript and the tree are abstract (a type, a relation `Rel` to the specification's state, and the steps next_scalar, sample, grind_check and open), each step simulating its arm of `run` in a Step form implied by #6505's, the opening for a root of the state with height < 64 and row_words <= leaf_words; numeric shape conditions on the level (no usize underflow, 0 < mu + rate < 64, mu < 9, config.folds[0] <= log_n, lanes <= 2^fold at level 0), the level's root registered with the height and widths the Rust opens, `evaluate_basis` returning the specification's basis on points of log_n coordinates, and each Rust glued claim equal to the specification's.\nThe same theorem also proves, from any related state: `next_scalars` and `samples` simulate `readScalars` and `sampleChallenges`, `fold_rounds` simulates `LeanPcs.foldRounds` (L324-331), `sample_queries` simulates `sampleQueries` (Spec/Verifier/Whir.lean L48-62) for 0 < depth < 64, and `Subspace::new(mu).at` is `subspaceAt` (L92). The Rust is a hand transcription written as `let`s in the statement, with no definitions of the bundle's own. This closes, for leanPCS's last WHIR level, more of formal/LIMITATIONS.md line 16: \"The Rust verifier and prover are tested against the Lean, not proved equal to it.\"",
+  "novelty": "New:\n1. The Rust final WHIR level as leanPCS runs it (generic tree, fold grinds, 192-bit query sampling) simulates `LeanPcs.whirLevels`; no credited record relates leanVM's Rust WHIR verifier to the Spec library (pins 1dc25498 to 10faa2fc). Upstream's machine-code proofs (`formal/Proofs/lean_vm_asm`) cover the separate no_std `formal/Bridge/rustc_vm/vm/src/whir.rs` (fold_rounds, final_level, sample_queries) against whirLevels, not `crates/verifier`'s generic `verify_whir`, the one leanPCS runs.\n2. Step-form simulations of `fold_rounds`, `sample_queries` and the scalar loops, and the row helpers' equalities (`fold_row`, `novel_eval`, `Subspace`, `ext_row`), with the conditions under which no Rust assertion fires; a bundle on the remaining levels and `verify_read` can take them as hypotheses.\nReused or proved again: the `multilinear_eval` loop equality, as in credited #131 (another account, d3228718, same multilinear.rs L45-59, over every commutative ring); the proofs follow our credited #420 (sumcheck, sample_queries) and #494 (final level) at leanVM b813e679, ported to the 192-bit field, the new Rust and the new specification. The step hypotheses are those #6505 proves for the transcript (ours, open); the opening's is the Step form of #6502's equality (ours, open). No difference was found between the Rust and the specification.",
+  "limitations": "The Rust is a hand transcription (files and lines above), not an extraction; field operations are the specification's (`E * K` as `E * ofK`). The transcript and the tree are hypotheses, not models: deriving the opening hypothesis from #6502 under #6505's relation is not done here. Only the final level is covered, for a level meeting the stated shape conditions (that every ladder's last level meets them is not proved here); the non-final levels, the loop and `verify_read` are not. Checked mode only; usize arithmetic is `Nat`'s, exact under the shape conditions. `point[fold_start..]` is `List.drop`: the Rust panics when fold_start > log_n and the model does not; never in a run.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (the Rust verifier is tested, not proved equal to the Lean) for leanPCS, the polynomial commitment of EIP-8288.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "The specification, imported unchanged: run L281-315, foldRounds L324-331, whirLevels L335-374 (its final branch), openWith L258-276; with Spec/Verifier/Whir.lean (sampleQueries L48-62, extRow, subspaceAt, novelEval, foldRow), Multilinear.lean, Bus.lean (sumcheck) and Transcript.lean."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src",
+      "relationship": "The Rust transcribed: whir.rs (ext_row L166-173, sample_queries L176-190, subspace_roots L193-204, Subspace L213-228, novel_basis/novel_eval L232-253, fold_row L257-267, fold_rounds L300-315, verify_whir L340-388), transcript.rs (samples, next_scalars, sumcheck_round_poly L284-303, sumcheck L312-326), multilinear.rs (multilinear_eval L45-59, poly_eval L109-111), field.rs (Sum L227-231)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md",
+      "relationship": "Line 16: the Rust verifier and prover are tested against the Lean, not proved equal to it. Closed here for leanPCS's final WHIR level only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6505",
+      "relationship": "Ours, open: the Rust transcript simulates LeanPcs.run's read, sample, grind and commit arms. Its conclusions imply this record's read, sample and grind hypotheses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6502",
+      "relationship": "Ours, open: the Rust ShakeTree opening equals LeanPcs.openWith on bytes. This record's opening hypothesis is that result in Step form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/494",
+      "relationship": "Our credited #494 (leanVM b813e679): the Rust final level of verify_whir simulates the older Statement whirLevels. Its proof is ported here to the new Rust and LeanPcs.whirLevels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/420",
+      "relationship": "Our credited #420 (leanVM b813e679): Rust sumcheck and sample_queries (128-bit field) simulate sumcheck and sampleQueries. Its loop proofs are ported here to the 192-bit field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3978",
+      "relationship": "Closed without a verdict (another account, leanVM ce9d18fe): Rust verify_whir against Spec's verifyWhir before the generic tree and fold grinds; not credited, not used."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "The leanPCS verifier (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc, added between ce9d18fe and 10faa2fc."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6521 on 2026-12-30: none relates the Rust verify_whir, fold_rounds or sample_queries to LeanPcs.whirLevels."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-rust-whir-final-level-simulates-leanpcs-whirlevels.json",
+    "reproduce": "pnp check research/submissions/leanpcs-rust-whir-final-level-simulates-leanpcs-whirlevels.json --lean"
+  }
+}
