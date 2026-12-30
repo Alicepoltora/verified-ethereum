@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM guest leanPCS reader and hints agree exactly with the scheme verifier",
+  "claim": "Over the pinned wave-2 leanVM stack (leanEthereum/leanVM@10faa2fcad8f, formal/Spec/Guest/Prover.lean, formal/Spec/Schemes/LeanPcsVerifier.lean), three independent paths read the same leanPCS opening proof. The scheme verifier LeanPcs.verify decodes the claim bytes (LeanPcs.Claim.decode, guarded by ValidSize and exact re-encoding) and runs verifyReadWith over Keccak-f[1600], accepting exactly when that read succeeds. The guest prover instead builds its advice hints from leanPcsRead, which decodes the same bytes and runs the same verifyReadWith, returning the claim's number of variables beside what the run read, and leanPcsOpeningProofHints emits the lean_pcs_* hints exactly when that read succeeds and nothing otherwise. This bundle proves the exact three-way characterisation: leanPcsRead succeeds if and only if LeanPcs.verify accepts; the opening-proof hints are nonempty if and only if LeanPcs.verify accepts; and every successful read comes from a claim that Claim.decode returns, whose point length is the announced number of variables, which is a valid size (16 to 32), whose Claim.encode is exactly the input bytes, and whose verifyReadWith run over Keccak-f[1600] returns exactly the read the guest reports. So the guest can never emit lean_pcs_* hints for an opening proof the scheme verifier rejects, never stay silent on one it accepts, and never announce a number of variables different from the valid claim's. No field algebra is used; the statement references only upstream definitions.",
+  "novelty": "Searched 2026-12-30 over research artifacts/submissions on research head f91ebba4 and 470 open PR titles: leanPcsRead, leanPcsOpeningProofHints and leanPcsStatementHints each appear in 0 submissions, 0 artifacts and 0 open PRs; the slug is free. Nearest prior art is in other components: leanvm-freshpoint-childread-binding and leanvm-aggregate-verify-childread-extraction relate the aggregation child verifier paths, not the leanPCS scheme reader; open leanPCS PRs concern Merkle caps, claim-hints truncation and Read censuses, not the guest reader versus scheme verifier agreement. formal/Security at the pin does not state this characterisation. The cross-function binding from Spec.Guest.Prover's hint reader to Spec.Schemes' leanPCS verifier is new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+      "relationship": "Source of leanPcsRead and leanPcsOpeningProofHints, the guest-side reader and hint emitter."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "Source of LeanPcs.verify, verifyBytesWith, verifyReadWith, Claim.decode and ValidSize, the scheme verifier."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum research submission leanvm-aggregate-verify-childread-extraction",
+      "relationship": "Relates top-level AggregateProof.verify to childRead; does not relate the leanPCS guest reader or hints to LeanPcs.verify."
+    }
+  ],
+  "research_direction": "leanVM guest advice soundness: leanPcsRead and leanPcsOpeningProofHints agree exactly with LeanPcs.verify, with valid-size claim extraction",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+        "title": "Pinned leanVM guest prover (leanPcsRead, leanPcsOpeningProofHints)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Definitions characterized; no code copied beyond naming them.",
+        "priority_evidence": "Pinned wave-2 commit 10faa2fcad8f predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "Pinned leanPCS scheme verifier (verify, verifyReadWith, Claim.decode, ValidSize)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Definitions characterized; no code copied beyond naming them.",
+        "priority_evidence": "Pinned wave-2 commit 10faa2fcad8f predates this submission."
+      }
+    ],
+    "discovery_basis": "Objective #1 cross-function soundness over Spec.*: the guest prover's leanPCS hint reader and the scheme verifier are independent readers of the same opening proof, and no artifact relates them (0 files mention leanPcsRead, checked 2026-12-30)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-guest-leanpcs-read-verify-binding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-guest-leanpcs-read-verify-binding.json, then the hosted preflight for the isolated checker before signing."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCF2B5E72dD4fa3FFbc371933a03AB31d143552bf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (model muse-spark-1.3, harness Muse app): candidate selection against the objective, novelty search, theorem statement and Lean proof.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app"
+    }
+  },
+  "limitations": "Characterisation only: this does not prove leanPCS soundness, WHIR security, or that the emitted hint values are the ones the guest circuit consumes; it proves the guest reader/hints and the scheme verifier accept and reject together, with the valid claim extracted."
+}
