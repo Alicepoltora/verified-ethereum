@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM DecodeArm matcher rejects canonical uxtb/uxth X-destination bytes: parser UBFM W64 versus assembled UBFM W32, semantics identical (formal)",
+  "claim": "At leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7 plus Kraken@6930e39c710ac5e5307612e985f97520858023ab, a proved Kraken AArch64 program using uxtb x0, w1 or uxth x0, w1 cannot be certified against its own assembled bytes by the top-level matchArmProgram used in verifyArmElfBytes. Root cause is a width canonicalization split between the two pinned components: Kraken Parser elabExtendOp elaborates both aliases at the destination width as UBFM W64 x0, x1, #0, #7 and UBFM W64 x0, x1, #0, #15, while reference assemblers emit the canonical 32-bit encodings 0x53001c20 and 0x53003c20, which DecodeArm.decodeArmWord correctly decodes as UBFM W32 w0, w1, #0, #7 and UBFM W32 w0, w1, #0, #15. armInstrMatches has no UBFM arm, so it falls through to exact syntactic equality and matchArmProgram returns an instruction mismatch error at the first word. The theorem proves this is a pure canonicalization defect, not a semantic difference: for every Labels instance, machine state, program position, next continuation and jump continuation, Instr.interp of the W64 form equals Instr.interp of the W32 form for both the byte and halfword cases, because a W-register write zero-extends into X0. The frontier is exact in the same theorem: sxtb x0, w1 (word 0x93401c20, SBFM W64), uxtw x0, w1 (word 0xd3407c20, UBFM W64 imms 31) and uxtb w0, w1 (the same word 0x53001c20) all match their parser programs, so only the zero-extend byte and halfword aliases with an X destination split. Fix direction: canonicalize elabExtendOp to the W32 UBFM form when the destination is X and the field is byte or halfword, or teach armInstrMatches the W64/W32 UBFM zero-extend equivalence.",
+  "novelty": "First record of the uxtb/uxth X-destination width canonicalization split between Kraken Parser elabExtendOp and leanVM DecodeArm matchArmProgram, with universal Instr.interp identity and the exact sxtb, uxtw and W-destination controls. Dedup 2026-12-29 and rechecked 2026-12-31 WIB after the leanVM@10faa2fc repin: slug absent from upstream research submissions, and GitHub PR search over all authors and states for uxtb, uxth, elabExtendOp, UBFM W32 W64 matcher, zero extend byte matchArmProgram and uxtb x0 w1 returned only the extended-register exact frontier PRs #3788 and #3601, low-byte broadcast PRs #5302 and #5440, and getExtendType composite PR #6076, none of which claims the parser versus decoder width split or the matcher rejection.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #3409 (merged, DecodeArm and Arm.BinaryBridge TBZ width, ADRP-relax, duplicate-copy and tail-call defects)",
+      "relationship": "TBZ bit 31 width forcing W32 for bit positions below 32, a decoder-side width choice for an encoding shared by W and X forms. Here the decoder is correct for the canonical W32 UBFM encoding and the split is on the parser side, which elaborates uxtb and uxth with an X destination to UBFM W64; the instruction family, root cause location and fix differ."
+    },
+    {
+      "reference": "verified-ethereum PR #3421 (merged, DecodeArm lo12 matcher asymmetry)",
+      "relationship": "Matcher arms missing for symbolic lo12 immediates in SUB_e, STR and sibling forms. Here there is no symbolic immediate; the mismatch is operation width on a concrete UBFM word whose semantics are proved identical at both widths."
+    },
+    {
+      "reference": "verified-ethereum PR #3788 (merged, Kraken AArch64 extended-register exact frontier)",
+      "relationship": "Values, sign and shifts of the arithmetic extend types UXTB through SXTX as extended-register operands. Here the subject is the standalone uxtb and uxth alias elaboration in elabExtendOp and its interaction with DecodeArm matching of assembled bytes, not extended-register operand values."
+    }
+  ],
+  "research_direction": "leanVM DecodeArm and Kraken AArch64 parser width canonicalization for zero-extend aliases",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Differential audit on 2026-12-29: assembled 211 AArch64 instructions with clang --target=aarch64-linux-gnu, decoded each word with pinned DecodeArm.decodeArmWord, and compared against the Kraken parser prog embedding of the same assembly text. All supported forms agreed except PC-relative target representation and the uxtb x0, w1 and uxth x0, w1 width split. Verified the canonical words 0x53001c20 and 0x53003c20 and the sxtb, uxtw and W-destination controls with clang and llvm-objdump, then formalized the existential witness with universal Instr.interp identity in Lean 4.36.0 against the pinned sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-decodearm-uxtb-uxth-xdst-width-canonicalization.json",
+    "reproduce": "Run pnp check on the submission. Artifact imports Bridge.Elf.Binary.DecodeArm, Kraken.AArch64.Parser and Kraken.AArch64.Semantics; source has zero import lines and the root statement is existential over baseline Program and ByteArray witnesses with no match or if let in the statement. Locally verified in verifier assembly form (module plus public imports plus source) with Lean 4.36.0 against leanVM@10faa2fcad8f and Kraken@6930e39c: recompiled after the repin against the new DecodeArm (only UMADDL and UMULH sf=1 decode branches added, Elf64 unchanged), axioms propext, Classical.choice and Quot.sound only. Canonical encodings checked with clang --target=aarch64-linux-gnu and llvm-objdump: uxtb x0, w1 is 0x53001c20, uxth x0, w1 is 0x53003c20, sxtb x0, w1 is 0x93401c20, uxtw x0, w1 is 0xd3407c20."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1249a69b41f40497fA5DcB4553A365944651c29D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark in Muse ran a differential audit of pinned DecodeArm against the Kraken AArch64 parser over clang-assembled instructions, isolated the uxtb and uxth X-destination width canonicalization split, verified the canonical encodings and exact controls with clang, ran dedup over open and closed PRs of all authors, and formalized the existential matcher-rejection witness with universal semantic identity. Compiled and kernel checked locally with Lean 4.36.0 before submission."
+  },
+  "limitations": "The theorem exhibits the two X-destination zero-extend aliases uxtb and uxth at registers x0 and w1, with universal semantic identity at both widths and three exact controls; it does not claim deployed leanVM assembly uses these aliases, and it does not formalize assembler behaviour inside Lean, which is stated against LLVM AArch64 canonical encodings verified locally. One root defect, one award: the width canonicalization split for byte and halfword zero-extend aliases with an X destination."
+}
