@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM bus cross-table isolation: changes confined to other tables' column windows cannot move a table block's push/pull/count leaves (formal)",
+  "claim": "Contribution.result over pinned leanVM@10faa2fcad8f / Kraken@6930e39c (Policy v7): (1) exact bridge tableWidths.getD t 0 = (tables.getD t default).width for every t; (2) for a bus block b with b.owner < tables.length, if every cell where two column arrays c1, c2 differ lies in some other table t != b.owner's global-column window [globalColumnBases[t], globalColumnBases[t] + tableWidths[t]), then tableTabA c1 beta w b = tableTabA c2 beta w b; (3) the same confinement law lifted to the push, pull and count sides: pushTabA/pullTabA table blocks (b+3) and countTabA blocks are unchanged. Anchors: pinned LeanVM.Prover.tableTabA/pushTabA/pullTabA/countTabA (Spec.Prover.Bus, consumed by busFast leaf stacking) and LeanVM.Protocol.Verifier.tableWidths/globalColumnBases/tables (Spec.Verifier.Layout).",
+  "novelty": "Composition not stated by the merged foundations: #6346 proves slice isolation (agreement on the owner's own window) and #6343 proves window disjointness/Nodup, but neither states the confinement form (differences anywhere inside other tables' windows are invisible to the owner's leaves), the exact tableWidths vs Table.width bridge relating the two foundations' width notions, or the count-side lift (countTabA absent from #6346). Scout 2026-12-30 plain phrases merged+open+closed: 'tableTabA other tables' 0, 'cross-table isolation tableTabA' 0, 'tableWidths width tables getD' 0, 'changes confined other table columns bus' 0; 'countTabA' nearest open #2376 (2026-12-16, dispatch/sizes/dependence census, not confinement) disclosed, not subsuming. Consumer: busFast stacks push/pull/count leaves per table; this law is the exact non-interference a per-table leaf recomputation or column update relies on.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6346",
+      "relationship": "Merged slice isolation for tableTabA/pushTabA/pullTabA (agreement on owner window); this proves the complementary confinement form plus count side, reproved self-contained with no dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6343",
+      "relationship": "Merged tableColumnClaims membership/Nodup via window disjointness; disjointness reproved inline here, no dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2376",
+      "relationship": "Open since 2026-12-16: bus tabs dispatch/sizes/dependence census; does not state cross-table confinement."
+    },
+    {
+      "reference": "Pinned leanVM@10faa2fcad8f formal/Spec/Prover/Bus.lean and formal/Spec/Verifier/Layout.lean",
+      "relationship": "Define tableTabA/pushTabA/pullTabA/countTabA and tableWidths/globalColumnBases/tables; tableWidths = tables.map Table.width verified from pin source."
+    }
+  ],
+  "research_direction": "leanVM bus leaf non-interference across instruction tables",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Composition of merged foundations #6346+#6343 with width bridge verified from official pin source 2026-12-30; scout plain phrases clean, see novelty.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-bus-cross-table-isolation.json",
+    "reproduce": "pnp format + pnp check research/submissions/leanvm-bus-cross-table-isolation.json under Policy v7 (leanVM@10faa2fcad8f, Kraken@6930e39c); local Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub faithful to the pinned Layout/Bus definitions passes, axioms [propext, Classical.choice, Quot.sound], triviality simp/decide/omega/rfl all fail, pp.all non-whitespace 8187B, bundler namespace simulation passes, end Contribution present."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: candidate selection, statement, proof and gates by Muse under user authorization for ethpq."
+  },
+  "limitations": "Non-interference only: does not prove bus balance soundness, GKR reduction, or that coordinates evaluate inside the owner width; confinement hypothesis must hold for every changed cell, and owner must be a real table index."
+}
