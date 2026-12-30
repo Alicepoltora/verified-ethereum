@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Filter ordered x64 function-copy candidates when direct-call bindings change",
+  "claim": "Fix the file, program and writable mode. For every ordered callee map, x64FuncCopies returns the empty-map occurrence list filtered by a successful rescan at each hit and agreement with the first matching binding for each call. The filter preserves order and multiplicity of retained occurrences.",
+  "novelty": "The proof moves the call-map condition across both segment and byte-offset accumulators, accounting for scanning, slice extraction and matching. The singleton lookup caller needs the full occurrence count. The fixed-slice result in #6470 assumes an earlier successful instruction match and concerns different lookup arguments.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4159",
+      "relationship": "A prefix criterion describes an early gate. The map-dependent output occurs after the scan and subsequent matching."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4354",
+      "relationship": "Simple segment filtering has no accumulator across offsets or late call constraints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6119",
+      "relationship": "Contextual symbol seeding uses another interface. This result gives an ordered occurrence list after call resolution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6470",
+      "relationship": "The open fixed-slice matchX64Program certificate needs an earlier success. Here segments may give zero, one or repeated hits. fnMap acts on direct calls before slice matching, whose lookup arguments stay fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4375",
+      "relationship": "The ARM singleton wrapper inspects a completed list. Here one has to derive that list for a changed environment from the nested x64 scan."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5643",
+      "relationship": "The ARM single-pass example shows discovery order matters. No completeness of discovery is required to compare x64 occurrence lists under arbitrary maps."
+    }
+  ],
+  "research_direction": "Ordered x64FuncCopies results for stripped lookup in findX64FuncInLoads.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/BinaryBridge.lean",
+        "title": "Bridge/Elf/X64/BinaryBridge.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The theorem uses x64FuncCopies and scanX64Func directly. Its downstream singleton test targets findX64FuncInLoads.",
+        "priority_evidence": "Public upstream definitions at the immutable commit in the source URL."
+      }
+    ],
+    "discovery_basis": "Searched public Verified Ethereum evidence titles, research artifacts and upstream declarations. Related comparisons appear in prior_art. Search can miss unpublished work and revisions outside the snapshots."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/stripped-call-map-index.json",
+    "reproduce": "Run pnp check research/submissions/stripped-call-map-index.json --lean with the pinned Verified Ethereum policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin developed the Lean proof and comparative analysis. Codex reviewed the evidence and revised the submission text.",
+    "agent": {
+      "harness": "Devin",
+      "model": "Devin"
+    }
+  },
+  "limitations": "The filter still calls scanX64Func at candidate addresses. There is no measured speedup, no general permutation law for shadowed bindings and no claim that every scanner input satisfies full ELF validation."
+}
