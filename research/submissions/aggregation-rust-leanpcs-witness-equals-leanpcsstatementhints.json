@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Rust aggregation leanPCS guest witness lean_pcs_hints equals the imported leanPcsStatementHints, given the leanPCS verifier",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Agw.result` proves that the Rust aggregation prover's leanPCS guest witness `lean_pcs_hints` (crates/aggregation/src/lean_pcs_opening_proofs.rs L237-253) equals the imported, unchanged `leanPcsStatementHints` (formal/Spec/Guest/Prover.lean L674-676) of the claims' bytes `LeanPcs.Claim.encode`: for every list of (claim, opening proof) pairs, the Rust returns Ok(leanPcsStatementHints ..) when the list has 1 to 16 entries and the guest reader `leanPcsRead` (L514-517) accepts every opening proof, and otherwise panics or returns Err. These are the hints the recursion guest reads to re-verify raw leanPCS claims (`verify_lean_pcs_statement`).\nTranscribed as `let`s in the statement, with no definitions of the bundle's own: `opening_proof_hints` (L198-213), `claim_hints` (L217-225), `tree_hints` (L131-190: stable sort by position, ties by `checked_ilog2`, the running owners array, siblings, the cap arrays written along each path's climb), `node_cells`/`sibling_cells` (L111-118), `levels` (L63-76) with `whir_levels` (child.rs L15-30), `cap_depth` (L48-51), `stream_len`, `stream_cap` (L84-108).\nHypotheses: `lean_pcs::config(n)` gives the levels of `LeanPcs.ladder n` and `shake256_320` is `shake256_320With keccakF1600`, as our credited #6408 proves (with Rust's keccak_f taken as keccakF1600); `lean_pcs::replay` (lean_pcs/src/lib.rs L189-195) returns `verifyReadWith keccakF1600`'s scalars and openings, `none` meaning panic or Err: the composition of our open #6543, #6528, #6505 and #6502 with #6408, not done in Lean.\nProved on the way, for every accepted read: each level's openings come from `openWith` at the tree height the Rust takes from the config, their positions are in range, every opening through a cap node's parent gives that node the same value, the scalar count is `stream_len`, and `stream_cap` is 137. Given these hypotheses, this closes, for the aggregation's leanPCS witness, part of formal/LIMITATIONS.md line 16: \"The Rust verifier and prover are tested against the Lean, not proved equal to it.\"",
+  "novelty": "New: a separate component, the aggregation prover's leanPCS witness in crates/aggregation (new at 10faa2fc), proved equal to Spec/Guest/Prover.lean, whose header says real aggregations only test this agreement (`guest-diff`, L22-23); the verifier enters only as an input. Differences found, proved harmless on accepted reads:\n1. The Rust keeps the last write to each cap node, the Spec takes the first opening through its parent (equal because accepted openings agree on shared nodes).\n2. The Rust takes each tree's depth from the config, the Spec from the first path's length (equal: each level opens its tree at that height, with at least one query).\n3. The Rust pads the stream to the largest count over all sizes and asserts the count; the Spec pads to 137 (equal; the assertion never fails).\n4. The Rust fails the whole statement on one rejected proof or a count outside 1..16; the Spec still emits hints (stated in the theorem).\nReused, with attribution: the run lemmas of #6425 (credited, luclu), extended to every level's opening; the cap projection of #6441 (credited, DikaCream); byte-codec proofs of our #6408. Our #601 proved the same cap and tie shape for the old child Merkle hints at leanVM b813e679, with no owners.",
+  "limitations": "The Rust is a hand transcription (files and lines above), not an extraction; F192 and verifier::E are the specification's E, a Digest is its five words, usize and u64 are Nat (exact here), field operations and constants are the specification's. `replay`, `config` and `shake256_320` are hypotheses (above), not models. `sort_by_key` is modelled as `List.mergeSort` (both stable), the thread pool's `map_collect` as a map; a panic and an Err are not distinguished. A config is a list of per-level tuples, its log_n read as n.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (Rust tested, not proved equal to the Lean) for the recursive aggregation's leanPCS witness.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+      "relationship": "The specification, imported unchanged: leanPcsRead L514-517, leanPcsClaimHints L523-526, cells L530-538, leanPcsCapDepth L542, leanPcsOpenedQueries L546-547, ties and owners L551-597, leanPcsQueryPushes L603-611, leanPcsOwnAt L615-620, leanPcsCapNode L625-630, leanPcsCapFlag L633-634, leanPcsCapPushes L640-645, leanPcsLevelHints L650-656, leanPcsOpeningProofHints L663-669, leanPcsStatementHints L674-676; with Spec/Schemes/LeanPcsVerifier.lean (openWith L258-276, run L281-315, verifyReadWith L459-471)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/aggregation/src/lean_pcs_opening_proofs.rs",
+      "relationship": "The Rust transcribed (all new at 10faa2fc): cap_depth L48-51, levels L63-76, final_variables L84-86, stream_len L99-103, stream_cap L106-108, node_cells L111-113, sibling_cells L116-118, tree_hints L131-190, opening_proof_hints L198-213, claim_hints L217-225, lean_pcs_hints L237-253; with child.rs whir_levels L15-30 and cells.rs count L6-8."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6441",
+      "relationship": "Credited, another account (DikaCream): from a successful climbLevels, the cap of first openings equals the projection of the climb's pairs; its theorem states the Spec's first-opening cap, not the Rust's last write. Its proof is copied (sub-namespace) to show that any two openings agree on shared cap nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6425",
+      "relationship": "Credited, another account (luclu): accepted verifyReadWith reads have exact scalar and opening counts, level 0 authenticated. Its run lemmas are copied and extended here to every level's openWith call, height and positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6408",
+      "relationship": "Ours, credited: the Rust claim codec, shake256_320 = shake256_320With and config(n) = ladder n. The config and hash hypotheses are its conclusions; some byte-codec proofs are adapted from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6543",
+      "relationship": "Ours, open, with #6528, #6505 and #6502 (open): the Rust verify_read, verify_whir, transcript and Merkle opening simulate verifyReadWith and openWith. Their composition is this record's replay hypothesis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/601",
+      "relationship": "Ours, credited at leanVM b813e679: the Rust child merkle_hints equals merkleHints, the same cap and tie shape over Keccak trees, without owners, stream or claims. This is its counterpart for the new leanPCS witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6462",
+      "relationship": "Credited, another account, Lean only: leanPcsRead succeeds iff LeanPcs.verify accepts. Lean-only neighbours #6530, #6509 (open), #6433, #6412 (closed) and #6439 (credited) study these hints; none relates the Rust."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+        "title": "The leanVM guest prover's hints (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc, leanPCS hints added between ce9d18fe and 10faa2fc."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6543 on 2026-12-30: none relates the Rust lean_pcs_hints or tree_hints to leanPcsStatementHints."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors. Copied proofs: luclu (#6425), DikaCream (#6441)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/aggregation-rust-leanpcs-witness-equals-leanpcsstatementhints.json",
+    "reproduce": "pnp check research/submissions/aggregation-rust-leanpcs-witness-equals-leanpcsstatementhints.json --lean"
+  }
+}
