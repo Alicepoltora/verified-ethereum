@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Spec.Verifier.Whir"
+  ],
+  "source": "namespace Contribution\n\nopen LeanVM.Parameters LeanVM.Protocol.Verifier\n\nprivate theorem extrow_zipwith_add : ∀ (a b : List K),\n    extRow (List.zipWith (· + ·) a b)\n      = List.zipWith (· + ·) (extRow a) (extRow b)\n  | a0 :: a1 :: a2 :: a, b0 :: b1 :: b2 :: b => by\n      show E.ofLimbs (a0 + b0) (a1 + b1) (a2 + b2) ::\n          extRow (List.zipWith (· + ·) a b)\n        = (E.ofLimbs a0 a1 a2 + E.ofLimbs b0 b1 b2) ::\n          List.zipWith (· + ·) (extRow a) (extRow b)\n      rw [extrow_zipwith_add a b]\n      rfl\n  | [], _ => rfl\n  | [_], [] => rfl\n  | [_], [_] => rfl\n  | [_], _ :: _ :: _ => rfl\n  | [_, _], [] => rfl\n  | [_, _], [_] => rfl\n  | [_, _], _ :: _ :: _ => rfl\n  | _ :: _ :: _ :: _, [] => rfl\n  | _ :: _ :: _ :: _, [_] => rfl\n  | _ :: _ :: _ :: _, [_, _] => rfl\n\nprivate theorem extrow_tobytes : ∀ (a : List K),\n    (extRow a).flatMap E.toBytes\n      = (a.take (3 * (a.length / 3))).flatMap K.toBytes\n  | c0 :: c1 :: c2 :: a => by\n      have htake : 3 * ((c0 :: c1 :: c2 :: a).length / 3)\n          = 3 * (a.length / 3) + 3 := by\n        simp only [List.length_cons]\n        omega\n      show (K.toBytes c0 ++ K.toBytes c1 ++ K.toBytes c2)\n          ++ (extRow a).flatMap E.toBytes = _\n      rw [extrow_tobytes a, htake]\n      simp [List.append_assoc]\n  | [] => rfl\n  | [_] => by simp [extRow]\n  | [_, _] => by simp [extRow]\n\ntheorem extrow_additive_byte_frontier :\n    (∀ (a b : List K),\n      extRow (List.zipWith (· + ·) a b)\n        = List.zipWith (· + ·) (extRow a) (extRow b)) ∧\n    (∀ (a : List K),\n      (extRow a).flatMap E.toBytes\n        = (a.take (3 * (a.length / 3))).flatMap K.toBytes) :=\n  ⟨extrow_zipwith_add, extrow_tobytes⟩\n\nend Contribution\n",
+  "theorem": "Contribution.extrow_additive_byte_frontier",
+  "dependencies": []
+}
