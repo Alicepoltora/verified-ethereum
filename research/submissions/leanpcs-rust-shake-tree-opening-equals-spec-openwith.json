@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS Rust ShakeTree (open_merkle over SHAKE256-320, next_root) equals the imported LeanPcs.openWith and takeRoot: same verdict, paths and bytes, no panic",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Lpo.result` proves, for every permutation `f` of the Keccak state standing for Rust's `keccak_f`, that leanPCS's Rust Merkle tree of SHAKE256-320 (`ShakeTree`, crates/lean_pcs/src/hash.rs L56-85) reads a proof exactly as the imported, unchanged specification formal/Spec/Schemes/LeanPcsVerifier.lean:\n1. Opening. For every 40-byte root, height < 64, list of u64 queries, row_words <= leaf_words and proof bytes between the two cursors, `ShakeTree::open` (L69-84), run over the generic `Transcript::open_merkle` in checked mode (crates/verifier/src/transcript.rs L211-256, with `back` L159-164) and `Opening::rows` and `Opening::paths` (merkle.rs L39-59), returns `some` of `LeanPcs.openWith f (digestOfBytes root) height leaf_words row_words queries proof` (L258-276), each upstream Opening written as the Rust MerklePath (index as u64, the same leaf, each sibling's 40 bytes), the rows as the openings' leaves, and the bytes left unchanged. So the Rust never panics (every `find` unwrap succeeds), returns Err exactly when openWith rejects (bytes run out, or a top node is not the root), and otherwise gives the same paths, rows and remaining bytes.\n2. Root. `ShakeTree::next_root` (L62-67) reads, through two `next` calls (transcript.rs L147-170), the same root and scalars and leaves the same bytes as `takeRoot` (L204-208), and fails exactly when it does.\nThe hashes are the Rust's own: `hash_leaf` (L41-48) and `hash_pair` (L36-38) over `shake256_320` (L31-33), the generic `sponge` (crates/verifier/src/hash.rs L70-97) written out in the statement. The Rust needs both hypotheses (a u64 shift by the level, a usize subtraction); `verify_whir`'s calls meet them (depth mu + rate, row_words = leaf_words at level 0). The Rust is a hand transcription written as `let`s in the statement, with no definitions of the bundle's own. This closes, for leanPCS's Merkle openings, more of formal/LIMITATIONS.md line 16: \"The Rust verifier and prover are tested against the Lean, not proved equal to it.\"",
+  "novelty": "New:\n1. The first proof that the Rust opening of leanPCS commitments, the generic `open_merkle` over SHAKE256-320 as `ShakeTree` runs it, equals `LeanPcs.openWith`: verdict, paths, rows and bytes consumed, and no panic.\n2. `next_root` equal to `takeRoot`, so both methods of `ShakeTree` are covered at the byte level.\n3. The level loop written as a fold over (node, next node), which a statement-side `let` needs, and its equality with #366's recursive form.\nReused or proved again: the dependency #6408 (ours, credited) gives the sponge's equality with `shake256_320With`. `open_merkle` is #366's `Transcript::merkle` loop, unchanged except that it is generic in the digest. The proof follows our credited #366, which related the older Keccak-only `Transcript::merkle` to `Compile.openWith` at b813e679; its lemmas (sort and dedup, level and climb loops, binary search, pairUp's invariant) are ported to the new digest, the new specification and statement-side `let`s. The pairUp invariant has Lean-only forms upstream (formal/Proofs/lean_vm/LeanVM/Protocol/LeanPcs, not importable). No difference was found between the Rust and the specification.",
+  "limitations": "The Rust is a hand transcription (files and lines above), not an extraction. `keccak_f` is the parameter `f`. `binary_search_by_key` is modelled by its contract (the entry with the key in a strictly ascending slice, a panic otherwise) and `sort_unstable` as a sort; usize overflow and allocation are not modelled, and the error kinds are not distinguished. Checked mode only. For `next_root` only the bytes are covered: `next_scalar`'s record and its observation into the sponge belong to the transcript, which is not covered here, nor is `verify_whir` or the rest of `verify_read`.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (the Rust verifier is tested, not proved equal to the Lean) for leanPCS, the polynomial commitment of EIP-8288.",
+  "dependencies": [
+    {
+      "id": "pr-6408-8fe2f7802eb5-a86e4836296c",
+      "use": "Its theorem's first conjunct: the Rust sponge with pad byte 0x1F and five output words equals digestBytes of shake256_320With f on every byte string.",
+      "importance": "It makes the Rust hash_leaf and hash_pair the specification's hashLeafWith and hashPairWith, so the opening is proved from the Rust's own SHAKE256-320."
+    }
+  ],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "The specification, imported unchanged: openWith L258-276, pairUp L216-227, siblingIn L230-233, climbLevels L242-251, beside L211-212, takeDigestBack L199-200, takeRoot L204-208, hashLeafWith L163, hashPairWith L166-167; byte readers in Spec/Verifier/Transcript.lean L215-252."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/src/hash.rs",
+      "relationship": "The Rust transcribed: shake256_320 L31-33, hash_pair L36-38, hash_leaf L41-48, ShakeTree L56, next_root L62-67, open L69-84."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src",
+      "relationship": "Rust callees transcribed: transcript.rs (bytes L147-151, word L153-155, back L159-164, next L166-170, open_merkle L211-256), merkle.rs (find L39-41, rows L45-47, paths L50-59), hash.rs (xor_block L70-74, sponge L78-97)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md",
+      "relationship": "Line 16: the Rust verifier and prover are tested against the Lean, not proved equal to it. Closed here for leanPCS's Merkle tree (opening and root reading) only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6408",
+      "relationship": "Our credited #6408: the Rust leanPCS claim layer and its SHAKE256-320 sponge equal the specification. A dependency; it did not cover the opening proof, which this record starts on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/366",
+      "relationship": "Our credited #366 (leanVM b813e679): the Rust Transcript::merkle, Keccak-256 only, equals Compile.openWith. Its proof is ported here to the generic open_merkle, 40-byte digests and LeanPcs.openWith."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/LeanPcs",
+      "relationship": "Upstream's Lean-only leanPCS facts (OpenWithHash, OpenPruned), not importable. They say nothing about the Rust."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "The leanPCS verifier (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc, added between ce9d18fe and 10faa2fc."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6499 on 2026-12-30: none relates the Rust open_merkle or ShakeTree to the specification."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-rust-shake-tree-opening-equals-spec-openwith.json",
+    "reproduce": "pnp check research/submissions/leanpcs-rust-shake-tree-opening-equals-spec-openwith.json --lean"
+  }
+}
