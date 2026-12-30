@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM DecodeX64 rejects 16-bit cmp with imm16 (66 81 /7) at 10faa2fc while 66 83 /7 certifies the same word cmp (formal)",
+  "research_direction": "DecodeX64 completeness: 0x66 cmpw imm16 rejection versus accepted imm8 form",
+  "claim": "At pinned leanVM 10faa2fc, this is a decoder completeness defect that fails closed. Kraken's x86-64 Operation.cmp takes an immediate operand, and DecodeX64 already accepts the 0x66 sign-extended imm8 compare 66 83 /7. At every pc, decodeX64Instr rejects cmpw $1, (%rax) encoded as 66 81 38 01 00, while 66 83 38 01 decodes to the word compare of (%rax) against immediate 1 with length 4. At every vaddr, the one-instruction Kraken program for that word compare fails matchX64Program against the 66 81 bytes and matches the 66 83 bytes with size list [4]. The encoding of cmpw $256, (%rax) as 66 81 38 00 01 is likewise rejected by decodeX64Instr and by matchX64Program against the word compare with immediate 256. The accepted imm8 endpoints 66 83 38 7F and 66 83 38 80 decode to immediates 127 and -128. The claim does not say that rustc emits 66 81.",
+  "novelty": "The 0x66 16-bit compare cases 0x39, 0x3B and 0x83 /7 are new at leanVM 10faa2fc. This record exhibits the remaining 66 81 /7 imm16 compare, which that partial extension still rejects, against the accepted 66 83 /7 sibling. Closed #4073 claimed a broad rejection of 0x66-prefixed 16-bit forms at an older pin, before these compare cases existed. Credited #4476 is the PUSH immediate and POP r/m64 rejection at ce9d18fe, and credited #3723 is the DecodeArm widening-multiply rejection; neither names 66 81 /7. Open #6485 is ignored CS/DS/ES/SS overrides, open #6481 is DecodeArm :lo12: offsets, and open #6300 is the DecodeX64 label-addend extent. None of those is this encoding.",
+  "limitations": "Completeness defect only: the decoder and matcher fail closed, so no unverified instruction is accepted. The theorem covers the exhibited 66 81 and 66 83 encodings at every pc and vaddr, including the concrete immediate 256. It does not prove that every possible byte string fails to decode as a 16-bit compare with immediate 256, and it does not claim that the pinned rustc assembly emits 66 81. It does not characterize other 0x66 opcodes.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #4073, closed: DecodeX64 rejects valid 0x66-prefixed 16-bit register, load, and ALU instructions",
+      "relationship": "Older broad 0x66 rejection claim, closed unmerged, from before 10faa2fc added the 16-bit compare cases 0x39, 0x3B and 0x83 /7. It does not record the remaining 66 81 /7 imm16 compare against the newly accepted imm8 sibling."
+    },
+    {
+      "reference": "verified-ethereum PR #4476, merged and credited 150: DecodeX64 rejects PUSH imm8/imm32 and POP r/m64 at ce9d18fe2679",
+      "relationship": "Credited DecodeX64 completeness defect for stack forms. Different opcodes: 0x6A, 0x68 and 0x8F /0, not the 0x66 compare-immediate encoding 66 81 /7."
+    },
+    {
+      "reference": "verified-ethereum PR #3723, merged and credited 150: DecodeArm rejects the widening and high multiply family",
+      "relationship": "Credited decoder completeness defect on AArch64 DecodeArm, not x86-64 DecodeX64 and not the 16-bit compare immediate."
+    },
+    {
+      "reference": "verified-ethereum open PRs #6485, #6481 and #6300",
+      "relationship": "Open decoder claims about ignored segment overrides, DecodeArm :lo12: offsets, and DecodeX64 label-addend extent. None claims rejection of 66 81 /7."
+    },
+    {
+      "reference": "leanVM 10faa2fc formal/Bridge/Elf/Binary/DecodeX64.lean, decodeX64Instr and matchX64Program",
+      "relationship": "Pinned decoder whose 0x66 path accepts 0x89, 0xC7, 0x39, 0x3B and 0x83, and rejects other 0x66 opcodes including 0x81."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "leanVM DecodeX64 at 10faa2fc",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/DecodeX64.lean",
+        "relationship": "x86-64 decoder imported directly; code and license remain upstream's.",
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7 is the leanVM pin in the current Policy v7 objective."
+      }
+    ],
+    "discovery_basis": "Read DecodeX64 at 10faa2fc and evaluated decodeX64Instr and matchX64Program on 66 81 38 01 00, 66 83 38 01, 66 81 38 00 01, 66 83 38 7F and 66 83 38 80. Searched verified-ethereum PRs for 66 81, cmp imm16, 16-bit compare, #4073, #4476, #3723, #6485, #6481 and #6300. No external proof was used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-decodex64-cmpw-imm16-rejection.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-decodex64-cmpw-imm16-rejection.json --lean with the pinned image open-math-verified-ethereum-v7@sha256:7e0e84995b1626540799bb5a1f498dfbbefc8b043a46d7d84f534a412b5f194e and protocol 21e342f5. The theorem is X64CmpwImm16.cmpw_imm16_rejected, proved by rfl on decodeX64Instr and matchX64Program."
+  },
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "cursor"
+    },
+    "contributions": "Original formalization: isolated the remaining 66 81 /7 rejection at leanVM 10faa2fc against the accepted 66 83 /7 word-compare sibling, and proved the decode and matchX64Program clauses by rfl."
+  }
+}
