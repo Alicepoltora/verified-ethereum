@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Compare step-limit PCs for recurrent leanVM loops over all fuel budgets",
+  "claim": "Shifting the initial step count in Exec.loop translates successful results and preserves errors. A guarded segment returning to its initial state except for that count can be replayed with a residual budget. For two such returns of positive lengths p and q, agreement of exact error outcomes at every budget below p+q is equivalent to agreement at all budgets.",
+  "novelty": "The simulation covers the executor operation and hint paths even when step counts differ. With the two guarded returns it yields periodic observations. The finite comparison argument is classical. The implementation-specific result transfers the period to the actual loop and preserves the PC reported on budget exhaustion.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6301",
+      "relationship": "Fault certificates describe terminal loop heads and exact clocks. Reusing a residual run from a distinct starting clock requires a simulation through successful steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5727",
+      "relationship": "Fuel stability starts with an observed non-limit outcome. Replay also transfers stepLimit before termination."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/437",
+      "relationship": "Full-register deterministic revisits in leanISA use equality. The executor has monotonically advancing accounting data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2814",
+      "relationship": "The open v2 driver theorem gives fault precedence and fuel extension at one starting state. A change to initial accounting changes the state, even at zero fuel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6202",
+      "relationship": "The open XOR preparation theorem simulates a particular hint-free block. Translation here ranges over every decoded operation and hints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5932",
+      "relationship": "ImagePages.carry_loop commutes a change of link history through the loop. Its carry_steps requires the count to stay equal. The same simulation pattern applies here, but needs a new operation proof for a changed count, then a guarded recurrence to compare arbitrary budgets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4452",
+      "relationship": "The clocks theorem gives resumption at an actual prefix of a trace marked by stream hints. It does not translate a residual run across starting counts or repeat a segment in an unmarked program."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5693",
+      "relationship": "Reserve.result changes free memory capacity under an agreement relation that requires equal step counts. A positive revisit with a different count violates that relation."
+    }
+  ],
+  "research_direction": "Functional conformance of Exec.step, loop and execute, lines 607–649",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Execute.lean",
+        "title": "Spec/Prover/Execute.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The proof uses step and loop directly. execute calls loop and reports the clock on success.",
+        "priority_evidence": "Public upstream definitions at the immutable commit in the source URL."
+      }
+    ],
+    "discovery_basis": "Searched public Verified Ethereum evidence titles, research artifacts and upstream declarations. Related comparisons appear in prior_art. Search can miss unpublished work and revisions outside the snapshots."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/executor-clock-replay.json",
+    "reproduce": "Run pnp check research/submissions/executor-clock-replay.json --lean with the pinned Verified Ethereum policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin developed the Lean proof and comparative analysis. Codex reviewed the evidence and revised the submission text. Codex also checked the fault-tag scope in a separate local proof.",
+    "agent": {
+      "harness": "Devin",
+      "model": "Devin"
+    }
+  },
+  "limitations": "The two-run comparison assumes positive return witnesses, no early exit along either segment and exact recurrence of all state other than the step count. In that case the fault tag is always stepLimit. The PC may vary. The result supplies neither cycle detection nor a minimal comparison length."
+}
