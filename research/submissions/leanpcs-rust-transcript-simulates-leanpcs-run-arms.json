@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS Rust transcript (sponge, next_scalar, sample, grind_check, next_root, finish) simulates the read, sample, grind and commit arms of LeanPcs.run",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Lpt.result` proves, for every permutation `f` of the Keccak state standing for Rust's `keccak_f`, that the Rust transcript leanPCS's verifier drives (`verify_read`, crates/lean_pcs/src/lib.rs L145-162; `Sponge` and `Transcript`, crates/verifier/src/transcript.rs) simulates the read, sample, grind and commit arms of the imported, unchanged `LeanPcs.run` (formal/Spec/Schemes/LeanPcsVerifier.lean L281-315), with no hypotheses.\nRel t s: the Rust transcript t holds the specification's state s: n_pending <= 4; the Keccak state, the first n_pending waiting scalars and the ground challenge are s.sponge; the unread bytes are s.proof; read.scalars is s.read.scalars.\n0. `Transcript::new(proof, iv, public_input, true)` (L119-126, `Sponge::new` L36-49) holds the seeded state f (seedInput iv public_input), for any roots.\nFor every t, s with Rel t s and every continuation k:\n1. `next_scalar` (L183-187) simulates `.read k`; 2. `sample` (L134-136) simulates `.sample k`; 3. `grind_check(bits)` (L195-206) simulates `grindProofOfWork bits >>= k` for every u32 bits; 4. `ShakeTree::next_root` (crates/lean_pcs/src/hash.rs L62-67) simulates `.commit height width row k`, the root appended being `digestOfBytes` of the Rust's 40 bytes; 5. `finish` (L306-309) returns the scalars exactly when s.proof is empty, as verifyReadWith tests.\n'Simulates' is exact: if the Rust returns Ok(b) leaving t', the run is the run of k b from a state that t' holds, with the stated roots and unchanged openings; if it returns Err, the run rejects; if it panics, the run rejects and a grind's challenge was waiting (absorb's assertion, L61). The Rust callees are transcribed with it: duplex L51-58, absorb L60-67, challenge L82-85, sponge sample L73-78, absorb_nonce L89-94, bytes/word/next L147-170, Digest::words (verifier/src/hash.rs L110-112). The Rust is a hand transcription written as `let`s in the statement, with no definitions of the bundle's own. This closes, for the leanPCS transcript, more of formal/LIMITATIONS.md line 16: \"The Rust verifier and prover are tested against the Lean, not proved equal to it.\"",
+  "novelty": "New:\n1. The first proof relating the Rust transcript at the 192-bit field (three-limb scalars; challenge s0^s3, s1^s3, s2; proof of work in lane 3, all since upstream #1160) to the specification: sponge, next_scalar, sample and grind_check against `LeanPcs.run`'s read, sample and grind arms, identical to `Compile.run`'s.\n2. The commit arm against leanPCS's root reading: `next_root` absorbs the first scalar before reading the second and checks the zero word last, where `.commit` reads and checks first (proved equivalent).\n3. The panic statement: under n_pending <= 4 the only panic is absorb's assertion, where the specification rejects.\nReused or proved again: the 128-bit transcript was credited at d3228718 (#76, #133, #158, acastellana) and at b813e679 (our #370); new here: the 192-bit sponge and the commit arm. Our credited #6408 proved the sponge state `Transcript::new` builds from leanPCS's claim seed; item 0 is its generic step, restated so the relation starts where `verify_read` starts. Byte lemmas from upstream's importable Common/Lanes.lean. No difference was found between the Rust and the specification.",
+  "limitations": "The Rust is a hand transcription (files and lines above), not an extraction; `keccak_f` is the parameter `f`. Checked mode only, as leanPCS builds its transcript. The items are steps, not a theorem over whole programs; a `.grind 0` constructor (never built by the specification's programs) is not covered. The query arm (`ShakeTree::open`), `verify_whir` and the rest of `verify_read` are not covered here, and neither is `read.openings`, which leanPCS never fills. Index panics are modelled only where n_pending could exceed 4; allocation and error kinds are not.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (the Rust verifier is tested, not proved equal to the Lean) for leanPCS, the polynomial commitment of EIP-8288.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "The specification, imported unchanged: run L281-315, takeRoot L204-208, digestOfBytes L132, LeanPcsState L191-197; its sponge and readers in Spec/Verifier/Transcript.lean (Sponge L48-54, challengeOf L65-67, seedInput L69-71, duplex, absorb, squeeze, absorbNonce L77-99, grindProofOfWork L164-165, powOk L187, takeScalar L223-227)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/transcript.rs",
+      "relationship": "The Rust transcribed: Sponge L26-95 (new, duplex, absorb, observe, sample, challenge, absorb_nonce) and Transcript L110-170, L183-206, L306-309 (new, sample, bytes, word, next, next_scalar, grind_check, finish); Digest::words in hash.rs L110-112."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/src",
+      "relationship": "leanPCS's verifier: verify_read (lib.rs L145-162) builds the checked Transcript and returns finish's scalars; ShakeTree::next_root (hash.rs L62-67), transcribed."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md",
+      "relationship": "Line 16: the Rust verifier and prover are tested against the Lean, not proved equal to it. Closed here for the leanPCS transcript's read, sample, grind and commit steps only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/370",
+      "relationship": "Our credited #370 (leanVM b813e679): the earlier Rust transcript API, 128-bit field, simulates Compile.run. Its proof is ported here to the current sponge and to LeanPcs.run, with leanPCS's root reading in place of the old commit arm."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/158",
+      "relationship": "Credited #158 (acastellana, leanVM d3228718): the 128-bit Rust transcript run through any program of next_scalar, grind_check and sample refines run's read, grind and sample arms, on #76 (the Rust duplex sponge refines the Lean sponge) and #133 (next_scalar and grind_check against the read and grind arms)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6408",
+      "relationship": "Our credited #6408: the Rust leanPCS claim layer, including the sponge state Transcript::new builds from the claim seed, equals the specification. It does not cover the transcript's steps."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm_asm/NativeRustcVmX64/Spec/Transcript.lean",
+      "relationship": "Upstream's machine-code contracts of the transcript of the separate rustc_vm verifier (formal/Bridge/rustc_vm, SpongeW and TState), not of crates/verifier, which leanPCS uses."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "The leanPCS verifier (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc, added between ce9d18fe and 10faa2fc."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6501 on 2026-12-30: none relates the Rust transcript at the 192-bit field to Compile.run or LeanPcs.run."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-rust-transcript-simulates-leanpcs-run-arms.json",
+    "reproduce": "pnp check research/submissions/leanpcs-rust-transcript-simulates-leanpcs-run-arms.json --lean"
+  }
+}
