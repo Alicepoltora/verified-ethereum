@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Factor x64 symbolic read admission over two batches of fixed memory writes",
+  "claim": "For a fixed x64 symbolic initial state, read operand and width, the concatenation of two lists of memory writes admits the final readRM iff both lists separately admit it from that initial state. Admission includes successful address evaluation and every writeDst in the list.",
+  "novelty": "The proof relates interval clearance across three evolving write histories under shadow deletion, indexed expansion and fallback reads. This lets a caller combine two admission decisions without replaying the combined list for the same query. The fixed-history observation result in #6120 does not supply this invariant.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6120",
+      "relationship": "A shortest overlay for firstOverlap queries concerns a fixed history. It does not propagate joint clearance through new slot expansions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5349",
+      "relationship": "Pointwise indexed updates describe values within one store. The composition problem must also account for failed stores and fallback loads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5555",
+      "relationship": "An access classifier does not decide whether later indexed reads survive accumulated writes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6396",
+      "relationship": "The credited fixed-stride loop rule derives concrete writes and eventual fallthrough from symbolic block certificates. Here many resolved operations may be refused and the conclusion decides symbolic read admission."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5214",
+      "relationship": "IndexBatches.exactCover relates powIndexFrom batches to witness index coverage. Its maps have no symbolic memory operands, filtered write history, read fallback or refusal path."
+    }
+  ],
+  "research_direction": "Functional conformance of SState.writeDst / readRM, lines 562–599",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/X64/Sym/Exec.lean",
+        "title": "Proofs/elf/Elf/X64/Sym/Exec.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The proof uses the pinned declarations directly for SState.writeDst / readRM, lines 562–599",
+        "priority_evidence": "Public upstream definitions at the immutable commit in the source URL."
+      }
+    ],
+    "discovery_basis": "Searched public Verified Ethereum evidence titles, research artifacts and upstream declarations. Related comparisons appear in prior_art. Search can miss unpublished work and revisions outside the snapshots."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/symbolic-batch-admission.json",
+    "reproduce": "Run pnp check research/submissions/symbolic-batch-admission.json --lean with the pinned Verified Ethereum policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin developed the Lean proof and comparative analysis. Codex reviewed the evidence and revised the submission text.",
+    "agent": {
+      "harness": "Devin",
+      "model": "Devin"
+    }
+  },
+  "limitations": "Destinations are memory operands with fixed supplied values. The test concerns availability only. Returned expressions and final states can change with order. Register updates and later writes that depend on prior reads are outside the statement."
+}
