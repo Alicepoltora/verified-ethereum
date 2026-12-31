@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Verify rustc x86-64 memcpy for identical pointers, including the return slot",
+  "claim": "NativeRustcX64.SelfRun.Memcpy.selfCopy proves a Spec contract for every Host containing the ingested x86-64 memcpy. Assume StackOk m 0, RSI = RDI and one mapped, nonwrapping range of RDX bytes. Execution returns with MemcpyPost and the original data memory, even when the range contains the return slot.",
+  "novelty": "At positive length, equal pointers violate the separation premise in MemcpyPre. The new execution proof uses one symbolic region for both pointers. Each word or byte iteration writes back the value it just read and preserves the rest of the map. This restores the loop invariant and makes the original return address available at RET even when the destination includes RSP.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5996",
+      "relationship": "Direct starting point. The two-region proof of the disjoint Spec requires Apart and distinct region identifiers. We adapt its control flow and symbolic blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3666",
+      "relationship": "Characterizes self-Apart as length zero. It supplies the logical separation from the old domain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6230",
+      "relationship": "Preserves shared source bytes during a disjoint run under MemcpyPre."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6386",
+      "relationship": "Converts that disjoint run to a per-step result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6370",
+      "relationship": "Counts steps on Arm with overlap, without the x64 memory postcondition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6129",
+      "relationship": "Earlier closed version of the shared-byte run, using the disjoint premise."
+    }
+  ],
+  "research_direction": "Functional conformance of the pinned execution and prover stack. Explicitly uncovered equality and required postcondition.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "Explicitly uncovered equality and required postcondition",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/Spec/Mem.lean#L37-L49",
+        "relationship": "Explicitly uncovered equality and required postcondition. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      },
+      {
+        "title": "Spec return condition",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/Basic.lean#L31-L40",
+        "relationship": "Spec return condition. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      },
+      {
+        "title": "Two-region invariant adapted here",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_sig_asm/NativeRustcX64/Mem/Memcpy.lean#L120-L157",
+        "relationship": "Two-region invariant adapted here. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      },
+      {
+        "title": "Symbolic block inputs",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_sig_asm/NativeRustcX64/Mem/MemcpyBlocks.lean#L26-L44",
+        "relationship": "Symbolic block inputs. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation, proof library and public research index with the related submissions listed above. Searches may miss unindexed work."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin prepared the statement, proof, local comparisons and record for helvb. The proof uses the public sources and prior approaches cited above. Codex reviewed the scope, checked the proof bundle and edited the submission text for helvb."
+  },
+  "limitations": "The contribution is the execution contract for the case omitted by MemcpyPre. Full data-memory equality also follows from MemcpyPost under the mapping and pointer hypotheses. The claim concerns the ingested x86-64 assembly and excludes partial overlap and source-language semantics. The proof adapts the common block proofs and organization of #5996 and the pinned project modules.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-memcpy-identical-buffer.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/x64-memcpy-identical-buffer.json --lean."
+  }
+}
