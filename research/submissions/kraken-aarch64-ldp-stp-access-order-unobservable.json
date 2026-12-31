@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 LDP/STP/LDPSW access order is unobservable: the modelled order, the reversed order and one 2w-byte transaction agree under Effects.All (formal)",
+  "claim": "Repository MuncleUscles/verified-ethereum (research branch), pinned specification Kraken@6930e39c (Kraken/AArch64/Semantics.lean, Kraken/AArch64/OmniSemantics.lean, Kraken/Mem.lean), the semantics under the AArch64 bridge of leanVM@10faa2fcad8f. Theorem Contribution.result; the output is a Lean proof checked by the official verifier. No dependency, and no definition of its own in the statement, which uses only upstream declarations (Operation.interp, Effects, Effects.All, AddrExpr.checkSPAlignment, AddrExpr.eval, MachineData.load, MachineData.store, MachineData.setRegOrZr, Mem.loadBytes, Mem.storeBytes, Int.ofBytes, Int.toBytes and the register and width types).\nKraken runs the two accesses of a pair instruction one after the other, lower address first. For every Labels, register width w, registers, AddrExpr (every base, offset and pre- or post-index writeback), program range p, state s, continuations next and jmp, and postcondition post:\n(1) Effects.All post of LDP equals Effects.All post of the same LDP with the upper access first;\n(2) it also equals one read of the whole 2w-byte window by Mem.loadBytes, split with take and drop into the two registers, and failure when the window is not all in the data memory;\n(3) STP: the modelled order equals the upper store first;\n(4) STP: the modelled order equals one Mem.storeBytes of the two byte strings concatenated, when the whole window is in the data memory, and failure otherwise;\n(5) and (6) the same as (1) and (2) for LDPSW, with 4-byte reads and sign extension;\n(7) and (8) sharpness: with a general-register base, the effects tree of LDP differs from the reversed tree of (1), and the tree of STP from that of (3): the first access request names another address. So the order is visible in the tree and invisible to Effects.All, which is how step1, straightlineStep, Eventually and the bridge's Spec read a tree.\nHow: Effects.All of a load is the existence of the loaded value, with the state unchanged, so the two loads commute. A store of n <= 8 bytes at a leaves Mem.loadBytes of the next window unchanged, and two stores to disjoint windows commute (List.disjoint_At_append). Mem.loadBytes of 2n bytes splits into the two halves, and a store of a concatenation is the two stores (List.At_append). The alignment check and the writeback are shared by all forms.",
+  "novelty": "Kraken itself leaves this open. Above the .LDP case of Operation.interp it says: \"TODO: Architecturally, the memory access ordering of LDP/STP is UNORDERED and can occur simultaneously as a 128-bit transaction or in any order on hardware. Here we model a specific sequential order (lower address first, then higher address)\". This record proves that, under Effects.All, the choice of order and the choice between two accesses and one transaction make no difference, for LDP, STP and LDPSW.\nNearest: #5211 (credited 150) proves the STP;LDP stack push/pop roundtrip in Kraken's one order; its record says the lower-window-first order \"is Kraken's model, not a claim about hardware transaction ordering\" and does not compare orders. #4185 (credited 650) is the AddrExpr writeback and SP-alignment frontier, a part shared by all forms here. #6327 (rejected) is about SP pre-index alignment timing. #5163 (credited 650) and #5449 (credited 475) are Kraken.Mem lemmas (append stores compose, loadInt frontier) with no instruction; the memory steps here are proved again locally.\nSearched 30 Dec 2026: the evidence index of this track (5,117 entries to #6391, every status), merged records and open pull requests for LDP, STP, LDPSW, pair, unordered, access order, transaction and checkSPAlignment. None compares orders.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean#L489-L507",
+      "relationship": "The TODO on the unordered access order of LDP/STP and the two cases it is about; parts (1) to (4) and (7), (8)."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean#L546-L552",
+      "relationship": "The LDPSW case, in the same order; parts (5) and (6)."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/OmniSemantics.lean#L13-L22",
+      "relationship": "Defines Effects.All, the reading under which the orders agree."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/Mem.lean#L23-L39",
+      "relationship": "Defines Mem.loadBytes, Mem.loadInt, List.At, Mem.storeBytes and Mem.storeInt, used by the single-transaction forms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5211",
+      "relationship": "Credited 150, another wallet: STP;LDP roundtrip in Kraken's one order; says the order is Kraken's model. No comparison of orders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4185",
+      "relationship": "Credited 650, another wallet: AddrExpr writeback and SP-alignment frontier, the part shared by all forms here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5163",
+      "relationship": "Credited 650, another wallet: Kraken.Mem store composition, with no instruction. The analogous memory steps are proved locally here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6327",
+      "relationship": "Rejected, another wallet: SP pre-index alignment timing for ldr/str/ldp. Not about access order."
+    }
+  ],
+  "research_direction": "Trust base of the leanVM machine-code proofs: modelling choices of Kraken's AArch64 semantics that its own TODOs leave open",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean#L489-L493",
+        "title": "Kraken: AArch64 semantics, TODO on LDP/STP access order (pinned 6930e39c)",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Source of the question. One sentence is quoted.",
+        "priority_evidence": "Pinned commit 6930e39c710ac5e5307612e985f97520858023ab."
+      },
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/OmniSemantics.lean#L13-L22",
+        "title": "Kraken: AArch64 omnisemantics (pinned 6930e39c)",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Imported; defines Effects.All.",
+        "priority_evidence": "Pinned commit 6930e39c710ac5e5307612e985f97520858023ab."
+      }
+    ],
+    "discovery_basis": "Read the TODO above the .LDP case of Operation.interp at the pin and the record of credited #5211, which keeps Kraken's order as a model choice, searched the evidence index, merged records and pull requests of this track (see the novelty), and proved that the order and the split into two accesses are invisible to Effects.All while the trees differ."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-ldp-stp-access-order-unobservable.json",
+    "reproduce": "pnp check research/submissions/kraken-aarch64-ldp-stp-access-order-unobservable.json --lean on the pinned verified-ethereum verifier (protocol 21e342f5, policy 6498189a, image open-math-verified-ethereum-v7@sha256:7e0e8499, Lean 4.36.0). Selected theorem: Contribution.result; no dependency; imports Kraken.AArch64.OmniSemantics and Bridge.Elf.Arm.Basic. A run on 30 Dec 2026 passes (production_verified), with axioms propext, Classical.choice, Quot.sound. The bundle is 20518 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the statement, the order and transaction equivalences for LDP, STP and LDPSW, the window frame and commutation lemmas and the sharpness witnesses. Not ours: the definitions of kevaundray/kraken@6930e39c and leanEthereum/leanVM@10faa2fc that the statement and the proof use, and the upstream List.At lemmas."
+  },
+  "limitations": "(1) The equivalence is that of Effects.All; the trees differ (parts 7 and 8). A semantics that gives meaning to nonmem_load or nonmem_store, such as device memory, could see the order; in Effects.All those branches are faults, so the device-memory case that the TODO warns about is not covered. (2) As in Effects.All, access requests count as granted. (3) Stated for Operation.interp with any continuations, not restated for step1. (4) No claim about hardware ordering or single-copy atomicity; Kraken's semantics as a model of the processor stays trusted. No defect of Kraken is reported."
+}
