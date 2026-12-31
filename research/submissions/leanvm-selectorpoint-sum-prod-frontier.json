@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM selectorPoint sum/product frontier: product 1 iff every bit set, 0 iff some bit clear, sum is set-bit parity (formal)",
+  "claim": "Contribution.result over pinned leanVM@10faa2fcad8f (Policy v7): for every selector a and length k: prodE (selectorPoint a k) = 1 iff every i<k has (a>>>i)%2 = 1; prodE (selectorPoint a k) = 0 iff some i<k has (a>>>i)%2 = 0; and sumE (selectorPoint a k) is 0 or 1 according as the number of set bits below k is even or odd. Anchors: pinned sumE/prodE/selectorPoint (Spec.Verifier.Multilinear).",
+  "novelty": "Composition not stated by the merged foundations: #6402 selector xor-linearity treats selector coordinates as GF(2) bits and the selector-point exactness family (#769 fibers/image, #820 aliasing) classifies the point itself, but neither classifies the verifier fold arithmetic sumE/prodE evaluated at a selector point: exact unit locus, exact zero locus, and exact parity value. Scout 2026-12-31 plain phrases merged+open+closed: 'sumE selectorPoint' 0, 'prodE selectorPoint' 0, 'selectorPoint parity' 0, 'selector bits product sum' 0, 'sumE prodE selector' 0. Consumer: stacked-cube / GKR sum-product reads over selector points need exactly when the fold collapses to 0, stays 1, or flips with set-bit parity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6402",
+      "relationship": "Merged stackPoint selector xor-linearity; foundation for selector bits, does not state sumE/prodE at a selector point. No dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/769",
+      "relationship": "Merged selectorPoint fibers/image exactness; classifies the point, not its sum/product folds. No dependency."
+    },
+    {
+      "reference": "Pinned leanVM@10faa2fcad8f formal/Spec/Verifier/Multilinear.lean",
+      "relationship": "Defines sumE, prodE, selectorPoint; verified from pin source 2026-12-31."
+    }
+  ],
+  "research_direction": "leanVM stacked-cube claim separation by placement selector",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Upstream-extension composition of merged selector work (#6402, #769) with verifier fold arithmetic sumE/prodE, scouted 2026-12-31.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-selectorpoint-sum-prod-frontier.json",
+    "reproduce": "pnp format + pnp check Policy v7 leanVM@10faa2fcad8f; local Lean 4.36.0 --trust=0 -DwarningAsError=true stub faithful to pinned Multilinear (sumE/prodE/selectorPoint/eOfNat exact) passes, axioms [propext, Classical.choice, Quot.sound], triviality 6/6 fail, pp.all 4383B, bundler sim passes, end Contribution present, zero candidate-def names in statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: candidate selection, statement, proof and gates by Muse under user authorization for ethpq."
+  },
+  "limitations": "Selector point only (Boolean coordinates); no claim about sumE/prodE at arbitrary points or flushing soundness."
+}
