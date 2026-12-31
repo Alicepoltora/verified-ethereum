@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Rust aggregate verifier wrapper (claims and proof from_bytes, __verify_with) equals the imported ofBytes and AggregateProof.verify on bytes",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Agv.result` proves that the Rust aggregate verifier wrapper, as a receiver runs it on bytes, equals the imported, unchanged specification: on every pair of byte strings (claims shorter than 2^64 bytes), Rust `AggregateClaims::from_bytes` (crates/claims/src/lib.rs L110-128) then `AggregateProof::from_bytes` (crates/aggregation/src/proof.rs L55-61) then `__verify_with` (L75-89) decodes exactly when `AggregateClaims.ofBytes` and `AggregateProof.ofBytes` do, reaches none of its modelled panics, and returns `AggregateProof.verify` (formal/Spec/Aggregate.lean L159-170, L205-208, L219-226). It also proves each decoder alone equal to the Spec's.\nTranscribed as `let`s, with no definitions of the bundle's own: `take_items`, `decode_claims` (L58-76), the key decoders and the leanXMSS key's hand-written `Ord` (lean_xmss/src/scheme.rs L18-43, lean_sphincs L31-36), `decode` (proof.rs L30-39), `is_sorted` over the three lists (L42-46), `statement_digest` with its 10-cell header (statement.rs L34-158: `claim_list_digest`, `claim_cells`, `lean_pcs_cells`, `cell_hash`), `cells.rs` (L11-51), `hash_to_scalars`, `verifier::da::digest`, `public_input_bytes`, `fiat_shamir_iv_scalars`, `bytecode_vars` and `recompute` (deferred.rs L44-69, L131-133) with its all-zeros shortcut.\nHypotheses: `unified_guest().stacked_bytecode()` read as `K` words is the Spec's `guestBytecode`; `Bytecode::evaluate` returns the Spec's `multilinearEval` when the point has fewer than 64 coordinates and 2^len entries, else Err; `execution` accepts the 32 bytes of a digest exactly when `verifyWith keccakF1600 guestBytecode` accepts, its doc comment's contract (accept exactly when `verify_execution` does), with that verdict as upstream's leanVM machine-code proof states it (formal/Proofs/lean_vm_asm/NativeRustcVmX64/Spec/Top.lean L192-195: `verifyWith keccakF1600`). `keccak256::hash` and `membership_challenge` are modelled by the imported `keccak256` and `LeanDa.membershipChallenge`.\nThis closes, for the aggregate verifier wrapper, part of formal/LIMITATIONS.md line 16 (\"The Rust verifier and prover are tested against the Lean, not proved equal to it\") and, at the source level, the wrapper that line 18's leanVM machine-code proof \"does not cover\".",
+  "novelty": "New at 10faa2fc, against the Spec's Aggregate.lean (no credited Rust result at this commit or the previous one, ce9d18fe):\n1. The leanPCS statement list throughout: its codec (`take_items` of 40-byte items), its sort ([u8; 40] order = `StrictlySorted (·.toList)`) and its digest (`lean_pcs_cells` gives `leanPcsStatementBytes`, 40 bytes then 40 zeros).\n2. 40-byte keys and messages: the leanXMSS key stores (root, P) but orders as (P, root), proved equal to the Spec's byte order; claim cells root|P|M equal `claimBytes` of the P|root key.\n3. The claims decoder composed with the verifier, and `execution` as a parameter.\nProved again, in the new form: our #363 and #546 (leanVM b813e679, two lists of 32-byte claims) proved `statement_digest`, the proof decoder and `verify`; JspIIV's #95 (d3228718) the two-list claims codec; JspIIV's #122 (d3228718) and gqzy1's #1084 (b813e679, nearly today's wire format) the same AggregateProof decoder; #206 `da::digest`; #221 the all-zeros shortcut. Copied with attribution: K and E identities from #3679 (credited, jvkr352341). Finding: no difference; the Rust and the Spec agree on every input.",
+  "limitations": "The Rust is a hand transcription (files and lines above), not an extraction; F192 and verifier::E are the specification's E, usize and u64 are Nat, a panic is `none`. The compiled guest, `Bytecode::evaluate` (credited at an older commit as equal to the flat evaluation) and `execution` are hypotheses, Keccak-256 and the DA challenge imported definitions, not models of their Rust. Claim byte strings of 2^64 bytes or more are excluded (no Rust slice is that long). No soundness statement: Security's AggregateSound is stated over the random-permutation verifier, and carrying it to these bytes (our #611 at b813e679) is not redone here.",
+  "research_direction": "formal/LIMITATIONS.md lines 16 and 18 (Rust tested, not proved equal; wrapper not covered) for the aggregate verifier a receiver runs.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Aggregate.lean",
+      "relationship": "The specification, imported unchanged: ofLittleEndian, digestOfBytes, wordOfBytes L93-106, StrictlySorted and Sorted L131-138, itemsOfBytes L152-155, AggregateClaims.ofBytes L159-170, nodeClaims L174-182, AggregateProof.ofBytes L205-208, verify L219-226; with Spec/Guest/Node.lean (claimBytes to statementDigest, L75-133)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/aggregation/src/proof.rs",
+      "relationship": "The Rust transcribed: proof.rs decode L30-39, is_sorted L42-46, from_bytes L55-61, __verify_with L75-89; statement.rs, cells.rs, deferred.rs and crates/claims/src/lib.rs (take_items, decode_claims, from_bytes L58-128), with the key decoders and Ord of lean_xmss and lean_sphincs scheme.rs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/363",
+      "relationship": "Ours, credited at leanVM b813e679: the Rust statement_digest hashes statementPreimage and verify is true iff sorted, verifier accepts, deferred claim holds, for two lists of 32-byte claims. Re-proved here in the three-list, 40-byte form against the new Spec."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/546",
+      "relationship": "Ours, credited at b813e679: AggregateProof::from_bytes then verify, with the DA challenge proved equal. Here the claims decoder is added in front and the DA challenge is the imported definition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/611",
+      "relationship": "Ours, credited at b813e679: the same Rust on bytes carried into upstream's AggregateSound. Its soundness transfer is not redone at 10faa2fc."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/95",
+      "relationship": "Credited, another account (JspIIV), leanVM d3228718: the Rust two-list AggregateClaims codec is a canonical bijection. Here the three-list codec is proved equal to the Spec's ofBytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4083",
+      "relationship": "Credited, another account, Lean only (ce9d18fe): the Spec's claims, proof, digest and word codecs are exact inverses. Lean-only neighbours #6285 (credited, childRead), #6420 (itemsOfBytes frontier) and #6465 (leanPCS statement preimage) do not relate the Rust."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/117",
+      "relationship": "Credited, another account (JspIIV), older commit: the Rust claim_list_digest binds the claim list up to a Keccak collision. Here the digest's preimage, now with the leanPCS list, is proved equal to the Spec's."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Aggregate.lean",
+        "title": "leanVM's aggregation API (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc; the leanPCS statement list and itemsOfBytes are new since ce9d18fe."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6569 on 2026-12-31: none relates the Rust __verify_with, take_items or lean_pcs_cells to the Spec."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors. Copied K and E identities: jvkr352341 (#3679)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/aggregate-rust-verifier-wrapper-on-bytes-equals-spec-verify.json",
+    "reproduce": "pnp check research/submissions/aggregate-rust-verifier-wrapper-on-bytes-equals-spec-verify.json --lean"
+  }
+}
