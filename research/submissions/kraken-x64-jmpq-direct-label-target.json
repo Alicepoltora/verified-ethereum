@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken x86-64 parser accepts jmpq with a direct label target, elaborating it to the relative jump that reference assemblers only spell jmp",
+  "claim": "At Kraken@6930e39c the x86-64 parser elaborates the AT&T text jmpq target to Instr.regular W64 W64 (jmp (rel (sub (label \"target\") after_current_instruction))), identical by rfl to jmp target in the prog embedding. In AT&T syntax the q suffix on jmp selects the indirect r/m64 form only: clang and GNU as both reject jmpq with a bare label operand and jmpq with a numeric operand, while accepting jmp target, jmpq *%rax, jmpq *target, and callq target. The root cause is the shared elabInstr arm for jmp and jmpq in Kraken/X64/Parser/Elab.lean, which passes every target form through elabRelTarget without checking that a q suffix requires an indirect register or memory target. The artifact pins the witness and the legal controls jmpq *%rax and callq target by rfl, and proves for every label, Labels instance, machine state, instruction span, and continuations that the elaborated instruction executes as a jump to the label address. Source compiled with Lean 4.36.0 against the pinned Kraken, axioms propext, Classical.choice and Quot.sound only.",
+  "novelty": "Differential audit of 5791 x86-64 assembly texts against clang on 2026-12-31 isolated jmpq label as clang-reject and Kraken-accept, then GNU as confirmed rejection. GitHub PR search on MuncleUscles/verified-ethereum for jmpq, jmpq label, direct jmpq, jmp suffix, indirect jmp suffix and elabRelTarget returned no results; relRegOrMem returned only the CALL/JMP/JCC frontier, DecodeX64 absolute rel target, location-counter label and non-canonical indirect target submissions, none about the jmpq suffix. The research branch tree (3128 paths) contains no jmpq, jmp-suffix or direct-jmp slug.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #4248 (closed, Kraken x86-64 CALL/JMP/JCC exact frontier)",
+      "relationship": "Target resolution and RSP behaviour of already elaborated jmp, call and jcc operations. Here the defect is one step earlier, in parser elaboration: text with the indirect-only jmpq suffix and a direct label operand should never elaborate to a relative jump at all."
+    },
+    {
+      "reference": "verified-ethereum PR #6226 (closed, Kraken x86-64 indirect jmp/call reach a non-canonical target)",
+      "relationship": "Semantics of indirect register and memory targets at non-canonical addresses. Here the target is a direct label, the form is encodable, and the mismatch is the mnemonic suffix selecting the wrong operand class in the parser."
+    },
+    {
+      "reference": "verified-ethereum PR #5769 (closed, Kraken x86-64 parser treats location-counter . as a label)",
+      "relationship": "A label operand resolving to the wrong address. Here the label resolves correctly; the accepted spelling jmpq target itself has no encoding in reference assemblers, unlike jmp target and callq target."
+    }
+  ],
+  "research_direction": "Kraken x86-64 parser mnemonic suffix and operand-class validation for control transfer",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Differential audit on 2026-12-31: 5791 generated x86-64 assembly texts parsed by pinned Kraken and assembled by clang, mismatches grouped by mnemonic and filtered against prior submissions. jmpq with a bare label was Kraken-accept and clang-reject; GNU as also rejects jmpq label and jmpq 5 while accepting jmp label, jmpq *%rax, jmpq *label and callq label. Kraken ParserTests cover jmpq only with starred indirect targets and never assert rejection of a bare label."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-x64-jmpq-direct-label-target.json",
+    "reproduce": "Run pnp check on the submission. Artifact imports Kraken.X64.Parser and Kraken.X64.Semantics; source has zero import lines. Locally verified in verifier assembly form (module plus public imports plus source) with Lean 4.36.0 against Kraken@6930e39c710ac5e5307612e985f97520858023ab, axioms propext, Classical.choice and Quot.sound only. Assembler behaviour checked with clang and GNU as --64: jmpq label and jmpq 5 rejected by both, jmp label, jmpq *%rax, jmpq *label and callq label accepted by both."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1249a69b41f40497fA5DcB4553A365944651c29D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark in Muse ran the differential parser audit against clang, confirmed the jmpq suffix rule with GNU as, checked novelty against upstream PRs and research submissions, and formalized the witness, legal controls and executed jump semantics."
+  },
+  "limitations": "Parser acceptance defect only: the pinned Kraken tree has no x86-64 encoder, so no byte-level claim is made. The fix direction is to split the shared jmp and jmpq elaboration arm so the q suffix requires a register or memory target, keeping jmp label and callq label legal. Star-omission forms such as jmp %rax are a separate, assembler-dependent question and are not claimed here."
+}
