@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Preserve resolved ELF GOT targets when the page size changes to a positive divisor",
+  "claim": "Fix an Elf64 file, a slot and a relative relocation type. If File.resolveGotSlot returns a target at a positive page size p, then it returns that same target at every positive divisor g of p.",
+  "novelty": "The page change can alter both RELRO coverage and the decision to run without a loader. The proof reconciles the writable flag, relocation and static word branches even when the loader decision flips. A caller tracking several slots can reuse the target values in slot order.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4613",
+      "relationship": "Rounding and 4K/64K nesting alone do not compare the alternative resolution paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4575",
+      "relationship": "A coverage unfolding leaves the entry-dependent loader decision and relocation branches open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6227",
+      "relationship": "Entry memory transport constructs readable buffers from loaded mappings. It does not compare GOT resolver outcomes across page units."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3951",
+      "relationship": "Open loader-write classification handles bind-now flags, lazy words and a vacuity case. Resolution under a change of both page-dependent predicates still requires a coupled argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4074",
+      "relationship": "The earlier entry_mono_dvd argument supplies the direction on entryExecutable used in the loader case. That leaves the opposite RELRO implication and equality of targets when loader classification changes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4916",
+      "relationship": "The linked bridge checks GOT entries at a fixed page size. Here one successful resolution must still produce the same target at a different size."
+    }
+  ],
+  "research_direction": "Functional conformance of File.resolveGotSlot, lines 867–904, used in Arm/BinaryBridge.lean line 472 and X64/BinaryBridge.lean line 551",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/Elf64.lean",
+        "title": "Bridge/Elf/Binary/Elf64.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The proof uses the pinned declarations directly for File.resolveGotSlot, lines 867–904, used in Arm/BinaryBridge.lean line 472 and X64/BinaryBridge.lean line 551",
+        "priority_evidence": "Public upstream definitions at the immutable commit in the source URL."
+      }
+    ],
+    "discovery_basis": "Searched public Verified Ethereum evidence titles, research artifacts and upstream declarations. Related comparisons appear in prior_art. Search can miss unpublished work and revisions outside the snapshots."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/got-page-refinement.json",
+    "reproduce": "Run pnp check research/submissions/got-page-refinement.json --lean with the pinned Verified Ethereum policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin developed the Lean proof and comparative analysis. Codex reviewed the evidence and revised the submission text.",
+    "agent": {
+      "harness": "Devin",
+      "model": "Devin"
+    }
+  },
+  "limitations": "The result fixes the relocation type and assumes divisibility. It gives a one-way implication for successful resolution. It does not compare whole binaries or equate the ARM and x64 relocation types. A failed coarse lookup may succeed at a smaller size."
+}
