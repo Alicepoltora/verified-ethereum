@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM sortDedup exact frontier: strictly sorted output, input membership, every key represented, distinct keys (formal)",
+  "claim": "Over pinned leanVM@10faa2fcad8f Spec.Aggregate, for every type, key function into List UInt8, and list l, with no hypotheses: (1) StrictlySorted key (sortDedup key l) = true, the exact adjacent check AggregateClaims.Sorted applies to both published claim lists; (2) every element of sortDedup key l occurs in l; (3) every element of l has a representative in sortDedup key l with the same key; (4) the keys of sortDedup key l are pairwise distinct (Nodup). Together: sortDedup, the step assemble and published use to build claim lists, returns exactly one representative per distinct input key, in strictly increasing key order, and nothing else. The root statement is over the upstream declarations LeanVM.Aggregate.sortDedup and LeanVM.Aggregate.StrictlySorted only, with no candidate-defined symbols, match, or if-let.",
+  "novelty": "Research branch slug absent and no open JUNNN26 PR rechecked 2026-12-31 (research head 45023bda); sortDedup artifacts on research concern assembly selection, coverage planning, wire codec, or budgets; none states StrictlySorted of sortDedup, key representation, or distinct output keys. Credited leanvm-strictlysorted-exact-frontier characterizes the StrictlySorted check itself, not sortDedup. This bundle is the missing bridge: assemble/published output provably passes the Sorted gate with exact key accounting. Prior PRs by this wallet on this theorem (#5753/#5939/#6066/#6489) all closed at stage 1 trusted-declaration check, none credited; this revision fixes the proved root cause.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@10faa2fcad8f formal/Spec/Aggregate.lean sortDedup.dedup, StrictlySorted, published/assemble call sites (definitions identical to ce9d18fe2679)",
+      "relationship": "Pinned upstream definitions proved about directly; docstring: 'The list sorted by key, the first of equal keys kept: stable.'"
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum credited leanvm-strictlysorted-exact-frontier",
+      "relationship": "Characterizes StrictlySorted as pairwise increase / append split / distinct keys; does not mention sortDedup output. This result feeds sortDedup into that check."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PRs #5753/#5939/#6066/#6489 (this wallet, closed stage 1)",
+      "relationship": "Same theorem; hosted Lean failed Candidate changed trusted declaration StrictlySorted.match_1.eq_2. Root cause proved 2026-12-31: referencing sortDedup.dedup.eq_1/eq_2 re-realizes the generic pattern-match splitter in module Candidate, so _private.Candidate...StrictlySorted.match_1.eq_2 differs from baseline. Fix: three dedup unfolding lemmas via rw [sortDedup.dedup.eq_def]; statement and rest of proof unchanged (diff lines 22-27 vs #6489)."
+    }
+  ],
+  "research_direction": "Exact interface laws for leanVM aggregate claim-list construction and the Sorted gate",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned Spec/Aggregate.lean, grepped research branch for sortDedup/StrictlySorted, proved adjacent-dedup invariant. Revisions: #5753 order lemmas -> Std/List; #5939/#6066/#6489 trusted-declaration StrictlySorted.match_1.eq_2 failure. 2026-12-30 removed private helpers (did not touch the trigger). 2026-12-31 root cause reproduced locally Lean 4.36.0 with exact-definition stub: dedup.eq_1/eq_2 references pull a Candidate-module copy of the generic splitter; fixed candidate export closure 2499 constants with zero _private.Candidate.* declarations, axioms propext/Classical.choice/Quot.sound. pnp check --lean unavailable locally (no Docker; harness stops at docker not found after pin match), hosted checker is the final verdict."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-sortdedup-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-sortdedup-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x34f15f5D9F60B42b5d91E2bD69BBc998635ef899",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6-luna",
+      "harness": "muse-agent",
+      "reviewer_model": "gpt-6-luna"
+    },
+    "contributions": "Candidate 2026-12-27 harness after Bansos Claude/GPT failures. 2026-12-31 fix analysis: Gemini gemini-3.5-flash-lite confirmed root cause + eq_def fix; Apinex free/gpt-6-luna found it plausible/consistent; Bansos claude-opus-5.5 (403) and gpt-6.3-astra (503, retried), Apinex free/claude-opus-4.6 (402) failed - no Claude lane answered. PRs #5753/#5939/#6066/#6489 not resubmitted; this is a new revision with the eq_def fix."
+  },
+  "limitations": "Proves the sortDedup interface law for arbitrary key functions; it does not prove assemble/published end-to-end, signature validity, or any deployed defect. Stability (first of equal keys kept) is not separately stated; representation plus distinct keys is the exact key-level accounting."
+}
