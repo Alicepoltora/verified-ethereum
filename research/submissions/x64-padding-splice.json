@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "When reachable x86-64 NOP widths determine every bounded padding decision",
+  "claim": "Fix two byte arrays, independent start offsets and a common length bound L. The native checkNopPadding decisions agree for every length up to L iff the two decoders agree on every positive width that fits the remaining budget, tested only at offset zero and the first array's accepted cuts below L. A failed decode and a width beyond the remaining budget are indistinguishable to this condition.",
+  "novelty": "The main result recovers local in-budget decoder observations from equality of bounded padding answers and proves the converse using the first array's reachable boundaries alone. The first positive accepted endpoint recovers one width. Cancellation then restarts the argument on the remaining suffix despite the reset fuel counter. A separate application traverses those cuts and derives a test for reuse across bounded alignment requests. It also covers one fixed alignment larger than L when the program counter may range over all residues. These application proofs are separate from the submitted theorem.",
+  "prior_art": [
+    {
+      "reference": "https://raw.githubusercontent.com/leanEthereum/leanVM/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/DecodeX64.lean",
+      "relationship": "Defines the native length-bounded loop and the two program passes; no equivalence criterion between windows."
+    },
+    {
+      "reference": "https://raw.githubusercontent.com/leanEthereum/leanVM/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/BinaryBridge.lean",
+      "relationship": "The scanX64Func alignment branch also asks for exact positive NOP coverage. Other checks remain separate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5188",
+      "relationship": "A concrete duplicate-copy/prefilter example, not an equivalence theorem for all padding horizons."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5839",
+      "relationship": "A concrete function-discovery example; no reconstruction of reachable NOP widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5109",
+      "relationship": "Establishes factorization, locality and cancellation for a single array. The proposed result compares two unrelated windows in both directions and restricts the decoder comparison to one side's reachable cuts. The single-window ingredients have prior art."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4358",
+      "relationship": "This earlier decoder proof uses checkNopPadding. Our theorem compares bounded decision tables for two byte arrays without assuming that the arrays are copies."
+    }
+  ],
+  "research_direction": "IV-D / leanVM functional conformance / When reachable x86-64 NOP widths determine every bounded padding decision",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://raw.githubusercontent.com/leanEthereum/leanVM/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/DecodeX64.lean",
+        "title": "leanVM • Bridge/Elf/Binary/DecodeX64",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the native length-bounded loop and the two program passes; no equivalence criterion between windows.",
+        "priority_evidence": "Implementation at the policy pin 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://raw.githubusercontent.com/leanEthereum/leanVM/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/BinaryBridge.lean",
+        "title": "leanVM • Bridge/Elf/X64/BinaryBridge",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The scanX64Func alignment branch also asks for exact positive NOP coverage. Other checks remain separate.",
+        "priority_evidence": "Implementation at the policy pin 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Compared pinned source definitions, public submissions, prior PRs and available decisions. The comparison is scoped to the cited work. External adoption and priority remain unconfirmed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-padding-splice.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/x64-padding-splice.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes"
+    },
+    "contributions": "Hermes assisted with the theorem, proof, local checks and draft. Codex reviewed related work, reran isolated checks, checked an additional local application and edited the submission text. The submitted proof is unchanged."
+  },
+  "limitations": "The result concerns the padding check. It establishes neither whole-program equivalence nor ELF acceptance. It allows different bytes and different start offsets. A successful check at length L alone is insufficient. The decoder can inspect bytes beyond L. The fixed-alignment application assumes all residues are allowed. No timing improvement is claimed."
+}
