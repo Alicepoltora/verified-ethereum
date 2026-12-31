@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes MurmurHash64A of an exactly 32-byte input with 64-bit seed, every seed/lanes/layout (formal)",
+  "claim": "Over the pinned upstream Kraken AArch64 semantics imported from Kraken.AArch64.OmniSemantics (Kraken@6930e39c; no transcribed definitions and no candidate definitions in the root statement, abbreviations are quantified functions with defining equations), Contribution.result proves: for every code layout and every initial machine state with x16 = h (window pointer) and x30 = ra, if an 8-lane 64-byte little-endian window at h holds a 64-bit seed, four input lanes l0..l3 (the exactly 32-byte input), the mixing constant mc pinned by equation to the exact MurmurHash64A value m=0xc6a4a7935bd1e995, a pad lane and a free output lane, and quantified intermediates hv, a0..a3, fv, dg satisfy the MurmurHash64A length-32 equations (hv = seed ^ (mc*32); per lane k = lane*mc, k ^= k>>47, k *= mc, h ^= k, h *= mc giving a0..a3; fv = a3 ^ (a3>>47); dg = (fv*mc) ^ ((fv*mc)>>47)), then executing the 33-directive straight-line program (4 ldp loading the window; movz zero and 32; init madd mc*32 and eor seed; four chunks of madd k=lane*mc, eor k,k,k LSR 47, madd k*=mc, eor h^=k, madd h*=mc; final eor LSR 47, madd h*=mc, eor LSR 47; stp pad,digest; ret x30) under Eventually (straightlineStep ex) reaches pc = ra with lanes 0-6 (seed, input, constant and pad) unchanged, dg stored in lane 7, every memory byte outside the 64-byte window unchanged, and x16 = h. This is MurmurHash64A (the 64-bit MurmurHash2 variant, not MurmurHash3/fmix64 and not MurmurHash64B) for an exactly 32-byte input, every 64-bit seed, input lanes and layout. Final temp registers, SP and status are not claimed.",
+  "novelty": "Fresh all-state search 2027-01-01: slug, 'MurmurHash64A', 'murmurhash64a' and the constant c6a4a7935bd1e995 (hex and decimal 14313749767032793493) each return 0 PRs/issues in any state and 0 code-search hits; slug absent from research (404 for both bundle paths); pnp bricks --symbol murmurhash64a, --query MurmurHash64A, --symbol c6a4a7935bd1e995 and --query murmur each matched 0 credited bricks, so no credited Murmur brick exists and this is not a composition of credited bricks. The only murmur-family hits anywhere are two closed unmerged exact-frontier PRs #5303/#5382 on the MurmurHash3 fmix64 bijection: a different algorithm (MurmurHash3), disjoint constants, no input lanes, no seed/length init and no chunk schedule, and not credited. The nearest credited prior art is the full-routine family #6664 (MetroHash64 class variant 32-byte), #6605 (CityHash64 32-byte), #6527 (xxHash64 32-byte) and #6427 (SipHash-2-4 final block): same statement pattern, disjoint algorithm, constants, schedule and digest (MurmurHash64A: single serial accumulator, init seed^(32*m), per-lane xor-shift-47/multiply chunk mixing, xor-shift-multiply finalization; no rotations and no parallel accumulators). Other credited routines #4997 (Keccak), #5250 (SHA-512), #5468 (RIPEMD-160), #5960 (Speck), #6085 (SIMON), #6197 (LEA) and #6318 (Ascon-p[12]) cover other algorithms; MurmurHash64A is a distinct hash and statement, not a re-anchoring of a credited composition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6664",
+      "relationship": "Nearest credited routine: Kraken AArch64 MetroHash64 class-variant exactly-32-byte routine correctness; statement pattern (quantified abbreviations, program literal, Eventually straightlineStep, framing) and generic 64-bit AArch64 step lemmas followed, substance disjoint (MetroHash64 cross-add absorb and rotate-right-37 cross-mix vs MurmurHash64A serial xor-shift-47 chunk mixing)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6605",
+      "relationship": "Credited Kraken AArch64 CityHash64 v1.1 exactly-32-byte routine correctness; same routine-correctness pattern, disjoint algorithm, constants and schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6527",
+      "relationship": "Credited Kraken AArch64 xxHash64 32-byte routine correctness; same routine-correctness pattern and eor-LSR xor-shift instruction shape, disjoint algorithm, constants, accumulator structure and finalization."
+    },
+    {
+      "reference": "https://github.com/aappleby/smhasher/blob/master/src/MurmurHash2.cpp",
+      "relationship": "Source of the algorithm: MurmurHash64A (64-bit MurmurHash2 variant, uint64_t seed, m=0xc6a4a7935bd1e995, r=47, init seed^(len*m), per-chunk k mixing, xor-shift-multiply finalization); equations transcribed from it, no code copied. MurmurHash3/fmix64 and MurmurHash64B are not claimed."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+      "relationship": "Pinned upstream Kraken AArch64 semantics (OmniSemantics) imported and specified over; program written for this submission."
+    }
+  ],
+  "research_direction": "Kraken routine correctness: verified assembly routines over pinned ISA semantics (MurmurHash64A, exactly 32-byte input, 64-bit seed, on AArch64).",
+  "provenance": {
+    "discovery_basis": "Routine-correctness shape credited in PR #4997, #5250, #5468, #5960, #6085, #6197, #6318, #6427, #6527, #6605 and #6664; MurmurHash64A exactly-32-byte AArch64 selected after novelty audit 2027-01-01 (slug/name/constant 0 all-state and code search, 404 on research, bricks murmurhash64a/MurmurHash64A/constant/murmur 0; MurmurHash3, FNV-1a, wyhash, CRC32C and xxHash32 scouted and rejected with written falsification); program designed as a 33-directive straight-line routine, simulation-checked against a reference implementation (full reference == compiled upstream C++ MurmurHash64A on 2000 cases, length-32 specialization == full on 20000 random cases plus 81 edge cases, routine simulation == length-32 reference on 5000 random cases plus edge grid) before formalization.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "Austin Appleby"
+        ],
+        "priority_evidence": "aappleby/smhasher src/MurmurHash2.cpp predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/aappleby/smhasher/blob/master/src/MurmurHash2.cpp",
+        "relationship": "MurmurHash64A algorithm source: constant m, shift r=47, seed/length init, chunk mixing and finalization equations at length exactly 32.",
+        "title": "MurmurHash2 (MurmurHash64A) implementation"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-murmurhash64a-32byte-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally exit 0, sorry 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped mirror compile exit 0 with the same axioms; canonical statement render 18866 bytes (hard gate 32768)."
+  },
+  "dependencies": [],
+  "limitations": "Routine correctness for this specific 33-directive program under Kraken's AArch64 straightlineStep semantics only: MurmurHash64A (the 64-bit MurmurHash2 variant, not MurmurHash3/fmix64 and not MurmurHash64B) for exactly a 32-byte input supplied as four 64-bit lanes plus a 64-bit seed lane (other lengths and the tail switch are not claimed), the mixing constant m is supplied in the memory window and pinned by equation to its exact value, intermediates are quantified subject to the stated length-32 equations (init seed^(32*m), per-lane xor-shift-47 chunk mixing, xor-shift-multiply finalization), final temp registers, SP and status are not claimed, and no side-channel, timing or real-hardware claim is made.",
+  "attribution": {
+    "wallet": "0xcd0c41cb10Fb47609Ac855f39e2CCa02cd978E88",
+    "contributions": "Candidate selection, novelty audit, program design/simulation, proof and submission draft by Muse Spark (Meta AI) via Muse for Septian (septiannur); combined Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  }
+}
