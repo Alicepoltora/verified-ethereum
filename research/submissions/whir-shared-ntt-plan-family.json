@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "WHIR ladder: shared additive NTT plan family with exact domain-prefix conformance",
+  "claim": "For every admitted pinned LeanVM WHIR geometry and each level j, its domain exponent k+R equals the first level exponent M minus j. The level's complete Spec.Prover.nttTwiddles table equals the corresponding prefix of the single M-dimensional table, row by row, and using those prefixes in the actual pinned Spec.Prover.ntt yields exactly the same codeword for every message. A Rust borrowed plan view offsets the traversal layer by M minus the requested dimension, and thus reuses the same normalized row and byte tables without reallocating them. Native positive replay checks all 60 admitted stack/rate ladders against independently constructed pinned plans: 790,264 scalar twiddles, 4,586,568 radix-8 twiddle values and 11,593,728 forward/inverse output words on small domains per source revision. The pinned and latest replays match exactly.",
+  "novelty": "The pinned prover creates one independent AdditiveNttF64 at level 0 and a new plan for each deeper extension-field commitment. The dimensions in the admitted WHIR ladder decrease by one each time. Rather than rebuilding a normalized subspace matrix and all 256-entry byte tables at every level, one immutable plan owned for the opening can provide read-only dimension views. The proposed view changes only the index mapping, not the field arithmetic, transcript, or transform algorithm. It can also serve the positive sparse transpose induction path at the corresponding dimension. Native family construction on the pin was 2.686–5.714x faster across five actual ladder shapes; repeated runs on the modern revision show 2.654–5.439x (the first small test was 1.191x, illustrating timing variance). Logical retained byte-table capacity dropped from 184,320 to 67,584 bytes for the 16/1 shape, and from 940,032 to 172,032 for the 30/4 shape, a 63.3–81.7% reduction in table bytes only. #6143 optimizes construction of each individual byte table and leaves the number of distinct plans unchanged; the shared-family view is orthogonal and does not re-claim that earlier per-table work. The experiment includes construction and views but does not claim faster end-to-end proof generation.",
+  "research_direction": "WHIR pinned additive NTT domain ladder: reusable immutable prefix plan across levels and exact native transform conformance",
+  "limitations": "This is a mathematical equivalence for the pinned stage/table geometry and a positive Rust prototype of a borrowed view; it is not a patch integrated into the complete proof generation or a formal compiler/ISA theorem. Timings are isolated construction medians for the shown shapes, hardware-dependent, not end-to-end prover speed. The memory figure counts 3x256 64-bit table entries per plan row, excluding other prover state and view bookkeeping. The current modern twiddles.rs has the same Git blob as the pin. The native tests use synthetic positive inputs, exact equality and actual derive_config. No security, proof-acceptance, or coding-distance change is asserted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6143",
+      "relationship": "Prior per-plan optimized ordered subset-sum initialization and periodic copies; no cross-level shared plan or retained-table capacity result claimed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1140",
+      "relationship": "Earlier individual radix-eight and byte-cache lookup conformance; this work preserves those exact lookups while sharing rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6153",
+      "relationship": "Sparse NTT query reconstruction addresses output work, not reuse of one immutable table among decreasing dimensions."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/ntt/twiddles.rs",
+      "relationship": "Native source of the independent plan construction, row index mapping, scalar/radix-eight lookup and both transform directions."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/whir.rs",
+      "relationship": "Native level-0 and deeper WHIR commitment plan construction call sites."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Ntt.lean",
+      "relationship": "Pinned formal stage and complete NTT table semantics used directly by the selected theorem."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Parameters.lean",
+      "relationship": "Pinned WHIR ladder geometry used directly by the selected theorem."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6143",
+        "title": "Prior ordered doubling and periodic copies",
+        "authors": [
+          "DikaCream and assisted contributors"
+        ],
+        "relationship": "Distinguished related plan initialization, no copied algorithm; earlier work is orthogonal to borrowed-plan sharing.",
+        "priority_evidence": "Credited prior single-plan construction result."
+      }
+    ],
+    "discovery_basis": "Read exact pinned and modern twiddle construction and WHIR commitment call sites, discarded ineffective isolated batch inversion, derived decreasing dimensions and offset views, screened prior plan reuse and prefix results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-shared-ntt-plan-family.json",
+    "reproduce": "Run pnp check on this submission with --lean under policy v7. Extract BEGIN POSITIVE RUST / END POSITIVE RUST block in the artifact source and append to crates/prover/pcs/src/ntt/twiddles.rs (original blob 85743ace88aa5b2b777626cfa28efb8a073027d7) in each isolated leanVM checkout, 10faa2fcad8ff4b03b049d722e8d1549497084e7 and 0ec93dd9bb7bd904f4ee869e609b8425db24bfa5. With Rust 1.101.0 execute RUSTFLAGS='-C target-cpu=native' cargo test --locked --release -p pcs --lib family_plan_positive::positive -- --nocapture --test-threads=1. Use separate Cargo target directories for revisions. Static local Lean namespace and baseline-only checks passed; official six-kernel check required."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Derived exact WHIR dimension recurrence, formal stage prefix and complete NTT equality, plus positive native family-view benchmark and differential replay."
+  }
+}
