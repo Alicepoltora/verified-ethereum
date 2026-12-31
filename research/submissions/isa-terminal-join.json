@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "One suffix depth characterizes all equal checkpoint pairs of two terminating leanISA runs",
+  "claim": "Fix a leanISA program and memory. Suppose two starting register pairs reach the final register pair at budgets n and m. There is a depth d at most min(n,m) such that two in-range runs at i and j have equal results iff n-i = m-j and n-i ≤ d. The starting states and the two budgets may coincide or differ.",
+  "novelty": "The result characterizes the entire intersection of two terminating trajectories. A common checkpoint forces equal remaining lengths because a positive continuation from the final state fails. Deterministic continuation makes all shared aligned depths an initial segment. In a separate application, exact indexed observations and min(n,m) < 2^k allow k threshold queries to recover d and filter any list of valid pairs. A second derivation enumerates all matches as (n-r,m-r) for 0 ≤ r ≤ d and proves the enumeration has no repeated pair.",
+  "prior_art": [
+    {
+      "reference": "https://raw.githubusercontent.com/leanEthereum/leanVM/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/LeanIsa.lean",
+      "relationship": "The native run halts before each positive step at Registers.final; determinism requires fixing the memory image."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4996",
+      "relationship": "Single-run split and restart at one given budget, not a common frontier across two starts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/416",
+      "relationship": "One terminating budget is unique and opcodes are counted. This supplies intuition for alignment, but no exact pair set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4648",
+      "relationship": "Repeated states along one executor trace, rather than intersection of two successfully terminating semantic runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5407",
+      "relationship": "Relates executions across different program sizes and a relocated final register pair. Here the program and memory stay fixed while the starting states may differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6590",
+      "relationship": "Our earlier submission treats changes of the instruction table from a fixed starting state and preserves opcode counts. Here a fixed program runs from two starts, and the conclusion classifies every in-range checkpoint pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6524",
+      "relationship": "Another submission by this account compares step-limit program counters for recurrent Prover.Exec loops. Here the observations are full register pairs of successfully terminating LeanVM.Semantics.run executions."
+    }
+  ],
+  "research_direction": "IV-D / leanVM functional conformance / One suffix depth characterizes all equal checkpoint pairs of two terminating leanISA runs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://raw.githubusercontent.com/leanEthereum/leanVM/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/LeanIsa.lean",
+        "title": "leanVM • Spec/LeanIsa",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The native run halts before each positive step at Registers.final; determinism requires fixing the memory image.",
+        "priority_evidence": "Implementation at the policy pin 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Compared pinned source definitions, public submissions, prior PRs and available decisions. The comparison is scoped to the cited work. External adoption and priority remain unconfirmed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/isa-terminal-join.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/isa-terminal-join.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes"
+    },
+    "contributions": "Hermes assisted with the theorem, proof, local checks and draft. Codex reviewed related work, reran isolated checks, checked an additional local application and edited the submission text. The submitted proof is unchanged."
+  },
+  "limitations": "The submitted theorem proves existence and the equivalence. The separate query and enumeration proofs are local applications. The comparison count excludes building the index. Out-of-range queries can both return none without sharing a successful state. The result gives no construction of memory and no measured runtime improvement."
+}
