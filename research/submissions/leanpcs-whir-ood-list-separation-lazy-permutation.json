@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS WHIR: 160-bit out-of-domain list separation and next-grind freshness under a lazy random permutation",
+  "claim": "Consider the next commitment and out-of-domain (OOD) point at a non-final WHIR level. Fix a positive dimension mu, the next level, an initial verifier state s and permutation history H. The sponge has no pending scalars or saved challenge. LeanPcs.takeRoot decodes the proof as (root, lo, hi, rest). Assume the duplex input with lo and hi tagged as observations is absent from the inputs of H, and H.length + mu <= 2^160. Before sampling, fix a list C of L distinct E-valued tables of length 2^mu with mu * L^2 <= 2 * 2^(192 - LeanPcs.securityBits).\n\nSet h = levelHeight mu next and w = 3 * 2^next.fold. Run readCommitment h w w followed by sampleChallenges mu through LeanPcs.run with forward Rpm.lazyPermutation calls starting from H. Under Rpm.Pr the probability that any part of the following joint outcome fails is strictly below 2^-160. The run succeeds with a point z of length mu. The values multilinearEval f z for f in C are pairwise distinct. The final sponge has state v, an empty queue and no saved challenge. The remaining proof is rest, the roots append (root, h, w, w), the scalar log appends lo then hi, and the openings are unchanged. The final history has out.2.length = H.length + mu. For every answer y and nonce in E, the duplex input from v with y tagged dsObserve and the nonce tagged dsPowNonce is absent from that final input history.",
+  "novelty": "The squared-list budget prices a uniform field point. The compiled sampler instead reuses recorded inputs and draws new outputs without replacement. For each coordinate, two distinct challenges giving the same folded tables for a pair would recover identical original tables. Thus at most B = L*(L-1)/2 challenges can first merge a pair of surviving tables. The proof recomputes these exceptions after each fold.\n\nWith T = 2^160, each fresh draw has at least 2^1600 - T possible outputs. Fixing a challenge leaves at most 2^1408 states. Fixing the nine capacity lanes leaves at most 2^1024. Excluding the capacities of all recorded inputs, including the input just queried, protects the next squeeze or the immediate grind for every answer and nonce at once. The joint failure cost is at most mu * (B * 2^1408 + T * 2^1024) / (2^1600 - T). The Code::ood_bits budget yields mu * B <= 2^32 - 1. This strict integer slack covers both the smaller denominator and the capacity exclusions. The result couples separation to the actual compiled state and edge count, not just a uniform-point estimate or a numerical parameter certificate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean#L281-L366",
+      "relationship": "The commit arm records four fields (root, h, w, w) at this pin. The non-final branch reads the next root and samples the point before the answer and query grind. The theorem covers exactly that first block."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/lean_pcs/tests/whir_table/search.rs#L142-L145",
+      "relationship": "Code::ood_bits at line 143 uses mu * L^2 / (2 * 2^192). The hypothesis is its 160-bit threshold in integer form. The proof uses the smaller integer pair count to pay for sampling without replacement and continuation freshness."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/Whir/Sound/Novel.lean#L114",
+      "relationship": "card_oodSep_bad_le counts bad points in the full field product, and escRet_mid_ood_le (https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/Whir/Sound/Spec.lean#L1125) bounds an interactive WHIR message. Unlike OodBind (https://github.com/leanEthereum/leanVM/blob/15b58dda6bb4d15b6bc93c88cf7ea8cdf7126c8b/formal/Proofs/lean_vm/LeanVM/Pcs/Sound/OodBind.lean) and TwoPointOod (https://github.com/leanEthereum/leanPCS/blob/471ee4528526ea29f7aba4e0f0b2b6f28151d26f/formal/TwoPointOod/TwoPointOod/Core.lean), our theorem runs the pinned compiled duplex over a single lazy permutation and proves next-grind freshness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanpcs-rbr-production-160bit-certificate.json",
+      "relationship": "Establishes the exact 68-level dyadic 160-bit round-by-round parameter certificates matching the Code::ood_bits budget assumed in our theorem, without formalizing compiled LeanPcs.run execution, lazyPermutation sampling, or next-grind freshness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanvm-leanpcs-sharpness-merkle-soundness.json",
+      "relationship": "Certifies the pair-count OOD inequality across all 68 levels alongside fold-grind sharpness, ArkLib impossibility, and deterministic Merkle verifyReadWith paths over Id, rather than without-replacement lazyPermutation OOD separation or next-grind input freshness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanvm-192bit-plainwhir-vs-128bit-soundness.json",
+      "relationship": "Establishes generic OOD collision and Johnson bounds at GF(2^192) versus GF(2^128) on an earlier snapshot, whereas our theorem couples coordinate-by-coordinate list separation directly to the compiled 10faa2fc LeanPcs.run sampler and permutation history."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanvm-random-permutation-fresh-edge-union-bound.json",
+      "relationship": "Proves a generic RPM bad-edge union bound against query budget, while our result integrates capacity-lane exclusion and pair-collision counting inside the inductive compiled LeanPcs.run step to guarantee both OOD list separation and immediate grind freshness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanpcs-ood-agreement-extremal-classification.json",
+      "relationship": "Classifies uniform-point multilinear agreement pairs at the Schwartz-Zippel frontier, and the earlier bounded-query ROM analysis (https://github.com/MuncleUscles/verified-ethereum/blob/ae7c91264b6e0f51435bae18d9f28dbdfedf1adc/research/submissions/leanvm-whir-ood-rom.json) handles two prebound tables with a preceding grind at 128 bits. Our theorem covers L tables together under the 160-bit compiled permutation sampler with subsequent grind freshness."
+    }
+  ],
+  "research_direction": "Conditional soundness bounds for the compiled leanPCS WHIR transcript in the ideal random-permutation model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the pinned verifier and parameter search with interactive WHIR bounds, related public leanPCS proofs and earlier verified-ethereum records. The question was whether the numerical OOD budget still suffices when the next input depends on the preceding permutation output. The proof develops the conditional count and compiled execution argument directly from the pinned definitions. The search covers these public sources, not unpublished work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-whir-ood-list-separation-lazy-permutation.json",
+    "reproduce": "Run pnp check research/submissions/leanpcs-whir-ood-list-separation-lazy-permutation.json --lean with verified-ethereum Policy v7, Lean 4.36.0 and leanVM at 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the conditional list-separation and freshness argument, formalized the compiled execution and prepared the submission with AI assistance."
+  },
+  "limitations": "C is fixed before sampling. The theorem assumes first-input freshness (hfresh), not that arbitrary adversarial transcripts supply it. It does not derive a list-size bound or tie C to a particular codeword list. Separation is automatic for zero or one table, but the state and freshness conclusions still apply. The answer and nonce can depend on the point, with no intervening oracle calls. The block stops before reading them and does not bound grind success, full WHIR acceptance or concrete Keccak security."
+}
