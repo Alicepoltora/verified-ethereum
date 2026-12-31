@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Kraken.AArch64.Parser"
+  ],
+  "source": "namespace KrakenLdpIdentical\n\nopen Kraken.AArch64.Parser\n\n/-- The AArch64 parser rejects concrete identical `ldp` destinations\n(`checkLdpRegisters`, e.g. `ldp x0, x0, [x0]` and `ldp xzr, xzr, [x0]` are\nelaboration errors in `Kraken.AArch64.ParserTests`), because identical\ndestination registers in `ldp` are unpredictable in ARM. But the check only\nfires when both destination expressions are concrete registers\n(`regIndex?` returns `some`): the same antiquoted register used twice\nelaborates, at every width and every instantiation, to an `Operation.LDP`\nwhose two destinations are the same register. The same bypass applies to\n`ldpsw`. So the parser's top-level entry point accepts, through\nantiquotation, exactly the identical-destination load-pair instructions it\nis designed to reject. -/\ntheorem result :\n    (∀ {w : RegWidth} (r : RegOrZr w),\n      ⸨prog| ldp ❰r❱, ❰r❱, [x0] ⸩ =\n        [Kraken.Directive.instr ⟨w, Operation.LDP r r ⟨RegOrSp.X0, AddrOff.imm ⟨ConstExpr.int64 0, none⟩⟩⟩]) ∧\n    (∀ (r : RegOrZr .W64),\n      ⸨prog| ldpsw ❰r❱, ❰r❱, [x0] ⸩ =\n        [Kraken.Directive.instr ⟨.W64, Operation.LDPSW r r ⟨RegOrSp.X0, AddrOff.imm ⟨ConstExpr.int64 0, none⟩⟩⟩]) := by\n  constructor\n  · intro w r; rfl\n  · intro r; rfl\n\nend KrakenLdpIdentical\n",
+  "theorem": "KrakenLdpIdentical.result",
+  "dependencies": []
+}
