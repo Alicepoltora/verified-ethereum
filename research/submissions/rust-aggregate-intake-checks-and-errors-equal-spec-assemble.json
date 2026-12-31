@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Rust aggregate request checks (rate, children, DA root, sorting, sorted_claims, budget, three-list coverage plan) equal the imported assemble, errors in order",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Agi.result` proves that the Rust aggregation entry point `aggregate` (crates/aggregation/src/node.rs L55-152), from its first check to its \"nothing to publish\" refusal, decides as the imported, unchanged `assemble` does (formal/Spec/Aggregate.lean L329-361). For all children, raw leanXMSS and leanSPHINCS signatures, raw leanPCS claims with opening proofs, blob matrix, requested output and rate: if the Rust returns `Err(e)` there, `assemble` returns the same error, message included; if the Rust passes every check, `assemble` never returns an `invalidInput` error, and whenever it succeeds it publishes exactly the Rust's three claim lists and DA root, with witness signature lists equal to the raw vectors as `sorted_claims` leaves them (the first signature of each claim kept). So the Rust checks the request in the Spec's order with the Spec's errors: rate, child count, DA root (two errors), strict sorting of the children's and the requested lists, leanPCS claim count, node weight against the budget (12500 per raw leanPCS opening proof), an uncovered requested claim, nothing to publish.\nTranscribed as `let`s, with no definitions of the bundle's own: `aggregate` L67-152 (`declare`, the DA root L81-99, `is_sorted` proof.rs L42-46, `sorted_claims` L379-383, the weight L127-138), `plan_coverage` and `Region::plan` (coverage.rs L52-74, L113-137, with the BTreeSet `retain`), and the key orders (lean_xmss scheme.rs L18-22, the hand-written `Ord` on (public_param, merkle_root); lean_sphincs scheme.rs L16-20, derived). `Vec::sort` is Lean's stable `List.mergeSort` on that order, `dedup` keeps the first of equal neighbours. `lean_pcs::statement` is the imported `LeanPcs.statement` (our #6408 proved them equal); `BlobMatrix::commitment` and `n_blobs` are the Spec matrix's commitment and row count.\nUpstream checks this agreement only by a differential test (formal/Proofs/lean_vm/cli/AggregateDiff.lean L18-30: `assemble` gives the Rust's claims, and refuses what the Rust refuses with the same error); node.rs's header names `assemble` as the transcription of these checks, their order and errors. The theorem proves it for the request checks, part of formal/LIMITATIONS.md line 16 (\"The Rust verifier and prover are tested against the Lean, not proved equal to it\").",
+  "novelty": "New at 10faa2fc (no Rust result relates `aggregate` to `assemble` at this commit or the previous one, ce9d18fe; `assemble` did not exist at b813e679):\n1. Every request check of the Rust, its error and their order, against the imported `assemble`.\n2. `sorted_claims` equals `sortDedup` on the raw signatures (first signature of a claim kept).\n3. The DA-root choice with its two errors equals `publishedDaRoot`; the weight check, now with the leanPCS term, equals `nodeWeight ≤ nodeBudget`.\n4. The third list (leanPCS statements) in the coverage plan; the uncovered-request error against `published` (#107 proved it against its own model).\nProved again: `Region::plan`'s declared list on the success path (our #612 at b813e679, against `coveragePlan`; huckof1's #107 at d3228718, against its own model) and `is_sorted` over three lists (our #6572). Finding: no difference. The hand-written leanXMSS key order (P before root, though the struct stores root first) is what makes the Rust order the Spec's byte order.",
+  "limitations": "Hand transcription (files and lines above), not an extraction; a `usize` is a `Nat` (the weight cannot overflow: every count is bounded by memory), and Rust values are the Spec's (a key is its `to_bytes`). Only the part before \"nothing to publish\": the later checks (children's deferred values, raw signatures, opening proofs, the child replay) and the witness streams are not modelled, so for a Rust success the theorem says only that `assemble`'s later errors are not `invalidInput`. `Vec::sort`, `dedup` and `BTreeSet` are modelled by their documented behaviour. `lean_pcs::statement` and the blob matrix's commitment and blob count are the Spec's, not models of their Rust. `da_pick` (the guest slot; our #612 related it to `daPick` at b813e679) and `take_slot` are not modelled.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (Rust tested against the Lean, not proved equal) for the aggregation entry point's request checks.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Aggregate.lean",
+      "relationship": "The specification, imported unchanged: sortDedup L265-269, published L274-281, publishedDaRoot L285-297, assemble L329-387 (its checks to L361); with Spec/Guest/Node.lean nodeWeight and nodeBudget L185-190."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/aggregation/src/node.rs",
+      "relationship": "The Rust transcribed: aggregate L55-152 and sorted_claims L379-383; coverage.rs Region::plan and plan_coverage (L52-74, L113-137); proof.rs is_sorted L42-46; the key orders of lean_xmss and lean_sphincs scheme.rs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/612",
+      "relationship": "Ours, credited at leanVM b813e679: the Rust aggregate's pushes equal honestPushes on its success path, Region::plan against coveragePlan; it left out the request checks, every error and sorted_claims. Its declared-list part is proved again here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/107",
+      "relationship": "Credited, another account (huckof1), leanVM d3228718: coverage.rs over two lists against its own model, failing iff a requested claim is uncovered. Proved again here, over three lists, against the imported published."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6572",
+      "relationship": "Ours, credited at 10faa2fc: the Rust aggregate verifier wrapper equals AggregateProof.verify, with is_sorted over the three lists equal to Sorted; that equality is proved again here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6408",
+      "relationship": "Ours, credited at 10faa2fc: the Rust leanPCS claim codec and lean_pcs::statement equal LeanPcs.statement, which is why this bundle uses the imported definition for it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4474",
+      "relationship": "Credited, another account, Lean only: assemble's success implies the deployed limits. Lean-only neighbours on assemble's checks: #5174, #5792 (credited), #3289 (open), and the coverage-plan results #1142, #3392 (credited). None relates the Rust."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2234",
+      "relationship": "Another account, closed without a credit (its Lean check failed): a Lean model of the Rust entry checks and DA pick at b813e679, against no specification. #2810 (closed, never claimed) did the same for sorted_claims."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Aggregate.lean",
+        "title": "leanVM's aggregation API (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc; the leanPCS list in assemble and its weight term are new since ce9d18fe."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6666 on 2026-12-31: none relates the Rust aggregate's request checks, sorted_claims or plan_coverage to assemble."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rust-aggregate-intake-checks-and-errors-equal-spec-assemble.json",
+    "reproduce": "pnp check research/submissions/rust-aggregate-intake-checks-and-errors-equal-spec-assemble.json --lean"
+  }
+}
