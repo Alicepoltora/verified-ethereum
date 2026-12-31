@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Rust layout.rs Form and Flushes builders are the image of the specification's, and the XOR, MUL, SET, DEREF and JUMP tables equal tables",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Lfl.result` proves that the Rust verifier's table flushes, built in crates/verifier/src/layout.rs, are the image of the imported, unchanged specification formal/Spec/Verifier/Layout.lean. The image sends a specification `Form` (monomial terms in insertion order) to a Rust `Form` (a BTreeMap, written as its sorted entries) by inserting its terms in order, as `entry(m).or_default() += c` does; it is the map our credited #6468 assumed. The theorem has three parts:\n1. For all forms and weights, the Rust `Form::add_scaled` (L30-34) applied to images is the image of `Form.addScaled`; likewise `Form::sum` (L37-39) for every list of forms, and `constant`, `col` and `prod` (L145-155) for all arguments.\n2. For all arguments, the `Flushes` builders state_derived, state_step, constraints, counted, bytecode, memory, memory_if_any (L187-231), and memory_cols (L234-237) when given at most three columns, applied to images, give the image of the specification's builder (Layout.lean L301-353).\n3. The first five entries of the Rust `tables()` (L709-735), the XOR, MUL, SET, DEREF and JUMP tables built by flushes_arith, flushes_set, flushes_deref and flushes_jump (L258-357) from their column lists (L561-566), equal the specification's `tables` (L632-638) entry by entry: opcode, column names, padding row (L642-647), and the image of every form of every pushed and pulled tuple. This covers the JUMP constraint flush under the separator g^3, on the bus since upstream commit e3869eba4, after the previous pin ce9d18fe; the separators written as E::new(4,0,0) and E::new(8,0,0) are g^2 and g^3.\nThe Rust is transcribed by hand as `let`s in the statement. The only hypothesis is the bound of three columns for memory_cols in part 2, which every call site meets.\nThis removes, for five of the six tables, the modelling step of our credited #6468 and #492 (the Rust layout's tables taken as the image of the specification's), a part of formal/LIMITATIONS.md line 16: the Rust verifier is tested against the Lean, not proved equal to it.",
+  "novelty": "New:\n1. The first credited proof that the Rust flush builders equal the specification at a commit with the three-limb field, used since c2ca69cba (MUL tower product lanes, three-lane DEREF store), with memory_if_any since ae8153db6 and the JUMP constraints on the bus since e3869eba4, after the previous pin ce9d18fe. Credited #235 (another account) compared the five tables at d3228718, with a two-limb field and JUMP's constraints in a separate function; it imports only Mathlib and compares two hand transcriptions, with the field operations as parameters and coefficients matched key by key. Here the specification's tables and field E are imported unchanged, and whole entry lists are equal. #2871 (b813e679, two-limb) treated the older builders by value and was withdrawn before a verdict.\n2. Laws for all arguments (parts 1 and 2): the Rust Form and Flushes API is a faithful image of the specification's, including memory_if_any, which only KECCAK uses, so a later proof of the KECCAK table can build on them.\nReused: the BTreeMap model and image of our #6468. Differences found (observed, not defects): the Rust keeps sorted maps, the Lean insertion-ordered lists; the Rust memory_cols always builds three limbs where the Lean appends every column given (the shape credited #923 found at b813e679), equal for at most three.",
+  "limitations": "A hand transcription (lines above), not an extraction. The field E and E::pow are upstream's; the Rust column lookup col_index is read as List.idxOf (both find the first match; on a missing name the Rust fails at compile time). The KECCAK table (flushes_keccak, its columns and padding) is not covered. build_layout, which places these tables' flushes on the bus, is not covered here; our credited #492 covers it at b813e679. The laws compare whole entry lists, zero coefficients included, but say nothing about Rust panics or allocation.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (the Rust verifier is tested, not proved equal to the Lean) for the leanVM table layout.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Layout.lean",
+      "relationship": "The specification, imported unchanged: Form, addTerm, addScaled, sum, const, col, prod L116-139; the Flushes builders L301-353; column lists L358-370; towerLanes and flushesArith, flushesSet, flushesDeref, flushesJump L412-489; tables and Table.padding L632-647."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/layout.rs",
+      "relationship": "The Rust transcribed: Form L19-60, cols and col_index L121-139, gpow, constant, col, prod and the separators L141-164, the Flushes builders L182-237, the four flush functions L258-357, the column lists L561-566, tables() L709-735; E::new from field.rs L131."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6468",
+      "relationship": "Our credited #6468 (10faa2fc): the Rust verify_bus_balance equals verifyBusBalance, taking the Rust tables as the image of the specification's under this BTreeMap map. Its model of Form is reused; this proves that step for five tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/235",
+      "relationship": "Credited #235 (another account, leanVM d3228718): the five Rust and Lean table transcriptions agree, with a two-limb field and JUMP's constraints outside the bus. The builders changed since; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2871",
+      "relationship": "Withdrawn before any verdict by its author (another account) as covered by #235. leanVM b813e679, two-limb field; same method as here (imported Statement layout, BTreeMap model); equal by value. Nothing used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/492",
+      "relationship": "Our credited #492 (b813e679): the Rust build_layout equals buildLayout, with the Rust tables() taken as the specification's. That step is proved here, at 10faa2fc, for five tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/923",
+      "relationship": "Credited #923 (another account, b813e679): memoryCols keeps columns past the last limb. Here the Rust memory_cols is proved equal to it for at most three columns, which is every call."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/LIMITATIONS.md",
+      "relationship": "Line 16: the Rust verifier and prover are tested against the Lean, not proved equal to it. A part of it is proved here, as a hand transcription: the tables' flushes of crates/verifier."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/layout.rs",
+        "title": "leanVM verifier (Rust)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Transcribed by hand; MIT OR Apache-2.0.",
+        "priority_evidence": "Pinned commit 10faa2fc, the commit the track pins."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Layout.lean",
+        "title": "leanVM verifier specification (Lean)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Imported as a library module; nothing is copied. MIT OR Apache-2.0.",
+        "priority_evidence": "Pinned commit 10faa2fc, the commit the track pins."
+      }
+    ],
+    "discovery_basis": "The modelling step stated in our credited #6468; the JUMP constraint flush new at 10faa2fc; the track's PRs up to #6569 on 2026-12-31: none proves the Rust flush builders at this commit."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-rust-layout-flush-builders-equal-spec-tables.json",
+    "reproduce": "pnp check research/submissions/leanvm-rust-layout-flush-builders-equal-spec-tables.json --lean"
+  }
+}
