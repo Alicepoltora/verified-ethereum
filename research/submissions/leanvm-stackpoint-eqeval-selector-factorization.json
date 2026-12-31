@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM stackPoint eqEval factors exactly: claim weight times selector weight, 1 iff selectors agree, 0 iff a bit differs (formal)",
+  "claim": "Contribution.result over pinned leanVM@10faa2fcad8f (Policy v7): for placements p q with p.variableCount = q.variableCount, claim points point/point' filling exactly that window, and every stackLog: (1) eqEval (p.stackPoint point stackLog) (q.stackPoint point' stackLog) = eqEval point point' * eqEval (selectorPoint (p.index >>> p.variableCount) (stackLog - p.variableCount)) (selectorPoint (q.index >>> q.variableCount) (stackLog - q.variableCount)); (2) the selector factor equals 1 iff p.index and q.index agree on every selector bit above the window (i < stackLog - variableCount); (3) the selector factor equals 0 iff some selector bit above the window differs. Anchors: pinned Placement.stackPoint (Spec.Verifier.Layout, consumed by stacked claim flushing) and eqEval/selectorPoint (Spec.Verifier.Multilinear).",
+  "novelty": "Composition not stated by the merged foundations: #6402 proves selector xor-linearity of stackPoint, and the eqAbove family gives the selector weight at a placement's own selector, but neither classifies the two-placement stacked equality weight: exact factorization into claim-point weight times selector weight, with the selector factor exactly 1 on index agreement above the window and exactly 0 on any differing selector bit. Scout 2026-12-31 plain phrases merged+open+closed: 'stackPoint eqEval' 0, 'stacked equality weight selector' 0, 'selector weight stackPoint' 0, 'two placements eqEval' 0; slug 404 on research both kinds. Consumer: stacked-cube claim flushing reads claims at stackPoint with eqEval weights; this is the exact non-interference separating claims placed at different selectors, and exact weight preservation at the same selector.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6402",
+      "relationship": "Merged placement stackPoint selector xor-linearity exact frontier; foundation for selector behaviour, does not state two-placement eqEval factorization or selector-weight 1/0 classification. Reproved self-contained, no dependency."
+    },
+    {
+      "reference": "Pinned leanVM@10faa2fcad8f formal/Spec/Verifier/Layout.lean and formal/Spec/Verifier/Multilinear.lean",
+      "relationship": "Define Placement, Placement.stackPoint, Placement.eqAbove, eqEval and selectorPoint; definitions verified from pin source 2026-12-31."
+    }
+  ],
+  "research_direction": "leanVM stacked-cube claim separation by placement selector",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Upstream-extension composition of merged stackPoint selector work (#6402) with eqEval selector weight, scouted plain phrases clean 2026-12-31; see novelty.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-stackpoint-eqeval-selector-factorization.json",
+    "reproduce": "pnp format + pnp check under Policy v7 (leanVM@10faa2fcad8f); local Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub faithful to the pinned Layout/Multilinear definitions (E as a characteristic-two field) passes, axioms [propext, Classical.choice, Quot.sound], triviality simp/decide/omega/rfl/aesop/tauto all fail, pp.all non-whitespace 5990B, bundler namespace simulation passes, end Contribution present."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: candidate selection, statement, proof and gates by Muse under user authorization for ethpq."
+  },
+  "limitations": "Same-window placements with claim points filling exactly the window only; does not prove stacked flushing soundness or claim binding, and says nothing about placements with different variableCounts."
+}
