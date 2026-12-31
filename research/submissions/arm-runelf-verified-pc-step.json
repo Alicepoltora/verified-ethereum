@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Relate RunElfArm cached dispatch and first-definition labels to Kraken steps",
+  "claim": "Client.transition proves that for AArch64 executables of total span below 2^64, the projected lookup tables agree with first-definition label resolution. For every state, either visit bit and any reflexive block comparator, dispatch returns the ordered reference block and the effects of Executable.step when the reference block contains a positive-size directive. Otherwise the result is none.",
+  "novelty": "Two matching directive lists can still refer to labels with different addresses. The proof connects the projected table fold to both reference lookups, including repeated labels and pending zero-size directives. This establishes one-step agreement on first visits and on later visits when the comparison is skipped.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3602",
+      "relationship": "Reference fetch as a filter. It has no result for the runner hash maps or skipped checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4958",
+      "relationship": "The label default alone does not resolve internal branches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5325",
+      "relationship": "Layout append splitting does not establish the pending array invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5862",
+      "relationship": "Compares x64 executable steps. This proof starts from the Arm CLI insertion loop and visited set."
+    }
+  ],
+  "research_direction": "Functional conformance of the pinned execution and prover stack. Ordered comparison and insertion loop.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "Ordered comparison and insertion loop",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_sig_asm/cli/RunElfArm.lean#L190-L211",
+        "relationship": "Ordered comparison and insertion loop. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      },
+      {
+        "title": "Entry, runOne transitions and coverage sets",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_sig_asm/cli/RunElfArm.lean#L269-L386",
+        "relationship": "Entry, runOne transitions and coverage sets. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      },
+      {
+        "title": "Reference fetch",
+        "authors": [
+          "kraken contributors"
+        ],
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/Layout.lean#L69-L85",
+        "relationship": "Reference fetch. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      },
+      {
+        "title": "Reference effects and step",
+        "authors": [
+          "kraken contributors"
+        ],
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean#L945-L990",
+        "relationship": "Reference effects and step. This is the implementation or specification used by the proof.",
+        "priority_evidence": "Public pinned upstream source predates this formalization."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation, proof library and public research index with the related submissions listed above. Searches may miss unindexed work."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin prepared the statement, proof, local comparisons and record for helvb. The proof uses the public sources and prior approaches cited above. Codex reviewed the scope, checked the proof bundle and edited the submission text for helvb."
+  },
+  "limitations": "The submitted result describes dispatch before effect handling. It omits the instrumentation set and represents two unsuccessful fetch paths by none. A separate local application checks a bounded run with the same handler and return address. File loading, diagnostic strings and post-run ABI checks are outside the claim.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/arm-runelf-verified-pc-step.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/arm-runelf-verified-pc-step.json --lean."
+  }
+}
