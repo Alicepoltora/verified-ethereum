@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM DecodeX64 rejects 16-bit unary inc/dec/not/neg/mul (66 FF /0,/1, 66 F7 /2,/3,/4) at 10faa2fc while unary32/64 and cmp16 certify (formal)",
+  "research_direction": "DecodeX64 completeness: 0x66-prefixed 16-bit unary arithmetic rejection versus accepted unary32/64 and cmp16 forms",
+  "claim": "At pinned leanVM 10faa2fc, this is a decoder completeness defect that fails closed. Kraken's x86-64 Operation.inc, dec, not, neg and mul are width-polymorphic and these unary forms are encodable at widths 8, 16, 32 and 64, and DecodeX64 already accepts inc eax as FF C0, inc rax as 48 FF C0, neg eax as F7 D8, and the 16-bit compare cmp ax, bx as 66 39 D8. At every pc, decodeX64Instr nevertheless rejects inc ax as 66 FF C0, dec ax as 66 FF C8, inc word [rbx] as 66 FF 03, not ax as 66 F7 D0, neg ax as 66 F7 D8 and mul ax as 66 F7 E0, while the inc32, inc64, neg32 and cmp16 siblings decode with lengths 2, 3, 2 and 3. At every vaddr, the one-instruction Kraken W16 inc program fails matchX64Program against 66 FF C0, while the W32 inc program matches FF C0 with size list [2] and the W16 compare program matches 66 39 D8 with size list [3]. The claim does not say that rustc emits these encodings.",
+  "novelty": "The 0x66 path at leanVM 10faa2fc whitelists only 0x89, 0xC7, 0x39, 0x3B and 0x83; it has no 0xFF or 0xF7 case. This record exhibits the 16-bit unary arithmetic family that partial 0x66 extension still rejects, Group 5 inc/dec and Group 3 not/neg/mul, against the accepted FF inc32, REX.W FF inc64, F7 neg32 and 66 39 cmp16 siblings. Closed #4073 and #4122 are older-pin 0x66 claims naming no FF or F7 unary encoding. Merged #6503 is CMOVcc, merged #6497 is cmp imm16, open #6501 is TEST including 66 F7 /0, open #6566 is IMUL including 66 F7 /5, and PR #6574 is the Group 2 shift and rotate family, different operations and selectors at the same pin. The F7 selectors exhibited here are /2, /3 and /4, not the /0 TEST or /5 IMUL selectors. None of those is this unary decoder family.",
+  "limitations": "Completeness defect only: the decoder and matcher fail closed, so no unverified instruction is accepted. The theorem covers only the exhibited 66 FF C0, 66 FF C8, 66 FF 03, 66 F7 D0, 66 F7 D8 and 66 F7 E0 encodings and the inc32, inc64, neg32 and cmp16 siblings at every pc and vaddr; it is not a characterization of all 0x66-prefixed encodings, and it does not claim that the pinned rustc assembly emits 16-bit unary forms.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #4073, closed: broad 0x66-prefixed 16-bit rejection at an older pin",
+      "relationship": "Does not name 66 FF or 66 F7 unary encodings."
+    },
+    {
+      "reference": "verified-ethereum PR #4122, closed: mov16/add16 register rejection at an older pin",
+      "relationship": "Does not name any unary encoding."
+    },
+    {
+      "reference": "verified-ethereum open PR #6501: 16-bit TEST including 66 F7 /0",
+      "relationship": "F7 selector /0 TEST, not the /2 not, /3 neg or /4 mul selectors exhibited here."
+    },
+    {
+      "reference": "verified-ethereum open PR #6566: 16-bit IMUL including 66 F7 /5",
+      "relationship": "F7 selector /5 IMUL, not /2, /3 or /4."
+    },
+    {
+      "reference": "verified-ethereum PR #6574: 16-bit Group 2 shift and rotate rejection",
+      "relationship": "Same pin, different instruction group: 66 C1, 66 D1 and 66 D3, not 66 FF or 66 F7 unary."
+    },
+    {
+      "reference": "leanVM 10faa2fc formal/Bridge/Elf/Binary/DecodeX64.lean, decodeX64Instr and matchX64Program",
+      "relationship": "Pinned decoder whose 0x66 path accepts 0x89, 0xC7, 0x39, 0x3B and 0x83 only, while the main dispatch accepts 0xFE, 0xFF and 0xF6, 0xF7 at W8/W32/W64."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "leanVM DecodeX64 at 10faa2fc",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/DecodeX64.lean",
+        "relationship": "x86-64 decoder imported directly; code and license remain upstream's.",
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7 is the leanVM pin in the current Policy v7 objective."
+      }
+    ],
+    "discovery_basis": "Read DecodeX64 at 10faa2fc: its 0x66 path whitelists 0x89, 0xC7, 0x39, 0x3B and 0x83 only, with no 0xFF or 0xF7 case, so 66-prefixed unary encodings fall into the disallowed-prefix error, while FF and F7 decode at W32/W64 in the main dispatch and 66 39 cmp16 decodes in the 0x66 compare case."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-decodex64-unary16-rejection.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-decodex64-unary16-rejection.json --lean with the pinned Policy v7 verifier image and protocol 569772d0. The theorem is X64Unary16.unary16_rejected over decodeX64Instr and matchX64Program at every pc and vaddr, proved by rfl on the concrete encodings; no sorry and no axioms beyond propext, Classical.choice and Quot.sound are used."
+  },
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Original formalization: isolated the 16-bit unary arithmetic rejection family (66 FF /0 inc, /1 dec, 66 F7 /2 not, /3 neg, /4 mul) at leanVM 10faa2fc against the accepted inc32, inc64, neg32 and cmp16 siblings, and proved the decode and matchX64Program clauses at every pc and vaddr."
+  }
+}
