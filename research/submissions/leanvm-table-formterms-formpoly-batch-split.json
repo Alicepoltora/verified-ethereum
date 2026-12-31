@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM table sumcheck batch split frontier: formTerms and formPoly split exactly over consecutive batches (formal)",
+  "claim": "Over the pinned leanEthereum/leanVM@10faa2fcad8f table sumcheck prover (Spec.Prover.Table formTerms and formPoly, which batch the six tables' constraint forms by the powers of the batching challenge xi and expand a form's monomials along column lines into the round polynomial in the bound coordinate), consecutive batches split exactly, with no other hypotheses. First, whenever the first batch of form weights fp1 has the same length as the first batch of forms forms1, formTerms (fp1 ++ fp2) (forms1 ++ forms2) equals formTerms fp1 forms1 ++ formTerms fp2 forms2: the xi-weighted monomial list of two consecutive form batches is the concatenation of the two batches' monomial lists, so no monomial is created, merged or reweighted at the batch boundary. Second, for every pair of monomial lists t1 and t2 and every column-line assignment, formPoly (t1 ++ t2) line equals addCoeffs (formPoly t1 line) (formPoly t2 line): the round polynomial of a concatenated monomial list is the coefficientwise sum of the two lists' round polynomials, shorter lists padded with zeros exactly as addCoeffs pads. Together these pin the prover's table-phase batching as exactly additive over consecutive batches at both stages, monomial batching and polynomial expansion.",
+  "novelty": "Prior table-phase work gives formTerms monomial and length specification, formPoly homogeneity, permutation invariance and its denotation as Form.evaluate along column lines, and activePoly evaluation. This is the exact consecutive-batch frontier of the batching itself: formTerms of two aligned consecutive weight/form batches is the concatenation of the batches' monomial lists, and formPoly of a concatenated monomial list is the addCoeffs sum of the two round polynomials. No credited or open statement gives formTerms or formPoly under batch concatenation in this form.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7 formal/Spec/Prover/Table.lean (formTerms, formPoly, termPoly, tableTermsOf, activePoly) and formal/Spec/Prover/Mle.lean (addCoeffs)",
+      "relationship": "Pinned definitions the theorem is stated over; the definitions are definitional, but the consecutive-batch split of formTerms and formPoly is not stated."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #1231 (formTerms/rowTerms exact monomial and length specification), PR #2011 (formTerms scales by xi powers) and PR #1702 (form-power batching evaluates exactly)",
+      "relationship": "Nearest formTerms work: monomial shape, length, xi scaling and evaluation. None states formTerms over concatenated aligned batches."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #2194 (termPoly/formPoly homogeneity and permutation invariance), PR #5005 (formPoly denotes Form.evaluate along column lines) and PR #6171 (polyEval of activePoly is the eq-weighted sum)",
+      "relationship": "Scaling, permutation, denotation and evaluation of formPoly/activePoly; not the addCoeffs split of formPoly over a concatenated monomial list."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #1173 (addCoeffs/sumCoeffs/scaleCoeffs exact length, entry and fiber census) and PR #1622 (addCoeffs commutes, associates and self-cancels)",
+      "relationship": "Coefficient-list algebra of addCoeffs itself; the table-phase batching maps formTerms/formPoly under concatenation are not covered."
+    }
+  ],
+  "research_direction": "leanVM table sumcheck prover: exact consecutive-batch split of formTerms monomial batching and formPoly round-polynomial expansion",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Table.lean",
+        "title": "leanVM table sumcheck prover, formTerms and formPoly (pinned)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Pinned module imported directly by the bundle; defines formTerms, formPoly and termPoly, and through its pinned imports addCoeffs, Form and E.",
+        "priority_evidence": "Policy v7 pinned leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7 in verified-ethereum .open-math/open-policy.json; protocol 21e342f52b5a8c9f14c94edff15663bc41a33519 and policy sha256 6498189a04261859ead773b3dfd1996e04f6648007aaf60309ff2b4e8ce6d6cb rechecked 2026-12-30 against upstream main .open-math/open.json via authenticated GitHub API; Spec/Prover/Table.lean compiled at the pin in the local build used for verification."
+      }
+    ],
+    "discovery_basis": "2026-12-30 scan for a fresh verified reserve with extRow additive in judging as PR #6500; banned families avoided (extRow, placement stackPoint xor, tableWeights, whir-empty, whir-opening-admission, merkle, sponge, powOk, leanISA, tableTerms, bus, helper/census/decide-hard/textbook/parameter-variant/gated/readout shapes). Authenticated paced searches repo:MuncleUscles/verified-ethereum (open+merged+closed) rejected occupied surfaces: ringCoefficients 19 (entry #4345, append #2676, length open #1344), ringPsi 18, Form.evaluate 30, addCoeffs 18, prodRound 34, takeWords 7, cubePoint 11, sampleQueries 24, stackCodes 11, ladderShape 12, padBlock 12, padToRate 12, treeLayers 9, base2b 9, StrictlySorted 25, roundsOf 6, foldHigh 16, formPoly 11, formTerms 10. Chosen angle: theorem name table_batch_split_frontier 0 hits, slug leanvm-table-formterms-formpoly-batch-split 0, formTerms append 0, formPoly append 0. Nearest: #1231/#2011/#1702 formTerms shape/scaling/evaluation, #2194/#5005/#6171 formPoly homogeneity/denotation/evaluation, #1173/#1622 addCoeffs algebra; disclosed in prior_art. Bricks (bundled index, verified-ethereum): theorem name 0 matches, formTerms 0, formPoly 1 credited (#5096); none states the consecutive-batch split. Re-scan in claim round."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-table-formterms-formpoly-batch-split.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-table-formterms-formpoly-batch-split.json; locally the source with import Spec.Prover.Table prepended compiles under Lean 4.36.0 --trust=0 against the pinned Spec module chain compiled to oleans at the pin, axioms propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDD7EA725C85a24f3fBcBA9DCf2E7e339d65CDeA2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Original exact consecutive-batch split theorem and proof for the pinned leanVM table sumcheck formTerms/formPoly batching, by zip/flatMap append and foldl induction with addCoeffs associativity over the characteristic-two limb addition."
+  },
+  "limitations": "Batching algebra only: no claim about tableRound/tableFold values, waiting versus active tables, query acceptance, commitment binding, or the Rust prover's behaviour; the formTerms split needs the first weight batch and first form batch to have equal length, exactly the alignment tableTermsOf provides."
+}
