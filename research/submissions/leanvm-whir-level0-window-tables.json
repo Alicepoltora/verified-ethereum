@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM WHIR level-0 query rows by per-level window tables: exact equality with the pinned foldRow, lookups and additions only, 2.6-3.1x native batch",
+  "claim": "Repository MuncleUscles/verified-ethereum (research branch), pinned specification leanVM@10faa2fcad8f (formal/Spec/Verifier/Whir.lean foldRow and the level-0 lanesOf of whirLevels; formal/Spec/Verifier/Multilinear.lean eqKernel, foldPairs, multilinearEval, sumE; formal/Spec/Field.lean K, E, ofK, K.ofBits). Theorem Level0WindowFold.result; the output is a Lean proof checked by the official verifier. No dependency and no definition of its own in the statement: the schedule is written inline with let/fun over pinned operations.\nFor every alphas : List E and W, windows, lanes : Nat with 64 <= W * windows, let weights := eqKernel alphas, table w win n := ofK (K.ofBits (n <<< (W * win))) * w, digit a win := (a.lane.toNat >>> (W * win)) % 2^W, and fastRow leaf := sumE over the committed words a (the last lanes words of the leaf, reversed) zipped with weights w of sumE over win < windows of table w win (digit a win). Then:\n(1) for every leaf of 2^|alphas| words whose first 2^|alphas| - lanes words are zero (the level-0 opening: zeros, then the committed row), foldRow (leaf.reverse.map ofK) alphas = fastRow leaf, the pinned level-0 fold;\n(2) for such rows and any query weights, the level's batched claim sumE (zipWith (fun row q => q * foldRow (row.reverse.map ofK) alphas) words weights') equals the same sum with fastRow; the final-level check reads the same value through (1);\n(3) table w win 0 = 0, table w win (n ^^^ n') = table w win n + table w win n', and table w win (2^b ||| low) = table w win (2^b) + table w win low for low < 2^b: the doubling recurrence that fills each 2^W-entry table from W monomials;\n(4) every digit is below 2^W.\nSo a row costs lanes * windows lookups and E additions and no field product, against the 63 pair folds (63 E x E products) of the pinned fold over all 64 lanes, zero lanes included. The tables are built once per level.\nHow: the tensor identity multilinearEval v alphas = sum_j v_j * eqKernel(alphas)_j for |v| = 2^|alphas| (the fact of credited #388, reproved here through eqKernel (r :: rs) as a flatMap of eqKernel rs; not claimed); the zero words drop out and the reversal puts the committed words first in eqKernel order; each K word is the XOR of its W-bit windows shifted back (bit by bit, using 64 <= W * windows), ofK is additive and products distribute.\nNative (program, command and 29 Dec output appended to the artifact): an example against the verifier crate matches the pinned fold_row(lanes_of(row)) on 40,960 folds (lanes 1..64, W = 4, 6, 8, random and corner words). One level-0 batch, tables built inside the timed region, best of 10 alternating trials: at 64 lanes and 226/113/75/57 queries (rates 1..4) the pinned path takes 1064.9/525.9/348.4/264.2 us, W = 4 tables 343.5/180.0/127.1/101.5 us (3.10x/2.92x/2.74x/2.60x), and the direct dot with eq weights once and one E x K product per lane 557.2/280.4/185.9/142.1 us (1.86x-1.91x). At 24 lanes W = 4 gives 7.03x (226 queries) and 5.80x (57), W = 6 7.84x at 226.",
+  "novelty": "The pinned verifier (crates/verifier/src/whir.rs fold_row, called for every opened row at lines 370 and 402) folds all 64 lanes of each level-0 row pair by pair with one E x E product per fold, zero lanes included, though the alphas, and so the eq weights, are shared by all 57-226 rows of the level. No entry moves the native level-0 query fold to per-level tables. #388 (credited 4000) proves foldRow = dot with eqKernel; used, not claimed. #106 (credited 600) refines the pinned in-place row fold without changing it. #97 (credited 694) and #607 (credited 150) are the six-bit table product by one fixed challenge (Scaled); here the tables are per lane and eq weight and replace the whole six-round fold, beating the direct eq-weight dot by 1.4x-1.6x natively. #5918 (credited 150) defers reductions in a ring-switch coordinate dot; #6116 (credited 650) fuses the prover's LaneRounds; #6296 (credited 225) is a whole-evaluator schedule; none touches the verifier's query rows. Open #2984 and #2093 (claim invalid) give the deeper-level word layout and committed words, #6500 (credited 325) the deeper-level extRow regrouping; #6368 (credited 325) refines the prover's WHIR, not the verifier's rows. Open #6528 and #6543 relate the Rust WHIR loop, fold_row as written, to LeanPcs; no new schedule. Rejected #269 and #5271 (Scaled recurrence and testing) are disclosed.\nSearched 31 Dec 2026: the evidence index of this track (5,224 entries to #6506, every status), merged records, and open pull requests (fold_row, foldRow, query row, level 0, window table, Scaled, eqKernel).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/whir.rs#L255-L267",
+      "relationship": "Pinned native fold_row, called per opened row at L370 and L402 with the level-0 lanes_of; the site optimized and replayed."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Whir.lean#L104-L108",
+      "relationship": "Pinned foldRow; whirLevels (L154-L196) applies it to row.reverse.map ofK at level 0, the left side of (1) and (2)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/388",
+      "relationship": "Credited 4000, another wallet: foldRow is the inner product with eqKernel. Reproved and used here, not claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/106",
+      "relationship": "Credited 600, another wallet: the pinned in-place row fold refines Lean; no change of schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/97",
+      "relationship": "Credited 694, another wallet: six-bit table product by a fixed challenge (Scaled). Here tables per lane eq weight replace the fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/607",
+      "relationship": "Credited 150, another wallet: Scaled::new and mul conformance; the doubling idea of (3), not claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5918",
+      "relationship": "Credited 150, another wallet: unreduced carry-less coordinate dot in ring switching; a different verifier site."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6116",
+      "relationship": "Credited 650, another wallet: prover LaneRounds fusion proved against Spec with native replay; the form followed."
+    }
+  ],
+  "research_direction": "Native leanVM verifier time: product-free level-0 WHIR query folds proved equal to the pinned specification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Multilinear.lean#L36-L59",
+        "title": "leanVM multilinear verifier specification (pinned 10faa2fc)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Imported; defines sumE, eqKernel, foldPairs and multilinearEval used by the theorem.",
+        "priority_evidence": "Pinned commit 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Profiled the pinned native verifier's level-0 query loop (crates/verifier/src/whir.rs), noticed that every row is folded over all 64 lanes with fresh products although the eq weights are shared, designed per-level window tables, searched the evidence index, merged records and open pull requests of this track (see the novelty), proved the schedule equal to the pinned foldRow and replayed it natively."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-whir-level0-window-tables.json",
+    "reproduce": "pnp check research/submissions/leanvm-whir-level0-window-tables.json --lean on the pinned verified-ethereum verifier (protocol 569772d0, policy 6498189a, image open-math-verified-ethereum-v7@sha256:7e0e8499, Lean 4.36.0). Selected theorem: Level0WindowFold.result; no dependency; imports Spec.Verifier.Whir, Common.FieldLaws, Common.KBits, Mathlib.Tactic.Ring. A run on 30 Dec 2026 (protocol 21e342f5, same policy and image) passes (production_verified), axioms propext, Classical.choice, Quot.sound; bundle 23010 bytes. Native replay: the Rust example in the artifact's final comment, run from the leanVM checkout with cargo run --release -p verifier --example level0_rows: the output there is of 29 Dec at ce9d18fe, whose fold_row and lanes_of are byte-identical at the pin; a re-run at the pin on 30 Dec again finds 40,960 folds equal, with W = 4 at 3.49x/3.25x/3.01x/2.83x (64 lanes) and 7.77x/6.23x (24 lanes)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the per-level window-table schedule, its statement and proof against the pinned foldRow, the table recurrences, and the native example and measurements. Not ours: the definitions of leanEthereum/leanVM@10faa2fc and Mathlib, and the tensor identity of #388."
+  },
+  "limitations": "(1) Equality is proved for rows of the level-0 opening shape (2^|alphas| words, the first 2^|alphas| - lanes zero), which the pinned Merkle opening returns (transcript.rs merkle: leaf_words - row_words zeros, then the row); that opening is not re-proved. (2) Table entries are defined through K.ofBits; the Rust fills them by the doubling recurrence of clause (3) from monomials x^t * weight_j made with times_x, the limbwise product by the generator as in the pinned Scaled::new. That times_x is the product by K.ofBits 2 is checked natively, not proved. Entries with bits at 64 or above (top window when W does not divide 64) are never read. (3) Timings: one machine (4 vCPU Xeon 2.6 GHz, rustc 1.100.1), the level-0 batch only, not a whole verification. Table memory is lanes * windows * 2^W * 24 bytes: 393,216 at 64 lanes and W = 4. (4) No change to the verifier is made; no defect or security claim."
+}
