@@ -1,0 +1,31 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Form.evaluate is exactly linear: scaled merge, merge, folded sum, and constructor values (formal)",
+  "claim": "Contribution.result over pinned leanVM@10faa2fcad8f (Policy v7): for forms f g, weight w and column assignment, (f.addScaled g w).evaluate column = f.evaluate column + w * g.evaluate column; (f.add g).evaluate column = f.evaluate column + g.evaluate column; for any list of forms, (Form.sum forms).evaluate column = sumE (forms.map fun h => h.evaluate column); and the constructors evaluate exactly: (Form.const v).evaluate column = v, (Form.col i e).evaluate column = gpow e * column i, (Form.prod a b e).evaluate column = gpow e * column (min a b) * column (max a b).",
+  "novelty": "First exact evaluation semantics for the form algebra the layout's bus flushes are built from: addScaled merges like monomials by adding coefficients (addTerm), Form.sum folds a list of forms, yet evaluation is exactly linear in every construction, with constructor values pinned. No merged or open contribution states Form.evaluate linearity (scouted 2026-12-31).",
+  "prior_art": [],
+  "research_direction": "leanVM verifier layout forms and bus flushes",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Fresh locus in pinned Spec.Verifier.Layout Form algebra (Form.sum/addScaled used throughout flushesArith/flushesKeccak construction), scouted 2026-12-31 (plain phrases Form.evaluate addScaled, Form evaluate linearity, addTerm evaluate, Form.sum evaluate, Form.col/prod evaluate: 0 hits merged+open+closed).",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-form-evaluate-linearity-frontier.json",
+    "reproduce": "pnp format + pnp check Policy v7 leanVM@10faa2fcad8f; local Lean 4.36.0 --trust=0 -DwarningAsError=true against stub faithful to pinned Layout/Multilinear (Form/addTerm/addScaled/add/sum/evaluate/const/col/prod, sumE/gpow/gen/eOfNat exact) pass, axioms [propext, Classical.choice, Quot.sound], triviality simp/decide/omega/rfl/tauto/aesop all fail, pp.all non-whitespace 4004B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: candidate selection, statement, proof and gates by Muse under user authorization for ethpq."
+  },
+  "limitations": "Evaluation semantics only; no claim that a form's term list is canonical or that distinct forms evaluate distinctly."
+}
