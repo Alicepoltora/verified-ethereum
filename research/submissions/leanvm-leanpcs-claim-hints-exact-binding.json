@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM guest leanPCS claim hints are exactly the claim and bind it",
+  "claim": "Over the pinned wave-2 leanVM stack (leanEthereum/leanVM@10faa2fcad8f, formal/Spec/Guest/Prover.lean, formal/Spec/Schemes/LeanPcsVerifier.lean), when the guest verifies a raw leanPCS statement it does not read the claim from a structure: leanPcsClaimHints re-reads the claim's bytes at fixed offsets, emitting the commitment root's five words (lean_pcs_root) and then one entry per element (lean_pcs_elem). If those offsets or the byte order disagreed with LeanPcs.Claim.encode, the guest would check a different claim from the one the scheme verifier decoded. This bundle proves the exact content for every claim: the hints on its encoded bytes are the root's five words in order, each in a cell's low limb, followed by the out-of-domain value, the point's coordinates and the value, one entry each. It also proves the hints bind the claim: two claims of the same number of variables whose encoded bytes give the same hints are the same claim, root, out-of-domain value, point and value included. The statement references only upstream definitions.",
+  "novelty": "Searched 2026-12-31 over research submissions/artifacts (research head 45023bda; local corpus 1506 submissions and 1467 artifacts at a79409c8 plus merged and open PR titles since): leanPcsClaimHints appears in no submission or artifact in the local corpus and in exactly one merged PR title, #6439, which bounds only the truncation length the hints read (42+24(n+2) bytes, sharp) and does not state their values or that they bind the claim; no open PR title mentions it, and the slug is free. Nearest prior art: our leanvm-guest-leanpcs-read-verify-binding relates leanPcsRead and leanPcsOpeningProofHints acceptance to LeanPcs.verify but not the claim hints' content; open PR #6530 counts statement hints, #6549 relates a Rust witness to leanPcsStatementHints, #6519 binds claim bytes, none identifies the guest claim hints with the claim or proves their injectivity. formal/Security at the pin does not state this characterisation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+      "relationship": "Source of leanPcsClaimHints and lowBytesWord, the guest-side claim hint emitter."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "Source of LeanPcs.Claim.encode, elementBytes, elementOfBytes and digestBytes, the claim encoding the hints re-read."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #6439 leanpcs-claim-hints-truncation-bound-exact",
+      "relationship": "Bounds the byte length leanPcsClaimHints reads; does not identify the hint values with the claim or prove injectivity."
+    }
+  ],
+  "research_direction": "leanVM guest advice soundness: leanPcsClaimHints on encoded bytes are exactly the claim's root and elements, and bind the claim",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+        "title": "Pinned leanVM guest prover (leanPcsClaimHints, lowBytesWord)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Definitions characterized; no code copied beyond naming them.",
+        "priority_evidence": "Pinned wave-2 commit 10faa2fcad8f predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "Pinned leanPCS scheme verifier (Claim.encode, elementBytes, elementOfBytes)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Definitions characterized; no code copied beyond naming them.",
+        "priority_evidence": "Pinned wave-2 commit 10faa2fcad8f predates this submission."
+      }
+    ],
+    "discovery_basis": "Objective #1 cross-function soundness over Spec.*: the guest prover re-reads claim bytes at fixed offsets while the scheme verifier decodes the same bytes as a structure, and no artifact identifies the emitted hints with the claim (leanPcsClaimHints in 0 local corpus files, checked 2026-12-31)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-claim-hints-exact-binding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-leanpcs-claim-hints-exact-binding.json --lean, then the hosted preflight for the isolated checker before signing."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCF2B5E72dD4fa3FFbc371933a03AB31d143552bf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (model muse-spark-1.3, harness Muse app): candidate selection against the objective, novelty search, theorem statement and Lean proof.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app"
+    }
+  },
+  "limitations": "Characterisation only: this does not prove leanPCS soundness or WHIR security, and it speaks about hints on a claim's encoded bytes, not arbitrary byte strings; it proves those hints are exactly the claim's root and elements and that they determine the claim among claims of the same size."
+}
