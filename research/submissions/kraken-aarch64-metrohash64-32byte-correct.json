@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes MetroHash64 (class variant) of an exactly 32-byte input with 64-bit seed, every seed/lanes/layout (formal)",
+  "claim": "Over the pinned upstream Kraken AArch64 semantics imported from Kraken.AArch64.OmniSemantics (Kraken@6930e39c; no transcribed definitions and no candidate definitions in the root statement, abbreviations are quantified functions with defining equations), Contribution.result proves: for every code layout and every initial machine state with x16 = h (window pointer) and x30 = ra, if a 10-lane 80-byte little-endian window at h holds a 64-bit seed, four input lanes l0..l3 (the exactly 32-byte input), class constants k0..k3 pinned by equations to the exact MetroHash64 class values k0=0xd6d018f5, k1=0xa2aa033b, k2=0x62992fc1, k3=0x30bc5b29, and a free output lane, and quantified intermediates hv, p0..p3, q2, q3, q0, q1, mv, fv, dg satisfy the MetroHash64 class-variant length-32 equations (hv = (seed+k2)*k0 with NO length term, p0 = rotr(l0*k0+hv,29)+hv, p1 = rotr(l1*k1+hv,29)+hv, p2 = rotr(l2*k2+hv,29)+p0, p3 = rotr(l3*k3+hv,29)+p1, sequential cross-mix with rotate-right 37: q2 = p2 ^ (rotr((p0+p3)*k0+p1,37)*k1), q3 = p3 ^ (rotr((p1+q2)*k1+p0,37)*k0), q0 = p0 ^ (rotr((p0+q2)*k0+q3,37)*k1), q1 = p1 ^ (rotr((p1+q3)*k1+q2,37)*k0), mv = hv+(q0^q1), fv = mv^rotr(mv,28), dg = (fv*k0)^rotr(fv*k0,29)), then executing the 47-directive straight-line program (5 ldp loading the window; movz zero; init add/madd; bulk madd, eor-ROR 29 and cross-add per lane; cross-mix add/madd/eor-ROR 37/madd/eor per row; merge eor/add; final eor-ROR 28, madd, eor-ROR 29; stp k3,digest; ret x30) under Eventually (straightlineStep ex) reaches pc = ra with lanes 0-8 (seed, input and constants) unchanged, dg stored in lane 9, every memory byte outside the 80-byte window unchanged, and x16 = h. This is MetroHash64 of the class variant (not legacy metrohash64_1/_2: the no-length init and rotate-right-37 cross-mix distinguish it from _2, which shares the constants but adds the length and rotates by 30) for an exactly 32-byte input, every 64-bit seed, input lanes and layout. Final temp registers, SP and status are not claimed.",
+  "novelty": "Fresh all-state search 2027-01-01: slug, 'MetroHash', 'MetroHash64', 'metrohash' and the class constants D6D018F5/A2AA033B/62992FC1/30BC5B29 (hex and decimal) each return 0 PRs/issues in any state; slug absent from research (404 for both bundle paths, no 'metro' path in the research tree); pnp bricks --symbol metrohash, --query MetroHash, --symbol D6D018F5 and --query metro each matched 0 credited bricks, so no credited MetroHash brick exists and this is not a composition of credited bricks. The nearest credited prior art is the full-routine family #6605 (CityHash64 32-byte), #6527 (xxHash64 32-byte) and #6427 (SipHash-2-4 final block): same statement pattern, disjoint algorithm, constants, schedule and digest (MetroHash64 class variant: single-h-seeded accumulators with cross-add absorb, sequential rotate-right-37 cross-mix, xor merge and rotate-multiply finalization; no length term in the init). Other credited routines #4997 (Keccak), #5250 (SHA-512), #5468 (RIPEMD-160), #5960 (Speck), #6085 (SIMON), #6197 (LEA) and #6318 (Ascon-p[12]) cover other algorithms; MetroHash64 is a distinct hash and statement, not a re-anchoring of a credited composition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6605",
+      "relationship": "Nearest credited routine: Kraken AArch64 CityHash64 v1.1 exactly-32-byte routine correctness; statement pattern (quantified abbreviations, program literal, Eventually straightlineStep, framing) and generic 64-bit AArch64 step lemmas followed, substance disjoint (CityHash64 HashLen17to32/HashLen16, no seed, vs MetroHash64 class variant with 64-bit seed, cross-add absorb and rotate-right-37 cross-mix)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6527",
+      "relationship": "Credited Kraken AArch64 xxHash64 32-byte routine correctness; same routine-correctness pattern, disjoint algorithm, constants, accumulator seeding/absorb, merge and finalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6427",
+      "relationship": "Credited Kraken AArch64 SipHash-2-4 final-block routine correctness; same routine-correctness pattern, disjoint algorithm, constants and schedule."
+    },
+    {
+      "reference": "https://github.com/jandrewrogers/MetroHash/blob/master/src/metrohash64.cpp",
+      "relationship": "Source of the algorithm: MetroHash64 class variant (Initialize/Update/Finalize and static Hash, uint64_t seed, constants k0..k3, init without length, bulk cross-add absorb, rotate-right-37 cross-mix, xor merge, finalization) and its official test vectors; equations transcribed from it and the header, no code copied. Legacy metrohash64_1/_2 in the same files are not claimed."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+      "relationship": "Pinned upstream Kraken AArch64 semantics (OmniSemantics) imported and specified over; program written for this submission."
+    }
+  ],
+  "research_direction": "Kraken routine correctness: verified assembly routines over pinned ISA semantics (MetroHash64 class variant, exactly 32-byte input, 64-bit seed, on AArch64).",
+  "provenance": {
+    "discovery_basis": "Routine-correctness shape credited in PR #4997, #5250, #5468, #5960, #6085, #6197, #6318, #6427, #6527 and #6605; MetroHash64 class variant exactly-32-byte AArch64 selected after novelty audit 2027-01-01 (slug/name/constants 0 all-state and 404 on research, bricks metrohash/MetroHash/D6D018F5/metro 0); program designed as a 47-directive straight-line routine, simulation-checked against a reference implementation (full reference passes both official class test vectors, length-32 specialization == full on 20000 random cases plus 165 edge cases, routine simulation == length-32 reference on 5000 random cases plus edge grid) before formalization.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "J. Andrew Rogers"
+        ],
+        "priority_evidence": "jandrewrogers/MetroHash master 690a521d (2022-08-30) predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/jandrewrogers/MetroHash/blob/master/src/metrohash64.cpp",
+        "relationship": "MetroHash64 class-variant algorithm source: constants, seed handling, bulk/cross-mix/merge/finalization equations at length exactly 32, official test vectors.",
+        "title": "MetroHash64 class implementation (metrohash64.h/.cpp)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-metrohash64-32byte-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally exit 0, sorry 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped mirror compile exit 0 with the same axioms; canonical statement render 23096 bytes (hard gate 32768)."
+  },
+  "dependencies": [],
+  "limitations": "Routine correctness for this specific 47-directive program under Kraken's AArch64 straightlineStep semantics only: the MetroHash64 CLASS variant (not legacy metrohash64_1/_2) for exactly a 32-byte input supplied as four 64-bit lanes plus a 64-bit seed lane (other lengths and streaming/incremental update are not claimed), class constants k0..k3 are supplied in the memory window and pinned by equations to their exact values, intermediates are quantified subject to the stated class-variant length-32 equations (init without a length term, cross-mix rotate-right 37), final temp registers, SP and status are not claimed, and no side-channel, timing or real-hardware claim is made.",
+  "attribution": {
+    "wallet": "0xcd0c41cb10Fb47609Ac855f39e2CCa02cd978E88",
+    "contributions": "Candidate selection, novelty audit, program design/simulation, proof and submission draft by Muse Spark (Meta AI) via Muse for Septian (septiannur); combined Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  }
+}
