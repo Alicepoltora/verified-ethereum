@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanPCS: simultaneous fold target-hit bound under adaptive two-way random permutation queries",
+  "claim": "Fix one grind width g and one target family before the experiment. Let A be any classical Rpm.Comp making at most Q < 2^1600 permutation calls on every path, counting forward and inverse calls including repeats. Coins are free. In the final Rpm.lazyPermutation table, consider every successful LeanPcs.run of LeanPcs.foldRounds at that g whose starting sponge is the result of a logged squeeze from any state with an empty queue and no cached challenge. The block, its length, claims and proof bytes may be chosen after seeing the table. At round i, the family gives B indexed values from the entry sponge state, the earlier challenges and the scalars read in this block through round i. Each round contributes two scalars and, for g > 0, its nonce. The probability that any such block has any challenge equal to one of its targets is at most Q * (B * 2^(1344 + max(64-g,0)) + 2 * Q * 2^1024) / (2^1600 - Q). This is one bound across all those replays, not a separate bound per starting state or round.",
+  "novelty": "The same permutation input can have different fold histories in different tables. Taking a union of targets over those histories would lose the B factor. The proof labels capacities only on logged outputs. Each zero-rate root fixes its entry label. Each eligible non-root edge extends the unique label at its input with the decoded scalars and challenge and certifies a miss. With m old edges, a fresh forward draw avoids the capacities of its input and both endpoints of every old edge, costing at most (2m+1)*2^1024 states. This prevents later labels from activating older inputs. The history and current message fix the targets before that draw. A fresh inverse draw instead excludes zero-rate inputs and inputs matching any old output capacity, costing at most 2^576 + m*2^1024. Inverse outputs may deliberately share capacities. They need not change any label. Outside these exclusions, paths from roots use forward edges in insertion order. Inverting the actual fold program ties each edge to the exact read slice, including the cached challenge after a grind. The proof charges the target and capacity counts against unused states without assuming independent rounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/Compile/Rom/Potential.lean#L23-L51",
+      "relationship": "The upstream random-oracle decoder already indexes histories by capacity and parses tagged messages. Here a partial labelling must cover every replayable fold block in a two-way permutation table, even if a later inverse query chooses an old output capacity."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/EndToEnd/Sound/Targets.lean#L207-L244",
+      "relationship": "Upstream proves the one-draw grind and challenge count and a persistent-target bound for fresh verifier answers in the random-oracle model. The proof here counts by injection and treats adaptive sampling without replacement in both directions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanvm-random-permutation-fresh-edge-union-bound.json",
+      "relationship": "FreshEdge charges adaptive queries for a fixed bad relation on pairs. The targets here depend on the earlier table, not just on the pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/keccak256-second-preimage-linear-rpm.json",
+      "relationship": "The Keccak-256 second-preimage proof separates fixed digest hits from capacity conflicts and controls inverse edges. Here the target list varies with the fold history and all logged entry squeezes count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanvm-exact-grinding-amplification.json",
+      "relationship": "The nonce census counts completions for a fixed transcript, nonce family and challenge set. It does not track successive fold messages in an adaptively built table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanpcs-rbr-production-160bit-certificate.json",
+      "relationship": "This certifies numerical parameter inequalities. Applying the fold formula with B = 2*L_i + exc_i still requires a causal encoding of the exceptional challenges and a proof of their cardinality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/58ae1971b08e1c6152c9f2ff6675213fb75a0bab/research/submissions/leanvm-leanpcs-sharpness-merkle-soundness.json",
+      "relationship": "This proves grinding sharpness, parameter inequalities, Merkle authentication and read structure, not a probability bound on fold replays against a two-way oracle."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean#L321-L385",
+      "relationship": "The pinned verifier draws epsilon before the first block and lambda after sampling queries at level transitions. The theorem uses foldRounds directly and requires a logged empty squeeze, not merely an arbitrary seed."
+    }
+  ],
+  "research_direction": "Transfer causal exceptional-challenge lists to simultaneous leanPCS fold bounds in the classical random permutation model.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the pinned fold program, transcript, RPM interpreter, upstream random-oracle analysis and the related verification records cited above. The fold term in crates/lean_pcs/tests/whir_table/search.rs motivates the target list. The new statement and proof concern causal histories across arbitrary logged blocks. The comparison is limited to the reviewed sources and is not a claim of exhaustive priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-rpm-adaptive-fold-round-soundness.json",
+    "reproduce": "Run pnp check research/submissions/leanpcs-rpm-adaptive-fold-round-soundness.json --lean with the verified-ethereum v7 policy pinning leanVM at 10faa2fcad8ff4b03b049d722e8d1549497084e7. The bundle proves theorem result with no submission dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the two-way history invariant, proved the counting, replay and probability steps in Lean, and checked the bundle with AI assistance. The verifier and probability model are from leanVM. The related decoding, counting and capacity arguments are credited above."
+  },
+  "limitations": "One fixed g and one preselected family only. Claims, commitments, earlier levels and extracted words cannot independently select new targets after the draw. A separate proof must encode the algebraic exceptions using only the allowed history and bound their number. Numerical certificates alone do not do this. The logged entry models the pinned epsilon and later lambda when positive query counts consume the cached grind. The post-pin first level starting directly at claimSeedWith needs a separate logged seed argument. Missing edges do not count, and verifier calls needed to populate the table must fit in Q. The event is empty for B = 0 or Q < 2. The grind benefit saturates at 64 bits and large budgets can give a vacuous bound. This is not full leanPCS soundness, extraction, unconditional 160-bit security, quantum security or a guarantee about concrete Keccak."
+}
