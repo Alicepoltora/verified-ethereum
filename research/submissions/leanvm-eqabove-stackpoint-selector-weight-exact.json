@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM eqAbove at another placement's stackPoint is exact: selector weight, 1 iff selectors agree, 0 iff a bit differs (formal)",
+  "claim": "Contribution.result over pinned leanVM@10faa2fcad8f (Policy v7): for placements p q with p.variableCount = q.variableCount, a claim point filling exactly that window, and q.variableCount <= stackLog: (1) p.eqAbove (q.stackPoint point stackLog) equals the selector eqEval above the window; (2) it equals 1 iff p.index and q.index agree on every selector bit above the window; (3) it equals 0 iff some selector bit above the window differs, whatever the claim point. Anchors: pinned Placement.eqAbove/Placement.stackPoint (Spec.Verifier.Layout) and eqEval/selectorPoint (Spec.Verifier.Multilinear).",
+  "novelty": "Composition not stated by the merged foundations: placement selector exactness gives eqAbove at a placement's own selector (diagonal, closed #1715) and #6402 gives stackPoint selector xor-linearity, but neither classifies the off-diagonal two-placement above-window weight p.eqAbove (q.stackPoint point stackLog) exactly as 1 on selector agreement and 0 on any differing selector bit. Scout 2026-12-31 plain phrases merged+open+closed: 'eqAbove stackPoint' 0, 'eqAbove selector exact' nearest closed #1715 own-selector disclosed, 'stackPoint eqEval' 0. Consumer: stacked flushing weights claims by above-window eqAbove; this is exact non-interference between claims at different selectors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6402",
+      "relationship": "Merged stackPoint selector xor-linearity; foundation, does not state eqAbove two-placement weight. No dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1715",
+      "relationship": "Closed placement selector exactness: stackPoint shape and eqAbove at own selector (diagonal); this is the off-diagonal two-placement classification."
+    },
+    {
+      "reference": "Pinned leanVM@10faa2fcad8f formal/Spec/Verifier/Layout.lean and Multilinear.lean",
+      "relationship": "Define Placement, eqAbove, stackPoint, eqEval, selectorPoint; verified from pin source."
+    }
+  ],
+  "research_direction": "leanVM stacked-cube claim separation by placement selector",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Upstream-extension composition of merged stackPoint selector work (#6402) with eqAbove own-selector exactness, scouted 2026-12-31.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-eqabove-stackpoint-selector-weight-exact.json",
+    "reproduce": "pnp format + pnp check Policy v7 leanVM@10faa2fcad8f; local Lean 4.36.0 --trust=0 -DwarningAsError=true stub faithful to pinned Layout/Multilinear passes, axioms [propext, Classical.choice, Quot.sound], triviality 6/6 fail, pp.all 4192B, bundler sim passes, end Contribution present."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: candidate selection, statement, proof and gates by Muse under user authorization for ethpq."
+  },
+  "limitations": "Same-window placements, point filling the window, stackLog at least the window; no flushing soundness or claim binding."
+}
