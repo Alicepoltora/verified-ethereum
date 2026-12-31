@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Guest leanPCS query pushes carry exactly their stream names",
+  "claim": "For every walked : Nat, positions : List Nat, place : Nat and opened query p : LeanPcs.Opening x Nat at leanVM 10faa2fc, the stream names of LeanVM.Guest.Prover.leanPcsQueryPushes walked positions place p, in order, are exactly [merkle_slots, lean_pcs_rows], then [lean_pcs_owners] if and only if 3 <= (LeanVM.Guest.Prover.leanPcsTieAt walked positions place).code, then min ((leanPcsTieAt walked positions place).hashed walked) p.1.path.length copies of lean_pcs_siblings. leanPcsLevelHints walks a leanPCS level's opened queries in position order and emits these pushes per query; the guest groups pushes by stream name (LeanVM.Guest.Prover.group), so this name sequence is the contract the guest program's merkle_slots / lean_pcs_rows / lean_pcs_owners / lean_pcs_siblings streams are read against: the owner entry appears exactly for a level tie (code d + 3, against first/cap/same at 0/1/2), and the sibling entries count the hashed levels of the tie, truncated by the path the opening carries. Contribution.leanvm_leanpcs_querypushes_stream_names is the root theorem.",
+  "novelty": "First stream-name law for the guest's leanPCS query pushes: searching verified-ethereum for leanPcsQueryPushes returns no pull request, and the neighbouring guest leanPCS work classifies the tie's hashed levels, the owner recursion and the cap, none of which states which named streams one query's pushes land on, in which order, or how many sibling entries it emits. The proof crosses leanPcsQueryPushes (the push list), LeanPcsTie.code (the level-tie discriminator at code >= 3) and LeanPcsTie.hashed (the sibling count), with the sibling entries counted through the take of the opening's path.",
+  "prior_art": [
+    {
+      "reference": "Closed leanPCS path tie hashed-levels piece (PR #6509)",
+      "relationship": "Classifies LeanPcsTie.hashed of leanPcsTieAt by divergence bit; it does not state the stream names, order or sibling-entry count of leanPcsQueryPushes."
+    },
+    {
+      "reference": "Closed leanPCS guest owner/tie piece (PR #6412)",
+      "relationship": "leanPcsOwnerAt as the last earlier path hashed past t, with tieOf/hashed/code classified; no statement about the pushes' stream-name sequence."
+    },
+    {
+      "reference": "Closed leanPCS Merkle cap piece (PR #6433)",
+      "relationship": "Cap depth window, cap flag and cap node determination for a level's openings; the per-query pushes below the cap are not its subject."
+    },
+    {
+      "reference": "Open openedQueries stable-order piece (PR #3460)",
+      "relationship": "The walk's queries are position-sorted with indices permuted; it says nothing about which streams each query's pushes carry."
+    },
+    {
+      "reference": "In-judging blob matrix commitment Opens piece (PR #6556)",
+      "relationship": "BlobMatrix opens its own commitment iff its rows are codewords; no guest leanPCS walk, ties or hint streams."
+    }
+  ],
+  "research_direction": "Guest leanPCS query pushes stream names tie code hashed siblings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read formal/Spec/Guest/Prover.lean (leanPcsQueryPushes, leanPcsTieAt, LeanPcsTie.code/hashed, leanPcsLevelHints, group) and formal/Spec/Schemes/LeanPcsVerifier.lean (LeanPcs.Opening) at leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7 via authenticated GitHub API. Dedup 2026-12-31 via authenticated GitHub search in MuncleUscles/verified-ethereum: leanPcsQueryPushes 0 PRs, LeanPcsTie.hashed 0, leanPcsLevelHints 0; nearest closed #6509 (tie hashed levels), #6412 (owner/tie), #6433 (cap) and open #3460 (openedQueries stable order) disclosed in prior_art; research-branch submissions (1543) contain no querypushes slug; the live bricks fetch failed in earlier rounds with no readable text, so a live bricks rescan is required before signing. Anchors LeanVM.Guest.Prover.leanPcsQueryPushes/leanPcsTieAt/LeanPcsTie.code/hashed are Spec-module declarations satisfying intake.targetRoots; import Spec.Guest.Prover is in the libraries whitelist and has entered merit on this track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-querypushes-stream-names.json",
+    "reproduce": "Copy the pinned upstream declarations (LeanPcs.Opening, Entry, count, leafCells, leanPcsSiblingCells, LeanPcsTie with code/hashed, leanPcsTieOf, leanPcsTieAt, leanPcsOwnerAt, leanPcsQueryPushes) into a stub, append the artifact source, and run lean --trust=0 with Lean 4.36.0: exit 0, axioms [propext, Quot.sound]. Artifact import is the real Spec.Guest.Prover module."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact stream-name sequence of the guest's leanPCS query pushes at leanVM 10faa2fc: merkle_slots and lean_pcs_rows always, lean_pcs_owners exactly when the tie's code is at least 3 (the level ties), then one lean_pcs_siblings per hashed level truncated by the opening's path; no self-defined declaration occurs in the root statement."
+  },
+  "limitations": "The law is at the level of stream names and counts for one query's pushes: it does not state the entries' cell values (the tie number, leaf cells, owner index or sibling cells), that positions are the level's ascending query positions, or that the grouped streams match the guest program's reads; those are leanPcsLevelHints, the opened-queries order and the guest stream assembly. The sibling count is the hashed-level count truncated by the carried path, so a short path emits fewer sibling entries than the tie hashes."
+}
