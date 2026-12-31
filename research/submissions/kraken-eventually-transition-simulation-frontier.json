@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken Eventually transition simulation frontier: exact goal preservation, preorder, strictness witnesses (formal)",
+  "claim": "Over pinned kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/OmniSemantics.lean (Post, Eventually), Contribution.kraken_eventually_transition_simulation_frontier proves, baseline-only: a transition t1 is simulated by t2 (every admissible successor postcondition p of t1 at s satisfies Eventually t2 p s) if and only if every Eventually goal transfers, Eventually t1 post s -> Eventually t2 post s for all post and s. Simulation is a preorder (reflexive, transitive) and pointwise inclusion of transitions implies simulation. Both are sharp on Nat: the two-step jump transition is simulated by the one-step increment transition although not pointwise included in it, and the two-step jump and stay-or-jump transitions simulate each other yet are unequal, so simulation is exactly goal preservation, strictly between inclusion and equality. Kernel-checked, no sorry; axioms propext, Quot.sound.",
+  "novelty": "Novelty check 2026-12-30 in MuncleUscles/verified-ethereum: PR searches 'simulation Eventually Kraken', 'Eventually refinement', 'transition simulation omni', 'Eventually preorder', 'simulation frontier Eventually', 'bisimulation Eventually', 'Eventually simulation preorder frontier', 'omni simulation' returned 0 hits; code searches 'simulation Eventually' and 'Eventually refinement' returned 0; the exact slug search returned only unrelated x64 PRs (#6117, #6386 closed, #5935 merged host transfer). Distinct from credited #5604 (deterministic transitions as iterate hitting times) and #6278 (bounded-depth approximants, finite-branching completeness) and open #3473 (least pre-fixed point, unfolding, dead-transition collapse): none states a simulation/refinement relation between two transitions or its exact equivalence with Eventually-goal preservation.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #6278 (merged): Kraken Eventually bounded-depth approximant frontier: finite-branching completeness, composition, unbounded sharpness",
+      "relationship": "Closest credited work, same pinned Eventually/Post. Distinct: approximants of a single transition by depth and finite-branching completeness; no relation between two transitions, no goal-preservation equivalence, no preorder or strictness witnesses."
+    },
+    {
+      "reference": "verified-ethereum PR #5604 (merged): Kraken Eventually deterministic exact frontier: functional transition iff least iterate hitting time",
+      "relationship": "Credited neighbour on the same operator. Distinct: deterministic functional transitions characterized by orbit reachability; here both transitions are general and the content is simulation as exact Eventually-goal transfer."
+    },
+    {
+      "reference": "verified-ethereum PR #3473 (open): Kraken omni-semantics Eventually exact frontier: least pre-fixed point, one-step unfolding, dead-transition collapse",
+      "relationship": "Nearest open neighbour: least pre-fixed point, unfolding iff, dead-transition collapse, monotonicity, idempotence for one transition. Distinct: this bundle compares two transitions via simulation and proves it is exactly preservation of all Eventually goals."
+    },
+    {
+      "reference": "kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/OmniSemantics.lean: Post, Eventually, step_cps, eventually_trans, eventually_weaken, reg_dec_loop",
+      "relationship": "Upstream pinned definitions and lemmas. Distinct: upstream never defines simulation between transitions, never states goal-preservation equivalence, and gives no strictness witnesses versus inclusion or equality."
+    }
+  ],
+  "research_direction": "Kraken omni-semantics: transition simulation as exact Eventually-goal preservation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken",
+        "title": "Kraken Kraken/OmniSemantics.lean at pinned commit 6930e39c",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over the pinned Post/Eventually definitions, imported via Kraken.OmniSemantics. Eventually is the temporal core under both Kraken omni-semantics and Program.wp, so goal transfer between step relations is the refinement question for those semantics.",
+        "priority_evidence": "Kraken pin 6930e39c710ac5e5307612e985f97520858023ab in the live verified-ethereum Policy v7 library set (config main 78fa6ba, protocol/client 21e342f, re-fetched 2026-12-30); OmniSemantics.lean proves only step_cps/eventually_trans/eventually_weaken/reg_dec_loop."
+      }
+    ],
+    "discovery_basis": "Eventually goals are proved by induction over the step constructor, so transfer between two step relations should be governed by whether each admissible successor postcondition of the source is eventually reachable under the target. That simulation condition is also necessary, by taking the postcondition itself as the goal. Nat jump/increment/stay transitions separate simulation from pointwise inclusion and from equality."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-eventually-transition-simulation-frontier.json",
+    "reproduce": "Bundle v2 imports Kraken.OmniSemantics; compile source with Lean 4.36.0 against pinned Kraken@6930e39c (lean --trust=0, exit 0, no sorry) and check #print axioms Contribution.kraken_eventually_transition_simulation_frontier gives propext, Quot.sound. Same proof compiled locally against a verbatim replica of Post/Eventually/eventually_trans before submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf184A5f41cCC0EfC4E8d4CE150547A153eB1506d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark via Muse: chose the candidate after novelty checks against open/merged PRs, wrote the transition-simulation frontier proof over the pinned Kraken definitions, verified it locally with Lean 4.36.0, and prepared the submission. No other model or human proof assistance."
+  },
+  "limitations": "Simulation here is the one-sided Eventually-goal preservation relation for abstract transitions, not a bisimulation and not tied to a specific x64/AArch64 step relation; transferring a concrete Program.wp proof still requires proving simulation for those concrete step relations. The strictness witnesses are on Nat and separate simulation from inclusion and equality only at the abstract level."
+}
