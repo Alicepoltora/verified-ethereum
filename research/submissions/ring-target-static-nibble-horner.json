@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM verifier ringTarget: exact static nibble-table Horner evaluation at all eight Frobenius points",
+  "claim": "For the actual pinned Spec.Verifier.RingSwitch.ringTarget, the same ordered target is computed by retaining the eight Horner evaluation points in K and replacing all three scalar limb multiplications in each Horner step with the XOR of sixteen static nibble-position table entries. Equality holds for arbitrary lists s, f, and g with the upstream getD semantics. The fixed public table entry j,d is K.ofLane(d << (4*j)) * z, in the pinned 64-bit field. The candidate changes only target evaluation arithmetic, not challenges, proof bytes or verifier acceptance rules.",
+  "novelty": "The pinned Rust verifier evaluates 64 images at each of eight Frobenius-related points using full E-by-E Horner multiplication even though the points lie in the base field. This proof explicitly derives K left-distributivity from the pinned carry-less multiply and reduction, exact disjoint nibble reconstruction for every 64-bit lane, exact indexed lookup, embedding of base powers, and the entire upstream ringTarget fold. The tested Rust candidate generates all 2,048 canonical entries at compile time from the pinned const carry-less multiplication and reduction; the 16 KiB static table replaces 512 full extension products in the outer Horner loops on the native 64-slice input (including multiplication by zero at the start). There is no runtime setup or new cryptographic assumption. This differs from the prior generic Frobenius identity and the prover-side fused transpose/dot.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/ring_switch.rs",
+      "relationship": "Native ring_target and ring_psi; the candidate replaces only the outer Horner evaluations."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/field.rs",
+      "relationship": "Pinned K/E arithmetic and const clmul/reduce used to generate the static table."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/RingSwitch.lean",
+      "relationship": "Exact imported ringTarget, ringPsi and frobenius8 definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/139",
+      "relationship": "Generic Frobenius target and Horner algebra, not the actual static nibble table evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/305",
+      "relationship": "Verifier ring-switch conformance, not static constant multiplication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5918",
+      "relationship": "Prover-side transpose and unreduced dot, separate from the verifier-side Horner target."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/4747573cd981f0cd73c042486ced6bc698fb5682/crates/verifier/src/ring_switch.rs",
+      "relationship": "Current upstream at screening; same original ring_target routine, independently replayed."
+    }
+  ],
+  "research_direction": "Positive native verifier arithmetic refinement with fixed public Frobenius-point lookup tables.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/verifier/src/ring_switch.rs",
+        "title": "Native ring target",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Exact reference implementation, ring target input layout, and native Horner arithmetic before specialization.",
+        "priority_evidence": "Pinned public leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7 before this contribution."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/RingSwitch.lean",
+        "title": "Pinned ring-switch specification",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Exact imported Lean specification for ringTarget and its Frobenius evaluation points and inner map.",
+        "priority_evidence": "Pinned public leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7 before this contribution."
+      }
+    ],
+    "discovery_basis": "All outer Horner evaluation points are base-field powers of a fixed generator. Left-linearity of carry-less multiplication permits disjoint digits to share a single constant table per point."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ring-target-static-nibble-horner.json",
+    "reproduce": "Run pnp check with --lean. Independent local Rust 1.93.0 tests appended to the pinned native verifier checked every one of the 2,048 entries and 1,024 target cases, and repeated at upstream 4747573cd981f0cd73c042486ced6bc698fb5682. All outputs identical. Seven alternating 1,024-target batches, median 193476 to 109450 us at the pin (1.77x); latest 154405 to 93518 us (1.65x). Tables generated at compile time; exact 16,384 bytes. Timings isolated ringTarget only, no end-to-end performance claim."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "DikaCream selected the native optimization direction; AI assistance derived and tested the proof and benchmark."
+  },
+  "limitations": "This is a positive arithmetic refinement of ringTarget at the pinned formal and native implementation, not a full verifier or compiler equivalence theorem. The measured speedup is isolated, synthetic and host-dependent. The static tables contain only public field constants; 16 KiB additional read-only data. No change to proof format or cryptographic claims."
+}
