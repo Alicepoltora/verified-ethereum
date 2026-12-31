@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "foldHigh and foldPairs commute exactly outside sizes 2,3 mod 4 from 6: four-corner entry, head defect, high fold as final MLE coordinate (formal)",
+  "research_direction": "Pinned leanVM prover high fold (Spec.Prover.Table) composed with verifier pair fold (Spec.Verifier.Multilinear): exact commutation frontier.",
+  "claim": "Over pinned LeanVM.Prover.foldHigh (Spec/Prover/Table.lean, binding a table column's highest coordinate, entry i mixing a[i] and a[i + size/2]) and LeanVM.Protocol.Verifier.foldPairs / multilinearEval (Spec/Verifier/Multilinear.lean, binding the lowest coordinate, entry i mixing adjacent a[2i], a[2i+1]), the two folds' interaction is characterized exactly. (1) Both orders always have length (size/2)/2. (2) Sharp size classification: the orders agree for every column and every pair of challenges iff the size is 0 or 1 mod 4, or at most 3; at sizes 2 or 3 mod 4 from 6 on they already differ at the head, with exact head formulas (at r = 0, c = 1 pair-after-high reads a[size/2], high-after-pair reads a[size/2 - 1], realized by the indicator column at size/2). (3) At size 4m the common entry i < m is the four-corner sum a[2i](1+r)(1+c) + a[2i+1]r(1+c) + a[2i+2m](1+r)c + a[2i+2m+1]rc, the pair challenge selecting inside each corner pair and the high challenge selecting the half; endpoint challenges (0,0) and (1,1) read the single corners a[2i] and a[2i+2m+1]. (4) Composition: for every point and table of length 2^(|point|+1), multilinearEval of the high-folded table at the point equals multilinearEval of the original table at the point with the high challenge appended last -- the prover's high fold is exactly the verifier's final coordinate, so binding the highest coordinate first or last is the same evaluation, while one ragged size class breaks the one-step commutation the composition rests on.",
+  "novelty": "Measured 2026-12-31 over the fresh research-branch tree at c8c23ebe (1581 submissions) and 446 open PR titles against research: the slug is free; foldhigh-foldpairs and foldpairs-foldhigh occur in 0 submission filenames and 0 open PR titles, foldhigh in 1 submission and 0 open titles, foldpairs in 4 submissions and 8 open titles, commutation in 2 submissions and 0 open titles (an AArch64 schedule result and a read/query result, neither about these folds), interleav in 3 submissions and 0 open titles. Nearest neighbours measure one fold or one evaluation in isolation: leanvm-foldhigh-exact-fiber is one high fold's fiber and threshold halves, with no pair fold; leanvm-foldpairs-exact-spec is one pair fold's entry/length/append behaviour, with no high fold; leanvm-foldpairs-multilineareval-fiber-census counts preimages of the pair fold and evaluation; leanvm-multilinear-eval-image-frontier classifies when evaluation is constant or surjective; leanvm-tablefold-state-transition-frontier prices the six-table state transition. None composes foldHigh with foldPairs, states when the two orders agree, prices the four-corner common entry, or identifies the high fold with multilinearEval's appended final coordinate.",
+  "limitations": "Exact interaction of the two pinned folds only: it does not prove the table sumcheck or WHIR sound, does not relate the commutation to transcript challenge derivation or deployed table heights beyond the stated size regimes, and the multilinearEval composition is stated at the exact window size 2^(|point|+1), not for ragged tables.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-foldhigh-exact-fiber.json",
+      "relationship": "Nearest high-fold neighbour: one foldHigh in isolation -- entry formula, threshold halves at c = 0/1, odd-tail aliasing, exact fiber. No pair fold, no commutation classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-foldpairs-exact-spec.json",
+      "relationship": "Nearest pair-fold neighbour: one foldPairs in isolation -- length, entry, endpoints, even-append. No high fold or interaction between the two binding orders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-foldpairs-multilineareval-fiber-census.json",
+      "relationship": "Counting neighbour: uniform preimage counts for foldPairs and multilinearEval. Fiber cardinalities, not equality of the two fold orders or the appended-coordinate identity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-multilinear-eval-image-frontier.json",
+      "relationship": "Evaluation neighbour: constant-window iff and surjectivity of multilinearEval over length-n points. Image of one evaluation, not its factorization through a prior high fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/research/research/submissions/leanvm-tablefold-state-transition-frontier.json",
+      "relationship": "State neighbour: six-table tableFold transition on cols/weights/free. Prices the state tableFold carries, not how its column fold interacts with the verifier's pair fold."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "On 2026-12-31 the verified-ethereum slot freed when the iterated table-column fold ticket (#6610) was finally rejected on merit with 0 points (Lean passed; no credit). Screening the fresh research tree (1581 submissions at c8c23ebe) and 446 open PR titles: foldHigh appears in exactly one credited submission and no open title, and no submission or open title composes it with the verifier's foldPairs. The two folds bind opposite ends of the coordinate order, so their commutation, its exact ragged-size failure regime, and the resulting appended-coordinate identity for multilinearEval are unpriced; this ticket proves that interaction frontier directly, not a variant of the rejected iterated column fold.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-foldhigh-foldpairs-commutation-frontier.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-foldhigh-foldpairs-commutation-frontier.json with the pinned tools. Contribution.result is proved over Spec.Prover.Table and Spec.Verifier.Multilinear plus Common.FieldLaws and specific Mathlib list-induction/ring modules; locally the same source checks clean (warningAsError, trust 0) against a faithful characteristic-two stub transcribing foldHigh, foldPairs and multilinearEval exactly, with axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Candidate selection, coverage checks, proof and submission draft by Muse Spark (Meta AI) via Muse, directed by the account owner.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xC39caEf59a3038dfe2Fd9FC28f0E36CE170C4da8"
+  }
+}
