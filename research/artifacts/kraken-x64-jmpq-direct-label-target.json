@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Kraken.X64.Parser",
+    "Kraken.X64.Semantics"
+  ],
+  "source": "namespace Contribution\n\n/-- The Kraken x86-64 parser elaborates `jmpq target` to the direct\n    relative jump `jmp target`. In AT&T syntax the `q` suffix on `jmp`\n    selects the indirect r/m64 form only, so reference assemblers reject\n    a bare label operand for `jmpq` while accepting `jmp target`,\n    `jmpq *%rax`, and `callq target`. The elaborated instruction is\n    executed as a jump to the label address in every machine state. -/\ntheorem result :\n    (⸨prog| jmpq target ⸩ : List Directive)\n      = [.instr (.regular .W64 .W64\n          (.jmp (.rel (.sub (.label \"target\") .after_current_instruction))))]\n    ∧ (⸨prog| jmpq target ⸩ : List Directive) = ⸨prog| jmp target ⸩\n    ∧ (⸨prog| jmpq *%rax ⸩ : List Directive)\n      = [.instr (.regular .W64 .W64 (.jmp (.reg (.low .rax .W64))))]\n    ∧ (⸨prog| callq target ⸩ : List Directive)\n      = [.instr (.regular .W64 .W64\n          (.call (.rel (.sub (.label \"target\") .after_current_instruction))))]\n    ∧ ∀ (l : Kraken.Label) [Labels] (s : MachineData) (p : Std.Rco Int64)\n        (next : MachineData → Effects) (jmp : Int64 → MachineData → Effects),\n        (Instr.regular .W64 .W64\n            (.jmp (.rel (.sub (.label l) .after_current_instruction)))).interp\n            s p next jmp\n          = require_exec_access p (fun _ => jmp (Labels.label l) s) := by\n  refine ⟨rfl, rfl, rfl, rfl, ?_⟩\n  intro l _ s p next jmp\n  have h : p.upper + (Labels.label l - p.upper) = Labels.label l := by\n    apply Int64.toBitVec_inj.mp\n    simp only [Int64.toBitVec_add, Int64.toBitVec_sub,\n      BitVec.add_comm p.upper.toBitVec]\n    exact BitVec.sub_add_cancel _ _\n  simp only [Instr.interp, Operation.interp, RelRegOrMem.interp, ConstExpr.interp]\n  rw [h]\n  simp\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
