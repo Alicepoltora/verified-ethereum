@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: full unsigned 128 × 128 → 256-bit multiplication with two chained carries",
+  "claim": "For every Kraken AArch64 MachineData state, two unsigned 128-bit integers in X0:X1 and X2:X3 (low:high) can be multiplied exactly by the displayed 14 register-only operations MADD, UMULH, ADDS, ADCS and ADC. The theorem gives a resulting machine state and proves that the four output limbs X4, X5, X10, X11 reconstruct the complete natural-number product, including every carry; there is no assumption on the initial flags, scratch registers, memory, or inputs.",
+  "novelty": "The complete four-partial-product schedule proves both interdependent carry chains and excludes final top-limb wrap through a strict 256-bit product bound. Related 64×64/128-bit-pair and x86-64 128×64 partial-product results do not establish this full 128×128→256 AArch64 composition. The root directly invokes pinned Operation.interp for each of the 14 instructions, not a contributor-defined machine model. A separate positive replay of the same pinned Lean semantics verified 4,096 boundary tuples and 8,192 deterministic synthetic tuples against exact natural multiplication (12,288 cases, 172,032 instruction steps).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned register arithmetic semantics; the theorem connects MADD, UMULH and two carry chains to full-width unsigned multiplication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4912",
+      "relationship": "Related 128-bit multiply-pair theorem; not a full four-limb multiplication of two 128-bit integers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4665",
+      "relationship": "Related x86-64 MULX and 128×64 schoolbook product; different architecture and operand/output widths."
+    }
+  ],
+  "research_direction": "Exact positive conformance of a fixed AArch64 multi-limb multiplication sequence in pinned Kraken for large-integer arithmetic.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+        "title": "Kraken AArch64 operational semantics",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Pinned semantics of positive arithmetic operations.",
+        "priority_evidence": "Public pinned commit 6930e39c710ac5e5307612e985f97520858023ab."
+      }
+    ],
+    "discovery_basis": "Four 64×64 partial products, two carry chains, integer Euclidean division identities and a strict product bound yield an exact full-width composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-full-product.json",
+    "reproduce": "Run pnp check on this record with --lean. The source comment contains the complete standalone positive replay using the same pinned Kraken semantics; extract the BEGIN/END POSITIVE LEAN REPLAY block and execute it with Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "DikaCream selected the Kraken conformance direction; AI assistance developed the formal proof and positive synthetic replay."
+  },
+  "limitations": "This is exact model-level conformance for a fixed unsigned arithmetic sequence, not a mainnet audit, a hardware benchmark, a proof of decoding or machine-code deployment, or a security finding. No claims are made about malformed inputs, vulnerabilities, or timing."
+}
