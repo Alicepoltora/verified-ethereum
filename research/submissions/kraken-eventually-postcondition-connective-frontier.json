@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken Eventually postcondition connective frontier: conjunction and disjunction distribute one way only, dual sharpness witnesses, exact restoration (formal)",
+  "claim": "Over pinned kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/OmniSemantics.lean (Post, Eventually), Contribution.kraken_eventually_postcondition_connective_frontier proves, baseline-only: Eventually distributes over postcondition connectives in one direction each and no further. Eventually t (p and q) s implies Eventually t p s and Eventually t q s, and Eventually t p s or Eventually t q s implies Eventually t (p or q) s. Both converses fail, for dual reasons: on Nat a transition from 0 that may step to {1} or to {2} reaches p={1} and reaches q={2} but no run reaches p and q (successor post is chosen existentially), while a transition from 0 whose only successor post is {1,2} reaches p or q but neither p nor q (branching over the successor post is universal). The frontier is exact: if every admissible successor postcondition is a subsingleton then disjunction distributes, and if p pointwise implies q then Eventually t (p and q) s iff Eventually t p s. Kernel-checked, no sorry; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Novelty check 2026-12-31 in MuncleUscles/verified-ethereum: PR searches 'Eventually conjunction postcondition', 'Eventually disjunction', 'postcondition connective Eventually Kraken', 'Eventually distributes', 'omni conjunction disjunction frontier' returned 0 hits; exact-phrase issue searches 'Eventually conjunction' (7 hits: #6319/#6249 infinitary-branching closed, #6117 observation table closed, #6280/#6231 leanVM wrapper equivalences, #5862, #5816, #4726) and 'Eventually disjunction' (1 hit, in the same set) contain no postcondition-connective distribution result; 'postcondition connective' and 'distributes over Eventually' returned 0; code searches 'Eventually conjunction', 'postcondition frontier' returned 0 and the slug search returned only unrelated Kraken PRs. Distinct from credited #5604 (deterministic iterate hitting time), #6278 (bounded-depth approximants), #6488 (transition simulation as goal preservation) and open #3473 (least pre-fixed point/unfolding/dead collapse): none states distribution of Eventually over conjunction/disjunction of the postcondition, its dual failure witnesses, or the subsingleton/comparable restoration conditions.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #6488 (merged): Kraken Eventually transition simulation frontier: exact goal preservation, preorder, strictness witnesses",
+      "relationship": "Closest credited work, same pinned Eventually/Post. Distinct: a relation between two transitions and its equivalence with goal transfer; here one transition and distribution over connectives of a single postcondition, with dual existential-choice/universal-branching failure witnesses."
+    },
+    {
+      "reference": "verified-ethereum PR #6278 (merged): Kraken Eventually bounded-depth approximant frontier: finite-branching completeness, composition, unbounded sharpness",
+      "relationship": "Credited neighbour on the same operator. Distinct: depth approximants of one transition; no postcondition connectives, no distribution laws or counterexamples."
+    },
+    {
+      "reference": "verified-ethereum PR #5604 (merged): Kraken Eventually deterministic exact frontier: functional transition iff least iterate hitting time",
+      "relationship": "Credited neighbour. Distinct: deterministic functional transitions as orbit reachability; the subsingleton-successor restoration here is about distribution over disjunction for general transitions, not iterate characterization."
+    },
+    {
+      "reference": "verified-ethereum PR #3473 (open): Kraken omni-semantics Eventually exact frontier: least pre-fixed point, one-step unfolding, dead-transition collapse",
+      "relationship": "Nearest open neighbour: least pre-fixed point, unfolding iff, dead-transition collapse, monotonicity, idempotence. Distinct: monotonicity alone gives only the one-way implications; this bundle proves both converses fail with concrete witnesses and pins exact restoration side conditions."
+    },
+    {
+      "reference": "kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/OmniSemantics.lean: Post, Eventually, step_cps, eventually_trans, eventually_weaken, reg_dec_loop",
+      "relationship": "Upstream pinned definitions and lemmas. Distinct: upstream never states distribution over postcondition conjunction/disjunction, gives no failure witnesses, and no subsingleton or comparability restoration."
+    }
+  ],
+  "research_direction": "Kraken omni-semantics: exact distribution frontier of Eventually over postcondition connectives.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken",
+        "title": "Kraken Kraken/OmniSemantics.lean at pinned commit 6930e39c",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over the pinned Post/Eventually definitions, imported via Kraken.OmniSemantics. Eventually is the temporal core under both Kraken omni-semantics and Program.wp, so which postcondition connectives commute with it determines how omni-semantics goals can be split and combined.",
+        "priority_evidence": "Kraken pin 6930e39c710ac5e5307612e985f97520858023ab in the live verified-ethereum Policy v7 library set (config main 8ff67c5, protocol/clientCommit 569772d, leanVM 1dc254984ed1, re-fetched 2026-12-31); OmniSemantics.lean proves only step_cps/eventually_trans/eventually_weaken/reg_dec_loop."
+      }
+    ],
+    "discovery_basis": "The step constructor mixes an existential choice of successor postcondition with universal branching over it, so conjunction of goals should fail by choice (different witnesses for each conjunct) and disjunction should fail by branching (different successors satisfying different disjuncts). Nat witnesses {1}/{2} choice and {1,2} branching realize both failures minimally; collapsing branching to subsingleton successor posts, or making the posts comparable, restores exactly the failing directions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-eventually-postcondition-connective-frontier.json",
+    "reproduce": "Bundle v2 imports Kraken.OmniSemantics; compile source with Lean 4.36.0 against pinned Kraken@6930e39c (lean --trust=0, exit 0, no sorry) and check #print axioms Contribution.kraken_eventually_postcondition_connective_frontier gives propext, Classical.choice, Quot.sound. Same proof compiled locally against a verbatim replica of Post/Eventually/eventually_trans before submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf184A5f41cCC0EfC4E8d4CE150547A153eB1506d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark via Muse: chose the candidate after novelty checks against open/merged PRs, wrote the postcondition-connective frontier proof over the pinned Kraken definitions, verified it locally with Lean 4.36.0, and prepared the submission. No other model or human proof assistance."
+  },
+  "limitations": "The distribution frontier is for abstract transitions over the pinned Eventually operator, not tied to a specific x64/AArch64 step relation; concrete Program.wp goals still need the side conditions (subsingleton successor posts or comparable posts) checked for their step relation. Sharpness witnesses are on Nat and separate the directions only at the abstract level."
+}
