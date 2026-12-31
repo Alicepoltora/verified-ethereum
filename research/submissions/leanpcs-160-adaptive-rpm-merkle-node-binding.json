@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "160-bit leanPCS SHAKE256-320 Merkle-node simultaneous binding under adaptive two-way permutation queries",
+  "claim": "Proves theorem result over Spec.Schemes.LeanPcsVerifier and Security.Probability at leanVM@10faa2fcad8f with zero self-defined constants in the statement. For every query bound q <= 2^LeanPcs.securityBits (2^160) and every Rpm.Comp alpha computation A satisfying Rpm.Free.QueryCostAtMost Rpm.permutationCallCost A q: (1) 1/2 is strictly less than the finite-population birthday product Finset.prod (Finset.range q) (fun i => 1 - i * (2^(1600 - 2 * LeanPcs.securityBits) - 1) / (2^1600 - i)), and (2) that product lower-bounds Rpm.Pr ((Rpm.Free.interp Rpm.lazyPermutation A).run []) for the simultaneous binding event that for all Digest320 values a, b, c, d, z, if LeanPcs.hashPairWith (M := Option) (fun x => List.lookup x r.2) a b = some z and LeanPcs.hashPairWith (M := Option) (fun x => List.lookup x r.2) c d = some z, then a = c and b = d. Every internal Merkle parent-node pair computable from the final lazy permutation edge table after an adaptive run of coins, forward queries, and inverse queries within the 2^160 call cap has unique children with probability strictly exceeding 1/2. Uses only axioms propext, Classical.choice, and Quot.sound.",
+  "novelty": "Closes the missing probability bound for SHAKE256-320 internal Merkle parent hashes in Spec.Schemes.LeanPcsVerifier, whose header notes that nothing is proved of leanPCS and no theorem bounds its 160-bit collision target. Rather than importing LeanVM.Protocol.LeanPcs.Shake (outside VE target roots), the proof privately re-establishes the single-block Option lookup reduction and pairBlock injectivity from Spec.Schemes.LeanPcsVerifier and maintains digest uniqueness strictly across pairBlock inputs, not all permutation outputs. On each fresh forward query, each prior edge excludes at most 2^1280 - 1 unused states from its 2^1280-state digest fiber because its previous output is already in the used range. On each fresh inverse query, an empty table cannot collide and any non-empty table admits at most 2^640 <= 2^1280 - 1 pairBlock preimages. Rpm.prEvent_toProbComp, Rpm.toProbComp_freshState, and Common.prEvent_uniformAvoiding bridge Rat probabilities to ENNReal uniform-avoiding draws, and an inductive Bernoulli bound verifies that the product remains strictly above 1/2 through q = 2^160. Prior merged VE RPM results bound Keccak-256 sponge collisions (2Q^2/2^256), fixed-relation bad edges, or statement digests, while prior VE leanPCS results cover RBR certificates, deterministic path openings, padding frontiers, and Rust claim conformance. Prior cross-track EthLib Keccak-256 results prove an abstract bad-on-growth product over PermCache with generic collision-set bounds, a forward-only squeeze256 failing-transcript count without inverse queries or coins, and an additive sequential-denominator one-block sum, rather than two-way leanVM Rpm.lazyPermutation simultaneous binding for LeanPcs.hashPairWith and the 1/2 endpoint at q <= 2^160.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+      "relationship": "Pinned target specification defining LeanPcs.securityBits (160), Digest320, shake256_320With, hashPairWith, and climbLevels, stating that no theorem bounds collision probability."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/LeanPcs/Shake.lean",
+      "relationship": "Lines 257-275 define pairBlock and hashPairWith_eq. Because LeanVM is outside VE target roots, the one-block Option lookup identity is re-established privately from LeanPcsVerifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/8c43c0bdfb943b517724543e135dd28d97a7fd22/research/submissions/leanvm-keccak256-collision-random-permutation.json",
+      "relationship": "Merged VE Keccak-256 RPM collision bound (2Q^2/2^256) for multi-block sponges, along with the merged VE Keccak-256 guest statement-digest RPM bound at https://github.com/MuncleUscles/verified-ethereum/blob/e1458cb6bcbaf73aa74315872f3aee32617ee27b/research/submissions/leanvm-statement-digest-rpm-collision-bound.json, rather than the SHAKE256-320 internal-node without-replacement product or the 160-bit half-probability endpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/23de2b9eab2e74ee19231623589b6cc247c1758e/research/submissions/leanvm-random-permutation-fresh-edge-union-bound.json",
+      "relationship": "Merged VE union bound for a fixed pre-run edge relation. Here bad answers depend adaptively on previously recorded pairBlock digests and conditional survival factors multiply."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/79a5d0abfb16785301ce02a8bb057dc1ab13cc55/research/submissions/leanvm-leanpcs-sharpness-merkle-soundness.json",
+      "relationship": "Merged VE leanPCS 160-bit RBR parameter certificates, grinding sharpness, and deterministic openWith path recomputation, together with the merged VE padding frontier at https://github.com/MuncleUscles/verified-ethereum/blob/7a669aa630a70ca1e528aa01e918aa1c3bb0d356/research/submissions/leanpcs-shake256-320-padding-boundary-exact-frontier.json and Rust claim conformance at https://github.com/MuncleUscles/verified-ethereum/blob/8d7b5bc0bb43a4106933a89bf617ffe81d0ce17f/research/submissions/leanpcs-rust-claim-layer-equals-spec-statement-binding.json, none of which bound SHAKE256-320 collision probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/ee403facd021340fec69c84859d5663fd483500c/research/submissions/keccak-bad-on-growth-product-survival-frontier-exact.json",
+      "relationship": "Credited cross-track EthLib lazyPermImpl bad-on-growth product survival bound over PermCache with generic collision-set parameters (F, K). Here we prove concrete two-way leanVM Rpm.lazyPermutation binding for LeanPcs.hashPairWith, including pairBlock reduction, fiber counting, and the strict 1/2 endpoint through q <= 2^160."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d03cea6dc1ab288739102efd2d58af4e70eab6f9/research/submissions/keccak256-ethlib-squeeze256-adaptive-collision-exact-transcripts.json",
+      "relationship": "Credited cross-track EthLib Keccak-256 squeeze256 exact failing-transcript count (2^256)_q (2^1344)^q for forward-only fresh-input strategies without inverse permutation queries or coins, whereas we bound two-way adaptive Rpm.Comp adversaries against SHAKE256-320 LeanPcs.hashPairWith."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/75408a722ffe4abcf70628b124fb78d8ec5d1bc9/research/submissions/ethlib-keccak-oneblock-sequential-denominator-frontier.json",
+      "relationship": "Credited cross-track EthLib one-block Keccak-256 additive sequential-denominator union bound sum_{i<q+2} (i*2^1344+2^1088)/(2^1600-i), rather than a multiplicative survival product or LeanPcs.hashPairWith 320-bit node binding with a strict 1/2 bound through q <= 2^160."
+    }
+  ],
+  "research_direction": "leanPCS 160-bit security: quantitative random-permutation binding for SHAKE256-320 Merkle parent nodes in Spec.Schemes.LeanPcsVerifier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Independent formalization against Spec.Schemes.LeanPcsVerifier, Security.Probability, and Common.Probability at leanEthereum/leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7, verified distinct from prior VE Keccak-256 RPM and deterministic leanPCS submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-160-adaptive-rpm-merkle-node-binding.json",
+    "reproduce": "Verify the version-2 Lean 4.36.0 bundle with imports Spec.Schemes.LeanPcsVerifier and Common.Probability against leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7 using the pinned Policy v7 verified-ethereum verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the 160-bit simultaneous Merkle-node binding theorem, proved the private one-block SHAKE256-320 Option lookup reduction, pairBlock fiber counting, ENNReal uniform-avoiding bridge, and half-probability product bound in Lean 4.36.0 with AI assistance."
+  },
+  "limitations": "This result holds in the classical ideal lazy random-permutation model and does not transfer to the concrete Keccak-f[1600] permutation or address quantum adversaries. It covers simultaneous binding of ordered child pairs hashed by LeanPcs.hashPairWith that are answered by the final permutation edge table within at most q <= 2^160 permutation calls, and does not cover leaf hashing, leaf-versus-node domain separation, transcript seeds, or full leanPCS opening soundness. Uniqueness is enforced only among internal-node pairBlock inputs rather than across all permutation outputs. For degenerate query budgets q = 0 and q = 1, the empty or unit product and the simultaneous binding probability are both identically 1."
+}
