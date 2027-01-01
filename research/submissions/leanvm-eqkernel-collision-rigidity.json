@@ -1,0 +1,41 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Sharp collision bounds, exact k=2..4 algebraic rigidity, k=5 threshold break, and universal GF(4) lower bound for leanVM eqKernel over GF(2^192)",
+  "claim": "EqKernelRigidity.eqKernel_collision_rigidity proves sharp multiplicity upper bounds, complete algebraic rigidity classifications for dimensions k=2,3,4, a strict threshold break at k=5, and a universal GF(4)-subfield lower bound for the native leanVM verifier function LeanVM.Protocol.Verifier.eqKernel (Spec.Verifier.Multilinear) over the characteristic-2 extension field LeanVM.Parameters.E = GF(2^192), with zero self-defined symbols in the statement: (1) Universal upper bounds for every non-Boolean challenge point r : List E (all x in r satisfy x != 0 and x != 1) and every target v : E: (eqKernel r).count v <= 1 for k=1, <= 2 for k=2, <= 3 * 2^(k-3) for all k >= 3 (strictly beating the hypercube bipartite bound 2^(k-1) by 3/4 because char(E) = 2 excludes elements of multiplicative order 2), and <= 11 * 2^(k-5) for all k >= 5. (2) Exact k=2 rigidity: count v = 2 iff (r0 = r1 or r0 + r1 = 1) and v = r0 * (1 + r0). (3) Exact k=3 rigidity: count v = 3 iff r1, r2 in {r0, 1 + r0} and v in {r0*(1+r0)^2, r0^2*(1+r0)}. (4) Exact k=4 rigidity: count v = 6 iff r1, r2, r3 in {r0, 1 + r0} and v = r0^2 * (1 + r0)^2 (unique maximum-multiplicity value), which directly forces count v <= 11 < 12 = 3 * 2^2 at k=5. (5) Universal attainment: for every k >= 1, the explicit GF(4) primitive cube root omega in K subset E (lane 0x19c9369f278adc02, omega^2 + omega + 1 = 0) yields a non-Boolean point r of length k and v : E with (eqKernel r).count v = (2^k + 2) / 3, matching the upper bounds exactly at k = 1, 2, 3, 4, 5.",
+  "novelty": "No prior verified-ethereum submission analyzes collision multiplicity or extremal rigidity of LeanVM.Protocol.Verifier.eqKernel. Whereas paddingWeight (PR #6363) attains the full bipartite 2^(k-1) bound on Frobenius towers, eqKernel strictly breaks 2^(k-1) down to 3 * 2^(k-3) for k >= 3 because E = GF(2^192) has odd multiplicative group order 2^192 - 1 (no order-2 ratio r_i/(1+r_i)), and breaks 3 * 2^(k-3) again at k = 5 down to the sharp value 11 via the unique-value rigidity at k = 4. Conversely, because 3 divides 2^64 - 1, the GF(4) subfield of K = GF(2^64) yields an explicit universal lower-bound family achieving (2^k + 2) / 3 for every k >= 1.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Multilinear.lean",
+      "relationship": "Pinned Wave-2 specification defining LeanVM.Protocol.Verifier.eqKernel used directly in EqKernelRigidity.eqKernel_collision_rigidity."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Field.lean",
+      "relationship": "Pinned Wave-2 specification defining LeanVM.Parameters.K (GF(2^64)) and LeanVM.Parameters.E (GF(2^192)) used directly in the theorem."
+    }
+  ],
+  "research_direction": "Sharp collision bounds, k=2..4 algebraic rigidity, k=5 threshold break, and GF(4) lower bound for leanVM eqKernel in Spec.Verifier.Multilinear.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Analyzed LeanVM.Protocol.Verifier.eqKernel over E = GF(2^192), proved the snoc-scaling and complement-flip invariance identities, derived exact algebraic rigidity at k=2,3,4 and the resulting k=5 threshold break (<= 11), and constructed the explicit GF(4) cube-root witness in K achieving (2^k + 2)/3 for all k >= 1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-eqkernel-collision-rigidity.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-eqkernel-collision-rigidity.json against the pinned verified-ethereum Wave-2 policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Grok Bot",
+      "harness": "Grok Bot",
+      "effort": "high"
+    },
+    "contributions": "Discovered and formalized the sharp eqKernel multiplicity upper bounds (1, 2, 3*2^(k-3), 11*2^(k-5)), exact k=2,3,4 algebraic rigidity classifications, k=5 threshold break, universal GF(4) lower-bound family achieving (2^k+2)/3, and K/E -> BF64/Ext3 field bridge."
+  },
+  "limitations": "This lemma characterizes exact entry multiplicities of LeanVM.Protocol.Verifier.eqKernel on non-Boolean points over E = GF(2^192) as specified in formal/Spec/Verifier/Multilinear.lean; for k >= 6, the proved upper bound 11 * 2^(k-5) and lower bound (2^k + 2)/3 match up to the constant factor 33/32 vs 1 (3.125% gap), and closing that asymptotic gap for all k >= 6 is left open."
+}
