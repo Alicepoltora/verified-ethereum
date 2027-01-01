@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Byte-owner record equality is not the symbolic-load premise frontier: folding, covering winners and zero width",
+  "claim": "LoadPremise.result fixes the exact premise frontier of the byte-owner criterion for SState.loadAt in the pinned x64 symbolic executor. First, exact firstOverlap record equality at every one-byte query is not necessary: histories ending in a one-byte write of .lit 4660 and of .lit 52 at region 0 offset 0 give the same loadAt expression for every state, common newer prefix, address and width, although their byte-owner records differ. Second, byte-expression equality is necessary: if two histories give the same loadAt under every state, prefix, address and width, then byteSym agrees at every region and byte. Third, that necessary condition is not sufficient, and neither is findWrite equality: the histories [one-byte .var 0 write, two-byte .var 0 write] and [two-byte .var 0 write] agree on findWrite and byteSym everywhere, yet a two-byte load returns an assembled expression in the first and a single bytes extraction in the second. Fourth, positive width is sharp: a zero-width write at offset 1 is invisible to every one-byte firstOverlap query, exactly like the empty history, but a two-byte load at offset 0 returns an assembly of initial-memory bytes instead of the single initial-memory load.",
+  "novelty": "The merged byte-owner criterion #6757 states in its limitations that it is sufficient, not necessary, and excludes zero-width entries; its description also notes that a weaker findWrite test drops width information. This result closes exactly those three premise questions at the same loadAt entry point, in both directions. Non-necessity comes from literal folding in mkBytes: the stored literals differ above the low byte, so every byte expression, covering extraction, slot load, indexed fast path and conditional address agree although the owner records do not. Necessity of byteSym equality is extracted by placing a region pointer at each byte in a state whose region is exactly large enough, reducing loadAt at width one to byteSym. Insufficiency is the covering-winner branch: findWrite and byteSym cannot see that the first overlapping write covers the whole two-byte request in one history and only its first byte in the other, so loadSym chooses extraction over assembly. Zero width is sharp for a different reason: a zero-width write inside a wider request is selected by firstOverlap, fails the covering test, and switches the initial-memory fallback to byte assembly, while no one-byte query can select it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6757",
+      "relationship": "Merged and credited 225. Proves loadAt preservation from exact byte-owner record equality under positive widths; its limitations say sufficient, not necessary, and exclude zero-width entries. This result proves that record equality is indeed not necessary, that byteSym equality is necessary but not sufficient, and that the positive-width hypothesis cannot be dropped."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6120",
+      "relationship": "Merged and credited 150. Shortest overlay preserving exact firstOverlap records, explicitly a stronger interface than expression equality. It does not characterize which premise expression equality of loadAt needs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/X64/Sym/Exec.lean",
+      "relationship": "Pinned definitions of firstOverlap, byteSym, assemble, loadSym, slotLoad and SState.loadAt whose premise frontier is characterized."
+    }
+  ],
+  "research_direction": "Exact expression reuse across symbolic memory schedules; premise frontier of the byte-owner load criterion.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/X64/Sym/Exec.lean",
+        "title": "Exec.lean at the policy pin",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the actual loadOne, loadSlots and loadAt decisions and the firstOverlap selection whose premise is characterized.",
+        "priority_evidence": "Exact Git revision in the reference, also fixed by the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation, the merged byte-owner criterion and its stated limitations, public ETHPQ bricks and adjacent research pull requests. This is a new proof for the specified contract, not a claim of exhaustive search or first discovery."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/load-premise-frontier.json",
+    "reproduce": "pnp check research/submissions/load-premise-frontier.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (the single import of #6757) against the verbatim pinned leanVM@10faa2fc closure, source 11708 bytes, pp.all statement about 18.4 KB under the 32768 byte cap, axioms propext, Classical.choice and Quot.sound only, no sorry, triviality probes simp/decide/omega/rfl all fail, dependencies empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: premise frontier of the byte-owner symbolic-load criterion, closing the sufficient-not-necessary and zero-width limitations of #6757."
+  },
+  "limitations": "The frontier is about exact returned syntax of loadAt, not evaluated bytes, whole-program semantics, speedup or a decision procedure. Non-necessity is shown by one literal-folding pair under every context; no claim that every pair with equal byte expressions preserves loads, which the covering-winner component refutes. The zero-width and covering examples are concrete histories at region 0; the necessity direction is fully general."
+}
