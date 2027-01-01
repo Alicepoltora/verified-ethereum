@@ -1,0 +1,41 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact Artin-Schreier image, Frobenius bijectivity locus, 2-to-1 collision law, and root-count dichotomy for leanVM sumcheckRoundPolynomial over GF(2^192)",
+  "claim": "SumcheckArtinSchreier.sumcheckRoundPolynomial_artin_schreier completely classifies the map x |-> sumcheckRoundPolynomial claim g x for the native leanVM guest batching verifier function LeanVM.Guest.Batch.sumcheckRoundPolynomial (Spec.Guest.Batching) over the characteristic-2 extension field LeanVM.Parameters.E = GF(2^192), with zero self-defined symbols in the statement: (1) Exact constant regime: sumcheckRoundPolynomial claim g is constant iff g.2 = 0 and claim = 0. (2) Exact bijectivity classification: Function.Bijective (sumcheckRoundPolynomial claim g) iff (g.2 = 0 and claim != 0) or (g.2 != 0 and claim = g.2), capturing the characteristic-2 Frobenius-bijective quadratic locus claim = g.2 where the linear term vanishes and x |-> x^2 is bijective on GF(2^192). (3) Exact 2-to-1 Artin-Schreier collision law: whenever g.2 != 0 and claim != g.2, sumcheckRoundPolynomial claim g x = sumcheckRoundPolynomial claim g y iff x = y or g.2 * (x + y) = claim + g.2, and every x has a unique distinct collision partner y != x. (4) Exact Artin-Schreier image and index-2 coset partition of E = GF(2^192): whenever g.2 != 0 and claim != g.2, v lies in the image iff exists u : E with (claim + g.2)^2 * (u^2 + u) = g.2 * (v + claim + g.1), and there exists a nonzero coset shift delta != 0 such that for every v : E, v is in the image iff v + delta is not in the image (via the exact Artin-Schreier sequence Im(u^2 + u) = ker(Tr_{GF(2^192)/GF(2)}) and polynomial-degree nonvanishing of the trace polynomial). (5) Exact characteristic-2 root-count parity dichotomy: for gInf != 0, sumcheckRoundPolynomial claim (g1, gInf) has a unique root iff claim = gInf, and whenever claim != gInf both 0-root and 2-root instances of g1 exist.",
+  "novelty": "No prior verified-ethereum submission analyzes LeanVM.Guest.Batch.sumcheckRoundPolynomial or establishes the Artin-Schreier exact sequence over LeanVM.Parameters.E = GF(2^192). Unlike odd-characteristic quadratic sumcheck round polynomials (which are never bijective when degree 2), over GF(2^192) a degree-2 round polynomial is bijective on the exact locus claim = g.2 (Frobenius squaring), and off that locus its image is an exact index-2 affine hyperplane governed by the Artin-Schreier operator u |-> u^2 + u and absolute trace Tr_{GF(2^192)/GF(2)}, partitioning E into two equal-sized cosets and forcing the sharp 0/1/2 root-count dichotomy.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Batching.lean",
+      "relationship": "Pinned Wave-2 specification defining LeanVM.Guest.Batch.sumcheckRoundPolynomial used directly in SumcheckArtinSchreier.sumcheckRoundPolynomial_artin_schreier."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Field.lean",
+      "relationship": "Pinned Wave-2 specification defining LeanVM.Parameters.K (GF(2^64)) and LeanVM.Parameters.E (GF(2^192)) used directly in the theorem."
+    }
+  ],
+  "research_direction": "Exact Artin-Schreier image, 2-to-1 collision law, Frobenius bijectivity locus, and root-count dichotomy for leanVM sumcheckRoundPolynomial.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Analyzed LeanVM.Guest.Batch.sumcheckRoundPolynomial over E = GF(2^192), bridged K/E to CompPoly BF64/Ext3, proved exact Artin-Schreier image = kernel of absolute trace via degree-2^191 trace polynomial nonvanishing and additive subgroup index counting, and derived the complete five-part classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-sumcheck-artin-schreier.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-sumcheck-artin-schreier.json against the pinned verified-ethereum Wave-2 policy."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Grok Bot",
+      "harness": "Grok Bot",
+      "effort": "high"
+    },
+    "contributions": "Discovered and formalized the complete five-part characteristic-2 Artin-Schreier classification of LeanVM.Guest.Batch.sumcheckRoundPolynomial over E = GF(2^192), including the Frobenius bijectivity locus, 2-to-1 collision law, index-2 coset partition via Im(u^2+u) = ker(Tr), and exact root-count parity dichotomy."
+  },
+  "limitations": "This lemma characterizes the single-round polynomial evaluation map LeanVM.Guest.Batch.sumcheckRoundPolynomial over E = GF(2^192) as specified in formal/Spec/Guest/Batching.lean; multi-round transcript binding and soundness across iterated batchRounds calls are outside the scope of this single-round classification."
+}
