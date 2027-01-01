@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Sharp path bounds for deferred bytecode errors in recursive leanVM aggregation",
+  "claim": "Fix any directed child lists, a root, bytecode admitting one true claim, an IV, n trials and a natural budget per vertex. Take linked node statements and witnesses with a true root deferred claim in each trial. If NodeRelation holds everywhere and at each vertex at most its budget of trials have Guest.Batch.batch return a true claim with some false fresh or carried input, then the number of false deferred claims at each vertex is at most the cheapest root path cost capped at n. Each step charges its source. Unreachable vertices have bound n. This same vector is the greatest attainable loss profile when retaining just linkage, root truth and budgets on true parent claims with some false input. One family attains all coordinates simultaneously.",
+  "novelty": "The theorem turns the concrete batching event into a quantitative recursion rule even with shared descendants, duplicate edges, zero budgets, cycles and correlated trials. A weighted reachability relation yields the cheapest bound over every finite walk. For sharpness, one common trial order nests the failure sets. At each vertex all outgoing disagreements fit in a single interval of length at most its budget regardless of fanout. The construction uses the same bytecode point throughout and changes only the value. It proves optimality of the information retained by the local implications.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum, leanvm-aggregation-tree-deferred-claims",
+      "relationship": "Provides a qualitative batching failure alternative on an ordered tree and restores direct verification. Here each vertex gets an optimal marginal count from heterogeneous budgets."
+    },
+    {
+      "reference": "verified-ethereum, leanvm-recursion-batching-sound-across-nodes",
+      "relationship": "Bounds a multi-node random permutation experiment. This result instead propagates given counts over the child graph and proves joint attainability in the projected model."
+    },
+    {
+      "reference": "verified-ethereum PR #6844",
+      "relationship": "Concerns coin-tree replay and cache compatibility for batching. No transcript replay theorem is used here."
+    }
+  ],
+  "research_direction": "Quantitative composition of the one-step guest guarantee in formal/LIMITATIONS.md, assumption 2.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "AI-assisted derivation from Security/GuestSoundness.lean, Spec/Guest/Node.lean and Spec/Guest/Batching.lean at leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7. Compared staged work, research submissions and recent pull request titles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-recursive-batching-sharp-path-bounds.json",
+    "reproduce": "Run open-agent check research/submissions/leanvm-recursive-batching-sharp-path-bounds.json --lean under Policy v7. Artifact SHA-256 013787157fb606da8e5d7f0a0ebbab3a496774c1ff31a08b8b301c4bf3d6514e."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted proof of the batch event reduction, weighted path minimum, loss propagation and simultaneous sharpness."
+  },
+  "limitations": "The bound assumes linked witnesses, root truth, NodeRelation and local bad-event counts. It does not transfer ideal permutation bounds to real Keccak or extract the witnesses. The attaining family satisfies the projected implication budgets only. It need not pass verification. The guarantee is per vertex, not a bound on the union across all descendants."
+}
