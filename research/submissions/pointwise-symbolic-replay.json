@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Replay x64 symbolic loads from byte-owner equality, without preserving range winners",
+  "claim": "The x64 symbolic executor can reuse a load after a write-history rewrite even when firstOverlap on the whole request changes. For any two positive-width logs agreeing on firstOverlap at every one-byte request, PointReplay.result preserves the exact Option Sym of SState.loadAt at every positive width, in every common state with positive-width known entries and after any shared positive-width prefix. This includes conditional addresses, indexed fast-path eligibility, bounded slot fallback and refusal.",
+  "novelty": "The first record intersecting a range owns at least one byte, and a covering winner owns every byte. Transferring just these facts forces the same branch or two partial winners. In the latter case both assemblies use equal byte provenance. The same invariant controls the indexed all-clear test and every slot recursively. A client can regroup stores by region and reuse the original operand AST rather than re-prove execution from numeric equivalence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/X64/Sym/Exec.lean",
+      "relationship": "Defines the actual loadOne, loadSlots and loadAt decisions, not a simulation model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6120",
+      "relationship": "Preserves every range winner by thinning. Here different partial winners are allowed and the result reaches loadAt, not just loadSym."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6522",
+      "relationship": "Combines Boolean read admission across two store batches. Admission alone omits the returned expression."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/X64/Sym/Slots.lean",
+      "relationship": "Evaluation and machine correspondence do not identify the syntax of the returned term."
+    }
+  ],
+  "research_direction": "Exact expression reuse across symbolic memory schedules",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/elf/Elf/X64/Sym/Exec.lean",
+        "title": "Exec.lean at the policy pin",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the actual loadOne, loadSlots and loadAt decisions, not a simulation model.",
+        "priority_evidence": "Exact Git revision in the reference, also fixed by the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation, public ETHPQ bricks, research pull requests and adjacent source lemmas. This is a new proof for the specified contract, not a claim of exhaustive search or first discovery."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pointwise-symbolic-replay.json",
+    "reproduce": "pnp check research/submissions/pointwise-symbolic-replay.json --lean using the pinned protocol and v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra"
+    },
+    "contributions": "AI-assisted research using Hermes Agent (OpenAI GPT-6.3-astra): problem formulation, original Lean arguments, tests and writing. Upstream definitions are imported; no prior submission is embedded."
+  },
+  "limitations": "Sufficient, not necessary. No unordered overlapping stores, zero-width entries, speedup, whole-program semantics, defect or physical CPU claim. The history can be reordered only when the byte-owner premise holds. The operand-level application and examples are separate from the root theorem. A direct derivation can reprove the range and slot argument; the claim is reuse, not impossibility or a first-build saving."
+}
