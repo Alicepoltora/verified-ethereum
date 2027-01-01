@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact extension budgets for Kraken fetch observers, including mixed directive widths",
+  "claim": "BoundedFetch.result fixes two sized executables, a PC with equal current directivesAtAddress lists, a count k and positive width cap w. An admissibility predicate must provide a chosen directive at each size 1 through w. The observer need only distinguish the chosen size-one singleton from the empty list. Its outputs agree for every common admissible suffix of at most k records each of size at most w iff the current fetch is nonempty, the two end addresses coincide, k is zero, or both forward distances from the ends to the PC exceed (k-1)*w. Ends are addrOf program.length; distances are unsigned differences modulo 2^64. No total-size bound or injective placement is assumed.",
+  "novelty": "A nonempty first run can grow at the join. Its actual sized entries determine how to resume it, independently of hidden later visits. For misses with different end addresses the closer end can reach the PC first using mixed widths, leaving room for one observable record while the other side still misses. This gives necessity even for observers that discard almost all fetch information. For clients of Kraken X64 Executable.step, a separate proof applies the result to raw lists and to an Eventually test for leaving one PC: given initial fetch agreement on a finite watch list, checking the budget there exactly characterizes preservation of every reachability goal true outside the list, for all starts and common label environments. NOP-only extensions suffice to test that property. The client is not part of the submitted root.",
+  "research_direction": "Compositional verification of sized executable extensions in Kraken",
+  "limitations": "Extensions append already sized directives, not a fresh run of an assembler or label resolver. A counted record is not necessarily an instruction. Initial raw agreement is a premise, not inferred from observed behavior. Sparse sets of widths may not supply the required markers. The separate x64 application concerns step1, not straightline, arbitrary goals after exit, or physical instruction encodings. No bug, performance or adoption claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/Layout.lean",
+      "relationship": "Defines withAddresses, directivesAtAddress and addrOf. The query selects only the first contiguous run, not every matching position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3275",
+      "relationship": "Identifies misses and the maximal initial run of a single image. It does not give the two-image bounded extension criterion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3602",
+      "relationship": "Relates address equality to residues and obtains filtering under a total-size bound. Our runs can revisit the query after a gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4353",
+      "relationship": "Reuses a relocated address list when instruction sizes agree at shifted indices. We compare fetch observations of unequal prefixes after sizing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4372",
+      "relationship": "Characterizes no advance of one directive modulo the address space, not the first visible distinguishing continuation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4477",
+      "relationship": "Relates step and straightline to their fetched inputs and states miss behavior. It does not decide when a bounded common extension changes the observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5854",
+      "relationship": "Strips size-zero directives while preserving interpretation. The new proof keeps zero-size and modularly stationary entries and handles their join to the tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5862",
+      "relationship": "Single-position replacements characterize robustness for a fixed initial state and goal. Here two images receive the same bounded append and arbitrary qualifying observers are compared."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/Layout.lean",
+        "relationship": "Defines withAddresses, directivesAtAddress and addrOf. The query selects only the first contiguous run, not every matching position.",
+        "title": "Kraken at the policy revision",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Source URL names the revision pinned by the track."
+      }
+    ],
+    "discovery_basis": "Compared implementation and proof source at the policy pin with public brick records, adjacent research PRs and their Lean arguments. This is an original proof for this contract, not a claim of historical priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bounded-fetch-observation.json",
+    "reproduce": "pnp check research/submissions/bounded-fetch-observation.json --lean using the pinned protocol and v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra"
+    },
+    "contributions": "AI-assisted work using Hermes Agent (OpenAI GPT-6.3-astra): formulation, Lean proofs, tests, comparison and writing. Only upstream modules imported. No prior submission embedded."
+  }
+}
