@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Choose the cheapest static digest cache for a leanVM opening workload and reproduce every native proof byte",
+  "claim": "Shelf.result takes a pure Keccak state function, a matrix word, a height h, a budget b, arbitrary natural node weights and a list of in-range query batches. It extracts the ordered missing siblings of every pruned opening. The displayed recurrence returns a list of at most b digest addresses and an exact minimum weighted recomputation cost over all such lists. Its score is evaluated by the same recursive reader that supplies the actual digests. On a hit it uses the saved entry from buildTreeM. On a miss it pays the node's weight and hashes either the original row or both recursively recovered children. Each sibling starts a fresh read with the same static cache. For every cache, every row width and every in-range query list, even outside the chosen workload, serializing these reads and the row words equals Tree.openingBytes of the pinned buildTreeM byte for byte. Repeated positions within one batch follow native deduplication. Repeated batches contribute repeatedly. Unit weights measure logical digest invocations.",
+  "novelty": "A uniform cut cannot allocate spare slots individually to hot positions at different heights. Here a subtree receives its slot budget and the number of requests inherited through uncached ancestors. A local hit clears the inherited and local demand before descending but leaves independent descendant requests intact. A miss adds the local demand to the inherited count and passes the sum to both children. For both alternatives the program tries every split of the remaining budget. A two-sided induction proves attainability in any extension of the chosen cache and a lower bound against an arbitrary cache by charging just its slots inside each subtree. This proof links the recurrence to the sibling address trace, to actual native levels, and to a reader that outputs a digest and its charge together. Tree budget allocation is a classical dynamic programming idea. The contribution is its workload semantics, exact optimality certificate and byte-level refinement here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5881",
+      "relationship": "For a fixed cut and one query set, the inactive-node forest gives the minimum dependency-closed work for missing siblings. This proof chooses an arbitrary static cache across an entire workload, with mixed levels allowed and cost charged only until a hit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/480",
+      "relationship": "Counts new input-keyed calls when filling a warm, growing replay cache during verification. Here a fixed node-addressed prover cache must be selected before serving a given workload. Each read leaves it unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4708",
+      "relationship": "The LeanDA construction retains a minimum complete sibling directory for arbitrary online openings. Here a smaller budget is allowed and we optimize total weighted misses across a specified workload of leanVM pruned openings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1020",
+      "relationship": "Shows a fixed CutTree adapter preserves pruned opening bytes given buffer contracts. Here each address is independently cacheable and the reader is derived from buildTreeM."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1174",
+      "relationship": "Reconstructs experimental cut levels through a concrete completion argument. This proof chooses a static cache without assuming a cut schedule."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean#L27-L90",
+      "relationship": "The reference implementation supplies the pruned opening format, permutation interface, matrix digests and level construction. Prove that the costed reader agrees with this concrete builder and serializer."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/pcs/src/merkle.rs#L362-L428",
+      "relationship": "Implementation motivation for comparing storage with recomputation. No Rust equivalence is asserted."
+    },
+    {
+      "reference": "https://ndlsearch.ndl.go.jp/books/R100000136-I1360855569790897920",
+      "relationship": "Cho and Shaw study tree knapsack under a predecessor constraint. We use classical split-budget reasoning, with no ancestor closure and demand that changes after each cache hit."
+    }
+  ],
+  "research_direction": "leanVM prover Merkle storage and weighted recomputation for repeated WHIR pruned openings.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5881",
+        "title": "leanVM CutTree sibling-only reconstruction: exact complement forest, optimal hash work and identical opening bytes",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "For a fixed cut and one query set, the inactive-node forest gives the minimum dependency-closed work for missing siblings. This proof chooses an arbitrary static cache across an entire workload, with mixed levels allowed and cost charged only until a hit.",
+        "priority_evidence": "Earlier public Verified Ethereum research PR #5881."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/480",
+        "title": "Count the exact new digest calls for a leanVM Merkle opening with a warm cache",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "Counts new input-keyed calls when filling a warm, growing replay cache during verification. Here a fixed node-addressed prover cache must be selected before serving a given workload. Each read leaves it unchanged.",
+        "priority_evidence": "Earlier public Verified Ethereum research PR #480."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4708",
+        "title": "feat(leanda): verify a compact builder with a minimum sibling cache for every opening",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "The LeanDA construction retains a minimum complete sibling directory for arbitrary online openings. Here a smaller budget is allowed and we optimize total weighted misses across a specified workload of leanVM pruned openings.",
+        "priority_evidence": "Earlier public Verified Ethereum research PR #4708."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean#L27-L90",
+        "title": "Running a prover script and constructing pruned openings",
+        "authors": [
+          "leanEthereum/leanVM"
+        ],
+        "relationship": "The reference implementation supplies the pruned opening format, permutation interface, matrix digests and level construction. Prove that the costed reader agrees with this concrete builder and serializer.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned Prover.Run definitions and Rust CutTree. Checked Verified Ethereum evidence, the research checkout at 3d7a4584, open research PRs, and public upstream issues and PRs using CutTree, digest cache, optimal cache, cache placement and opening workload. Compared #5881, #480, #4708, #1020, #1174, #1347 and #5545. This bounded search cannot establish global novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-opening-cache-planner.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-opening-cache-planner.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Shelf.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to derive the inherited-demand recurrence, prove both optimization inequalities and connect the costed evaluator directly to native digest values and output bytes. No research artifact is imported."
+  },
+  "limitations": "The budget counts selected digest slots, excluding addresses, word storage, the original build, and temporary workspace. The theorem uses native levels to specify saved values and does not verify physical reclamation. The optimum is over static address caches with independent recursive expansion per demanded sibling. It excludes fills, shared transient work, digest equality reuse, compressed entries and adaptive replacement. Computation uses Id with a pure permutation. Weights do not charge lookup, sorting, serialization or planning. The Lean recurrence repeats subproblems and makes no claim about planning time or speed on Rust workloads. The budget is an upper bound and the chosen list need not be unique. This is an implementation result only."
+}
