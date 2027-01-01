@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes XXH3-64 of an exactly 32-byte input, every lanes/layout (formal)",
+  "claim": "A 27-directive straight-line AArch64 program over a 14-lane 112-byte little-endian window (four input lanes forming the exactly 32-byte input, the first four default-secret words of XXH3 0xbe4ba423396cfeb8, 0x1cad21f72c81017c, 0xdb979083e96dd4de, 0x1f67b3b7a4a44072, the avalanche multiplier PRIME_MX1 0x165667919e3779f9 and the length accumulator 32*PRIME64_1 = 0xc6ef3630bd7950e0 supplied in the window and pinned by equation to their exact values, one free lane, two output lanes, one pad lane) computes XXH3_64bits of the 32-byte input with default seed 0 and default secret for every input lanes and code layout, under pinned Kraken AArch64 straightlineStep semantics: acc = 32*PRIME64_1 + mul128_fold64(in0 ^ secret0, in1 ^ secret1) + mul128_fold64(in2 ^ secret2, in3 ^ secret3), the 17-128 byte path at length 32 (one round), mul128_fold64(a,b) = low64(a*b) ^ high64(a*b) via MADD + UMULH, then the XXH3 avalanche x ^= x >> 37; x *= PRIME_MX1; x ^= x >> 32; the accumulator is stored in lane 12 and the XXH3-64 output in lane 11; lanes 0-10 and 13 are unchanged and memory outside the 112-byte window is framed byte-for-byte.",
+  "novelty": "First XXH3 routine correctness in this track: scout 2027-01-01 for 'XXH3', 'xxh3-64', 'mul128_fold64', 'PRIME_MX1' and the slug (merged+open+closed) found no contribution at any length. The single length-seeded accumulator, default-secret xor lanes, 128-bit multiply-fold (UMULH, not used by the credited fixed-rotation/xor-shift routines) and PRIME_MX1 avalanche distinguish it from credited 32-byte routines (xxHash64 #6527, CityHash64 #6605, MetroHash64 #6664, MurmurHash64A #6696) and from the own pending MurmurHash3 PR #6768 and SeaHash PR #6770 (both queued-for-worker, not credited): different algorithm generation, constants, state structure and finalization. The closed wyhash wymix frontier #5523 covers a single folded multiply of a different hash, not an XXH3 routine.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6768",
+      "relationship": "Own pending MurmurHash3 32-byte routine (queued-for-worker, not credited); same Kraken routine-correctness shape, disjoint algorithm/state/constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6770",
+      "relationship": "Own pending SeaHash 32-byte routine (queued-for-worker, not credited); same Kraken routine-correctness shape, disjoint algorithm/state/constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6696",
+      "relationship": "Nearest credited routine: Kraken AArch64 MurmurHash64A exactly-32-byte routine correctness; generic 64-bit AArch64 step-lemma prefix pattern and statement shape (quantified abbreviations, program literal, Eventually straightlineStep, framing) followed with disclosure, plus one new UMULH step lemma; substance disjoint (single accumulator xor-shift-47 vs secret-xor mul128_fold64 pairs plus PRIME_MX1 avalanche)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6527",
+      "relationship": "Credited Kraken AArch64 xxHash64 32-byte routine correctness; same routine-correctness pattern and hash family name, disjoint algorithm (XXH64 four-accumulator rotate rounds vs XXH3 secret/mul128_fold64 medium-input path), constants, state structure and finalization."
+    },
+    {
+      "reference": "https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md",
+      "relationship": "Source of the algorithm: XXH3 default secret, PRIME64_1, PRIME_MX1, mixStep/mul128_fold64, 17-128 byte medium-input path and avalanche; equations transcribed from the specification, no code copied. Other lengths, seeded and custom-secret variants are not claimed."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+      "relationship": "Pinned upstream Kraken AArch64 semantics (OmniSemantics) imported and specified over; program written for this submission."
+    }
+  ],
+  "research_direction": "Kraken routine correctness over pinned ISA semantics: XXH3-64, exactly 32-byte input, mul128_fold64 via UMULH, default secret, AArch64.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #6527, #6605, #6664 and #6696; XXH3-64 exactly-32-byte AArch64 selected after scout 2027-01-01 (merged+open+closed search for XXH3/xxh3-64/mul128_fold64/PRIME_MX1: zero hits; wyhash wymix frontier closed #5523, SipHash merged #6427, SpookyHash open #6732); program designed as a 27-directive straight-line routine and simulation-checked (spec equations == XXH3 17-128 byte path at length 32 on 20000 random input cases) before formalization; local Kraken pin build approved by the user 2027-01-01.",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "Yann Collet (xxHash authors)"
+        ],
+        "priority_evidence": "xxHash specification predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md",
+        "relationship": "XXH3 algorithm source: default secret, primes, mixStep, medium-input path, avalanche.",
+        "title": "xxHash fast digest algorithm specification"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-xxh3-64-32byte-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped bundler mirror compile exit 0 with the same axioms; canonical pp.all statement render 13220 bytes (hard gate 32768)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Candidate selection, collision scout, program design/simulation, proof generation and submission draft by Muse Spark (Meta AI) via Muse for dwiky22; Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Routine correctness for this specific 27-directive program under Kraken's AArch64 straightlineStep semantics only: XXH3_64bits for exactly a 32-byte input supplied as four 64-bit lanes with default seed 0 and default secret (other lengths, seeded and custom-secret variants are not claimed), the six algorithm constants are supplied in the memory window and pinned by equation to their exact values, intermediates are quantified subject to the stated mul128_fold64/accumulator/avalanche equations, final temp registers, SP and status are not claimed, and no side-channel, timing or real-hardware claim is made."
+}
