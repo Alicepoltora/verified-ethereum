@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Merkle openings for overlapping batches supply k copies of every merged token under k-fold coverage",
+  "claim": "Fix a leanVM prover Tree, a transmitted row width and a finite list of query batches. Suppose every requested position occurs in at least k batches. Repetitions within one batch give a single vote. Then the multiset of all separately emitted Tree.openingTokens contains k copies of the entire merged token multiset. The same holds for Tree.openingBytes after reversal and serialization. In particular, k times the merged opening length is at most the sum of the individual opening lengths. This bounds redundant traffic for separate openings of the same tree even when batches overlap irregularly. The theorem uses the pinned serializers directly. It allows duplicate queries, empty batches, identical token values and unequal leaf widths.",
+  "novelty": "The batches [0,1], [1,2], [2,0] cover every position twice, yet no two disjoint groups of batches can each cover all three positions. Pairwise merging within disjoint groups therefore gives no certificate for two copies. The proof tracks two invariants at every depth of the native pruned opening. Each constituent frontier stays inside the union, and every node of the union occurs in at least k frontiers. Every batch containing a child also contains its parent after deduplication. If the union needs a sibling, all batches containing the node must emit that sibling. Counting occurrences before the possibly noninjective encoding gives k distinct occurrences per merged occurrence and hence a subpermutation of whole byte strings. The argument survives the native reversal and flattening. This proves a multiset form of a cover inequality for the serializer, without assuming constant row-token length.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2254",
+      "relationship": "Closest result. Constructs an ordered byte selector for two honest openings with exact savings and verifier acceptance. Here overlapping families supply k simultaneous copies of every whole token even when they cannot be partitioned into k full covers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5605",
+      "relationship": "Optimizes the total length of two disjoint batches under a full row hypothesis. The coverage argument is for a given, possibly overlapping family and does not assume full rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2161",
+      "relationship": "Counts row tokens and siblings per level for one opening. Counts alone do not imply containment of token values with their multiplicities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/569",
+      "relationship": "Per-level byte costs for one native opening. We compare many openings and keep the emitted values until the length corollary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5889",
+      "relationship": "Independent reconstruction of a single native opening by neighboring positions. Our proof uses the upstream frontier fold and tracks multiplicity across batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3660",
+      "relationship": "Matches two batches to minimize pair costs. No matching or permutation of requests is assumed here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean#L43-L62",
+      "relationship": "Pinned definitions of Tree.openingTokens and Tree.openingBytes. The query branch appends the opening bytes to the proof."
+    },
+    {
+      "reference": "https://www.wisdom.weizmann.ac.il/~feige/AGT2024/11CLP.pdf#page=4",
+      "relationship": "Definition 3.1 provides context for scalar fractional cover inequalities. Here the support is exactly the union and the conclusion retains whole serialized tokens with multiplicities. No monotonicity under added queries or general XOS claim."
+    }
+  ],
+  "research_direction": "leanVM prover serialization. Bound opening traffic for overlapping WHIR query batches against the same committed tree.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean",
+        "title": "Running a prover’s script against the verifier’s program",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Imports the upstream prover. The helper recurrences mirror its pruned frontier fold and serialization. The proof identifies them with the pinned definitions.",
+        "priority_evidence": "Included in the pinned leanVM source at 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2254",
+        "title": "Exact Byte-Preserving Combination of leanVM Pruned Merkle Openings",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Prior two-input result compared for scope. The k-fold frontier invariant was derived separately and imports no proof from it.",
+        "priority_evidence": "Credited verified-ethereum result pr-2254-35008c46d32b-1d82d04c50a1."
+      }
+    ],
+    "discovery_basis": "Checked pinned Spec.Prover.Run, upstream open PRs and issues, credited records, research submissions, open titles and GitHub opening search hits. Compared union, serialization, census and partition results including #2254 and #5605. No identical multiset theorem found. This search cannot exclude independent or concurrent work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/opening-coverage.json",
+    "reproduce": "Run pnp check research/submissions/opening-coverage.json --lean with verified-ethereum Policy v7 (6498189a), Lean 4.36.0 and leanVM 10faa2fc. Check OpeningCoverage.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed the level-by-level coverage and subpermutation proof, the link to Tree.openingTokens, and the transfer to Tree.openingBytes with Codex. The only imports are the pinned upstream libraries."
+  },
+  "limitations": "One tree and one row parameter across all batches. Coverage is relative to the exact union of the requests. This is a supply bound up to permutation. It provides neither an ordered decoding algorithm nor permission to change the Fiat-Shamir transcript. Only valid index ranges and correctly built trees should be used for protocol applications. No claim about verifier acceptance, security, optimality or runtime."
+}
