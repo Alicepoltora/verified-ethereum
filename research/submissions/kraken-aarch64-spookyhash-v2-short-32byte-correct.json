@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes SpookyHash V2 Short of an exactly 32-byte input with default seeds, every input lanes/layout (formal)",
+  "claim": "Over the pinned upstream Kraken AArch64 semantics imported from Kraken.AArch64.OmniSemantics (Kraken@6930e39c; no transcribed definitions and no candidate definitions in the root statement, abbreviations are quantified functions with defining equations), Contribution.result proves: for every code layout and every initial machine state, if a little-endian 64-byte window at the window pointer holds the exactly 32-byte input as four input lanes p64[0..3] plus the SpookyHash state lanes (sc_const 0xdeadbeefdeadbeef and length word 32 << 56 pinned by equation), then executing the 75-directive straight-line program (load the four input lanes; c += p64[0]; d += p64[1]; ShortMix(a,b,c,d) — 12 rotate-add-XOR rounds with Rot64 rotations [50, 52, 30, 41, 54, 48, 38, 37, 62, 34, 5, 36], each encoded on AArch64 as ROR (64-k) since Rot64 is a left rotate; a += p64[2]; b += p64[3]; c += sc_const; d += sc_const; d += (32 << 56); ShortEnd(a,b,c,d) — 11 XOR-rotate-add rounds with Rot64 rotations [15, 52, 26, 51, 28, 9, 47, 54, 32, 25, 63], likewise encoded as ROR (64-k); store hash1 = a and hash2 = b) under Eventually (straightlineStep ex) reaches the return address with the input lanes unchanged, hash1/hash2 stored in the output lanes, every memory byte outside the window unchanged, and the window pointer preserved. This is SpookyHash::Short (Bob Jenkins SpookyV2 reference, default seeds 0/0, sc_const 0xdeadbeefdeadbeef) for an exactly 32-byte input, every input lanes and layout. Final temp registers, SP and status are not claimed.",
+  "novelty": "Fresh all-state search 2027-01-01: slug 'kraken-aarch64-spookyhash-v2-short-32byte-correct', 'SpookyHash', the sc_const 0xdeadbeefdeadbeef and 'ShortMix'/'ShortEnd' each return 0 PRs in any state (merged+open+closed) in MuncleUscles/verified-ethereum; code search 'spooky' and 'SpookyHash' each return 0 hits. No credited SpookyHash brick exists; this is not a composition of credited bricks. Nearest credited routines are different algorithms (SeaHash #6770, XXH3 #6772, t1ha2 #6796, Jenkins lookup8 #6719) with different constants, state, and finalization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6770",
+      "relationship": "Nearest credited routine: Kraken AArch64 SeaHash exactly-32-byte routine correctness (47 directives, default seeds). Same statement pattern (quantified abbreviations, program literal, Eventually straightlineStep, framing) and same 32-byte genre. Different substance: SpookyHash ShortMix/ShortEnd (12+11 rotate-add-XOR rounds, sc_const 0xdeadbeefdeadbeef) vs SeaHash four-state diffuse; no shared constants or finalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6772",
+      "relationship": "Credited Kraken AArch64 XXH3-64 exactly-32-byte routine correctness. Same genre and pattern. Different algorithm (XXH3 avalanche vs SpookyHash ShortMix/ShortEnd), different constants and state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6796",
+      "relationship": "Credited Kraken AArch64 t1ha2_atonce exactly-32-byte routine correctness. Same genre and pattern; its add-ROR step lemma is the pattern for the ROR-based rotate-add-XOR steps used here. Different algorithm (t1ha2 vs SpookyHash Short)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6719",
+      "relationship": "Credited Jenkins lookup8 exactly-16-byte routine. Same statement pattern. Different Jenkins algorithm (lookup8 vs SpookyHash Short), different state and finalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6778",
+      "relationship": "Credited Kraken AArch64 one xoshiro256** next() step. Same genre; its EOR-LSL step lemma is part of the step-lemma pattern. Different object (a PRNG step, not a 32-byte hash routine)."
+    }
+  ],
+  "research_direction": "Kraken routine correctness: verified assembly routines over pinned ISA semantics (SpookyHash V2 Short, exactly 32-byte input, default seeds, on AArch64).",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #4997, #6427, #6527, #6605, #6664, #6696, #6719, #6770, #6772, #6778 and #6796; SpookyHash V2 Short exactly-32-byte AArch64 selected after novelty audit 2027-01-01 (slug/SpookyHash/sc_const/ShortMix/ShortEnd 0 all-state, code search 0) by the Jan 1 night delta scout. Transcribed exactly from the Bob Jenkins SpookyV2 public-domain reference (ShortMix lines 217-231, ShortEnd lines 245-258).",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "Bob Jenkins"
+        ],
+        "priority_evidence": "SpookyV2 public-domain reference predates this submission.",
+        "reference": "https://github.com/aappleby/smhasher/blob/master/src/SpookyV2.h",
+        "relationship": "SpookyHash V2 Short algorithm source: sc_const 0xdeadbeefdeadbeef, ShortMix 12 rotate-add-XOR rounds, ShortEnd 11 rounds, length-32 finalization (c += sc_const; d += sc_const; d += (32 << 56)).",
+        "title": "SpookyV2 reference (Bob Jenkins, public domain)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-spookyhash-v2-short-32byte-correct.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/kraken-aarch64-spookyhash-v2-short-32byte-correct.json --lean. Artifact imports [Kraken.AArch64.OmniSemantics] (pinned kraken@6930e39c); source has no import lines and the root type references no candidate-defined declaration. Locally verified: assembled import Kraken.AArch64.OmniSemantics + source, against pinned Kraken oleans, lean --trust=0 exits 0 with zero stderr at default and 2,000,000 heartbeats; #print axioms Contribution.result lists only propext, Classical.choice, Quot.sound; statement closure BUNDLE=0; statement 6,249 B; the Lean spec equations agree with a direct C-reference model of SpookyV2 Short on 200/200 random 32-byte inputs."
+  },
+  "attribution": {
+    "wallet": "0x9480bb0Dc7aAe5b13B239132105083481eE94f8C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the unclaimed SpookyHash V2 Short exactly-32-byte routine (novelty audit 2027-01-01: 0 hits for slug/SpookyHash/sc_const/ShortMix/ShortEnd in any state); transcribed the Bob Jenkins SpookyV2 Short reference exactly as a 75-directive straight-line AArch64 program over an 8-lane 64-byte window (ShortMix 12 rounds + ShortEnd 11 rounds, Rot64 left rotations encoded as ROR (64-k)) and proved its correctness over pinned Kraken AArch64 semantics with ROR-based rotate-add-XOR step lemmas; verified the assembled artifact locally with lean --trust=0 (axioms propext/Classical.choice/Quot.sound) and cross-checked the Lean spec against a direct C-reference model on 200/200 random 32-byte inputs."
+  },
+  "dependencies": [],
+  "limitations": "Only SpookyHash::Short of an exactly 32-byte input with default seeds 0/0 is claimed: other lengths, seeded variants, SpookyHash::Hash128 long-message path, and the V2 128-bit long form are not claimed. Final temp registers, SP and status are not claimed."
+}
