@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "The current Rust bus leaf builder (build_leaves) and bytecode share (prove_bytecode_share) equal the imported busFast's leaves and share at 10faa2fc",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Bfs.result` proves that the Rust prover's bus leaf values and bytecode share equal those of the imported, unchanged `busFast` (formal/Spec/Prover/Bus.lean L126-146): for every layout from `buildLayout`, columns of at least the heights `columnKappas` gives, four challenges `a`, beta and GKR point zeta, the push, pull and count leaf values that `build_leaves` writes, padded with ones to 2^D, are exactly `stackA` over `pushTabA`, `pullTabA` and `countTabA` with weights `eqKernel a`, and the scalar `prove_bytecode_share` sends is exactly `bytecodeShareA (eqKernel a) (bytecodeSlotsA ..)` at zeta. So the leaf values the Rust feeds to the GKR (not the precomputed fours and sixteens levels), and the share it sends after it, are the Spec's honest prover's.\nTranscribed as `let`s in the statement, with no definitions of the bundle's own, from crates/prover/lean_vm_core/src/leaf.rs: `Coord`, `Block`, `Source`, `Term` (L22-70, L133-145), `add_term` L148-158, `push_terms` L163-177, `LeafBlock` with `delta`, `leaf`, `fill` (L182-256), `padded_products` L313-326, `build_leaves` L337-507, `layout` L124-131, `prove_bytecode_share` L685-698 and `prove_balance` L718-780 (slot weights `eq_table` of the sampled challenges, the sides, the public columns by `chunks_exact`); gkr.rs `products_into` L47-63 and `level` L67-71; cpu/layout.rs `layout_of` L140-198 (the state, memory and bytecode blocks); primitives multilinear.rs `eq_table` L35-38 with `fill_eq_doubling` L87-109.\nHypotheses: the layout is `buildLayout`'s; the stacked bytecode's first three slot columns are zero (as #2041 assumed; true of every program isa Program::new builds); the column list covers the global columns and every table's width, and column i has at least 2^k_i entries, k_i from `columnKappas` (formal/Spec/Verifier/Layout.lean L759-762); `a` has `busBits` (4) entries, so `eq_table` takes the doubling path transcribed; zeta has at least logBytecode entries. A real run meets each: `Witness::columns` (cpu/layout.rs L71-95) gives every column, the Keccak slot and virtual columns included, exactly 2^k_i words, `a` is `sample_vec(BUS_BITS)`, and zeta is the GKR point, of D >= logBytecode coordinates.\nThis closes, for the bus leaf values and the share, part of formal/LIMITATIONS.md line 16 (\"The Rust verifier and prover are tested against the Lean, not proved equal to it\").",
+  "novelty": "New: the Rust bus leaf builder in its current form (`LeafBlock`, delta fills of same-shape groups, chunked parallel tasks, the small-block pass; in leaf.rs since leanVM 1dc25498) has no prior proof at any commit, nor has the one-scalar bytecode share, new at 10faa2fc. Proved here: every block's leaves, delta-filled or not, equal the Spec's block table on real rows and one on padding rows; the tasks, chunks and small-block pass tile each side at `stackOffsets`; the share equals `bytecodeShareA`.\nReused or proved again: `eq_table` (doubling) equals `eqKernel`, as in the credited leanvm-fill-eq-doubling-exact (b813e679); `stackOffsets`' order equals `blockOrder`, with its alignment and tiling, also in the open, unjudged, Lean-only #6305 (luclu). #2041 (filipmm, closed, unjudged) proved the older b813e679 builder, a different algorithm; #632 the older sparse share. Our #6578 gives the table blocks' coordinates.\nThe Rust share sums slots 3 to 15 only; it equals the Spec's sum over all sixteen because the first three slot columns are zero, a hypothesis here, as in #2041; #632 proved it of every encoded program (older sparse share).",
+  "limitations": "Hand transcription, not extraction. Scalar path only: SIMD lanes, streaming stores and the thread pool are modelled by their field values, tasks run in sequence, and the index column of row z is `g_pow z` (the Rust steps it by `mul_by_g`). Uninitialised slots are modelled as zeros. The fours and sixteens levels are in the model but not in the conclusion, and the GKR's `ones` hint is not modelled. The table blocks' coordinates are the Spec's block forms, offset to the owner's columns (the flush builders are #6578's result). `verifier::stack_offsets` is taken as the Spec's `stackOffsets` (the same algorithm, not covered by #6468), and the same-shape groups are taken in order of first appearance, not sorted (their writes are disjoint). `mle_eval_par` is the Spec's `mleK`. Not covered: sampling, the GKR, and the values sent between GKR and share.\nRust panic sites and what excludes each: a column read past its end (L219-220), `&zeta[..kappa]` (L691) and `w[i]` (L370, L695), the hypotheses; the tiling assertion (L363), the proved tiling; `push.mu == pull.mu` and `count.mu <= push.mu` (L109-113), proved inside the bundle; the `padded_products` lengths, which hold because small blocks start at a multiple of 16 (not proved here); at most 16 coordinates per tuple (L114-120), true of the pinned tables (15 at most, by evaluation) but not proved here; `chunks_exact` and `mle_eval_par`'s length assertion, the bytecode length `buildLayout` fixes. Large bundle (128 KB source).",
+  "research_direction": "formal/LIMITATIONS.md line 16 (Rust tested against the Lean, not proved equal) for the prover's bus phase.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Bus.lean",
+      "relationship": "The specification, imported unchanged: blockOrder, stackA, pushTabA, pullTabA, countTabA, bytecodeSlotsA, bytecodeShareA and busFast L126-146."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/lean_vm_core/src/leaf.rs",
+      "relationship": "The Rust transcribed (with gkr.rs products_into and level, cpu/layout.rs layout_of, primitives multilinear.rs eq_table)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2041",
+      "relationship": "Another account (filipmm), closed without a verdict, leanVM b813e679: the older bus leaf builder (Formula::new, eight-row path, partition_point) yields the older busFast leaves. Different code from the LeafBlock builder proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6305",
+      "relationship": "Another account (luclu), open, not judged, Lean only: stackOffsets order equals blockOrder and tiles stackA, fours and sixteens equal treeLayers levels, facts about LeafBlock flattening. No Rust model in its statement; the tiling is proved again here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/632",
+      "relationship": "Credited, another account (Lord-Bogdanoff), b813e679: the older sparse bytecode-share prover conforms to its transcript, proving the three omitted slots vanish for every encoded program. The one-scalar share proved here is new code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6578",
+      "relationship": "Credited, ours: the Rust layout.rs table flush builders equal the imported tables at 10faa2fc; this bundle takes the table blocks' coordinates as the Spec's forms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6468",
+      "relationship": "Credited, ours: the Rust verify_bus_balance equals the imported verifyBusBalance at 10faa2fc, the verifier side of this phase (eq_kernel slot weights)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6237",
+      "relationship": "Credited, another account (luclu): the radix-4 GKR prover's core lemmas. The GKR that consumes these leaves is not covered here."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Bus.lean",
+        "title": "leanVM's bus phase prover (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc; the LeafBlock leaf builder dates from leanVM 1dc25498 and the one-scalar share from 10faa2fc."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6726 on 2027-01-01: none proves the current Rust bus leaf builder or share."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rust-bus-leaves-and-bytecode-share-equal-spec-stacka.json",
+    "reproduce": "pnp check research/submissions/rust-bus-leaves-and-bytecode-share-equal-spec-stacka.json --lean"
+  }
+}
