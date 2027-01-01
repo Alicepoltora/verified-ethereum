@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: carry-safe 128-by-64 unsigned divmod in 64 restoring steps",
+  "claim": "The explicitly listed nine-operation AArch64 restoring step, composed 64 times through pinned Kraken Operation.interp, computes the exact quotient and remainder of a two-limb unsigned numerator divided by a nonzero 64-bit divisor whenever the high numerator limb is less than the divisor (the quotient fits one word). The final X0 equals Nat.div and X1 equals Nat.mod of the 128-bit numerator, X2 preserves the divisor, and the radix equation and remainder invariant hold. The proof handles divisors throughout the full nonzero 64-bit range, including divisors at least 2^63, by retaining the overflow bit of the doubled remainder.",
+  "novelty": "Prior #5779 proves a four-operation W32 restoring step restricted to divisor below 2^31 and no incoming numerator bit; #5991 composes two of those restricted steps. This contribution formalizes the 65-bit carry-aware remainder update on actual 64-bit operations, independently extracts one incoming numerator bit per step, and proves the complete 64-step quotient accumulation and exact division/remainder for all nonzero 64-bit divisors in the quotient-fitting regime. The induction uses the invariant B*r_n+x_n+B*d*Q_n=2^n*(B*r_0+x_0)+Q_n, B=2^64; at n=64 the accumulated quotient Q_64 is exactly the remaining X0 word. This is a substantive extension, not a two-step restatement. Native interpreter replay checked 16,546 valid inputs including 162 boundary cases and 16,384 deterministic pseudorandom cases, 9,530,496 instruction steps, zero mismatches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5779",
+      "relationship": "Credited single W32 restoring step under d<2^31; this proof handles arbitrary nonzero W64 divisors with explicit carry and incoming data bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5991",
+      "relationship": "Credited two restricted W32 steps. This result proves the full 64-step wide divmod and quotient accumulation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6623",
+      "relationship": "Contributor's previous unsigned wide-product proof; its elementary carryNat lemma is reused with attribution. Division transition and invariant are new."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+      "relationship": "Pinned interpreter directly invoked by all nine operations at every one of the 64 iterations."
+    }
+  ],
+  "research_direction": "Positive machine arithmetic and wide divmod conformance.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derive an overflow-aware restoring step which shifts the pending numerator bits into the current remainder, retains the 65th bit, and chooses the next quotient bit before inserting it into X0. Establish exact carry/radix arithmetic and an invariant whose n=64 specialization is division and remainder, then compose the pinned instruction semantics inductively."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-arm64-wide-divmod128-u64.json",
+    "reproduce": "pnp check research/submissions/kraken-arm64-wide-divmod128-u64.json --lean; a positive direct interpreter replay is embedded as a comment in the proof artifact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Reused the contributor's carryNat elementary lemma from #6623 with attribution. Derived and proved the full carry-safe wide-divmod step and complete 64-step loop invariant in the actual pinned operation semantics; replayed independent Nat division and remainder."
+  },
+  "limitations": "The quotient must fit one 64-bit word (high input limb < divisor), so divisor is nonzero. The root composes 64 copies of the nine-operation body without proving a machine branch or loop-counter implementation. X3–X5 and flags are scratch. This is model-level positive arithmetic conformance, not a hardware performance, cryptographic security, vulnerability, or deployed-code equivalence claim."
+}
