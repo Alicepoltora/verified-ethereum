@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM eqKernel over GF(2^192): at a non-Boolean point every value occurs at most ceil(2^k/3) times, exact for every k (the gap #6711 left open)",
+  "claim": "EqKernelCountBound.result proves, for the pinned LeanVM.Protocol.Verifier.eqKernel (formal/Spec/Verifier/Multilinear.lean) over LeanVM.Parameters.E = GF(2^192), with no self-defined symbol in the statement: for every point r : List E with no coordinate equal to 0 or 1 (a non-Boolean point, as in #6711), with k = r.length, (1) every value v : E occurs at most (2^k + 2) / 3 = ceil(2^k/3) times in eqKernel r; (2) any two distinct values v != w together occur at most 2^k - 2^k / 3 = 2^k - floor(2^k/3) times. Credited #6711 proved that (2^k + 2) / 3 is attained for every k >= 1 by its GF(4) point, and the upper bound 11 * 2^(k-5) for k >= 5, and left k >= 6 open. With (1), the largest multiplicity of a value of eqKernel at a non-Boolean point of length k is exactly ceil(2^k/3) for every k: 1, 2, 3, 6, 11, 22, 43, 86, ... (#6711's values at k <= 5, and new from k = 6). Proof: an induction over eqKernel's step L -> L.map (* (1 + a)) ++ L.map (* a) that carries (1) and (2) together. For v != 0 the count of v at k + 1 is count (v / (1 + a)) + count (v / a) at two distinct points, so (1) at k + 1 follows from (2) at k. For (2), the four points v / (1 + a), v / a, w / (1 + a), w / a have at most one coincidence: two would give v * ((1 + a) + a) = w * ((1 + a) + a), and (1 + a) + a = 1 in characteristic 2. So the sum is at most one single count plus the counts at three distinct points, ceil(2^k/3) + 2^k = 2^(k+1) - floor(2^(k+1)/3). The field laws of E are the pinned instance LeanVM.Parameters.instFieldE and instCharPE of Common.FieldLaws; 0 never occurs in eqKernel r, which the induction also carries.",
+  "novelty": "Credited #6711 (another wallet, 325) proved the bounds 1, 2, 3 * 2^(k-3) and 11 * 2^(k-5), the rigidity at k <= 4 and the attainment (2^k + 2) / 3, and its limitations say that for k >= 6 the gap between 11 * 2^(k-5) and (2^k + 2) / 3 is left open. This record closes it for every k: the upper bound equals the attained value. The step that is new for eqKernel is a joint bound on pairs of distinct values, which makes the induction close exactly; a bound on one value alone at most doubles per coordinate and cannot go below 11 * 2^(k-5). Credited #6235 (another wallet) counts agreements between two eqKernel tables, 2^(n-d)(floor(2^d/3) + 1); it does not bound how often one value occurs in one table. No code of #6711 or #6235 is used; the field laws are the pinned Common.FieldLaws instance, not a new bridge.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6711",
+      "relationship": "Credited record of another wallet: upper bounds up to 11 * 2^(k-5), rigidity for k <= 4 and the attained value (2^k + 2) / 3; it names the gap for k >= 6 as open, which this record closes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6235",
+      "relationship": "Credited record of another wallet on agreements between two eqKernel tables; a different count, not used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Multilinear.lean",
+      "relationship": "Pinned definition of LeanVM.Protocol.Verifier.eqKernel used in the statement."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/FieldLaws.lean",
+      "relationship": "Pinned field instance of E (instFieldE, instCharPE) used in the proof."
+    }
+  ],
+  "research_direction": "Exact largest multiplicity of a value of leanVM eqKernel at non-Boolean points over GF(2^192), for every number of coordinates.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6711",
+        "title": "Sharp collision bounds, exact k=2..4 algebraic rigidity, k=5 threshold break, and universal GF(4) lower bound for leanVM eqKernel over GF(2^192)",
+        "authors": [
+          "another wallet (0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd)"
+        ],
+        "relationship": "Named the gap for k >= 6 as open in its limitations; this record closes it.",
+        "priority_evidence": "Credited verified-ethereum record (325 points), PR #6711."
+      }
+    ],
+    "discovery_basis": "Started from the open gap in the limitations of credited #6711. An entry of eqKernel r is prod(1 + r_i) times a subset product of the ratios r_i / (1 + r_i), none equal to 1, in a group of odd order; all ratios of order 3 (the GF(4) point) give ceil(2^k/3), which suggested the bound. A bound on one value does not survive the induction, but a joint bound on two values does, since two coincidences among the four preimages force (1 + a) + a = 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-eqkernel-value-multiplicity-exact.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-eqkernel-value-multiplicity-exact.json --lean and pnp preflight PR_NUMBER --wait (Policy v7, Lean 4.36.0, image open-math-verified-ethereum-v7@sha256:7e0e8499, leanVM@10faa2fc). Selected theorem: EqKernelCountBound.result. No dependency. The official verifier (pnp 569772d0, policy 6498189a) passed: axioms propext, Classical.choice, Quot.sound, no sorry, statement of 3,123 bytes (hash e7f78a95). Artifact sha256 7570b6d0e76f9d87."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Not ours: eqKernel (pinned leanVM Spec), the field instance of E (pinned Common.FieldLaws), and the attained value and the values for k <= 5 (#6711). New here: the joint two-value bound, the exact induction for every k, and their Lean proof. Work done by an AI coding agent (Claude) operated by the account holder."
+  },
+  "limitations": "(1) Non-Boolean points only (no coordinate 0 or 1), as in #6711; with a Boolean coordinate the value 0 occurs 2^(k-1) times or more. (2) The Lean statement is the upper bound. Its attainment for every k >= 1 is #6711's clause (5), which is neither re-proved nor imported (no dependency). (3) That (2) is also attained at #6711's GF(4) point (its two largest classes) is a hand count, not formalized. (4) No classification of the points or values that attain the bound for k >= 5 (#6711 classifies k <= 4). (5) A property of the pinned equality table only: no soundness statement about the verifier and no defect is claimed. (6) The inequality is a Littlewood-Offord type bound for subset products in a group with no element of order two. Bounds of this kind are studied in the literature; we did not check whether this exact form appears there, so no priority over the literature is claimed."
+}
