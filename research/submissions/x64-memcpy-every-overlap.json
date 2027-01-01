@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "rustc's x86-64 memcpy at every overlap: exact final memory dst[i] = src[i mod (dst-src)], MemcpyPost for dst <= src",
+  "claim": "NativeRustcX64.OverlapRun.Memcpy.everyOverlap is stated over pinned leanVM@10faa2fc definitions only (Placed, Spec, StackOk, Mapped, NoWrap, Apart, BytesAt, SameOutside, InRange, Saved, MemcpyPost and the ingested NativeRustcX64.Common.Memcpy.code). For every Host placing that code and every entry state m whose n-byte ranges at d = RDI and s = RSI (n = RDX) are mapped and do not wrap, with the destination apart from the return slot and no separation premise between d and s: (1) the run from the memcpy entry reaches retOf m with RAX = d, BytesAt at d of the list (List.range n).map fun i => (m.dmem.get? (s + BitVec.ofNat 64 (i % (d.toNat - s.toNat)))).getD 0, SameOutside outside InRange d n, and Saved. With truncated subtraction and i % 0 = i this one formula is the ordinary snapshot copy whenever d <= s (d = s included) and, for s < d, the period-(d - s) repetition of the source's first d - s bytes, which is what the forward loops write there. (2) Where d <= s the run meets the upstream MemcpyPost. Lean 4.36.0, no sorry, axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "The x86-64 dispatch test (dst | src | len) & 7 = 0 sends the copy to the 8-byte word loop only when dst, src and len are all multiples of 8, so in the word loop the gap dst - src is 0 or at least 8; a partial overlap with gap below 8 always takes the byte loop, and the period law is exact in both. The proof carries one forward-copy invariant at every offset: after i bytes the destination holds the law's first i bytes and every other byte is the entry byte. The lemma read_src shows the byte a load fetches at s + i + t is the law's byte i + t whenever t < gap or dst <= src: either that address is outside the written prefix and still original, or it was written gap positions earlier with the same index modulo gap. The byte loop reads at t = 0; the word loop reads t < 8 <= gap, using the alignment the dispatch test gives all three of dst, src, len (align_all), not len alone. Each iteration is two symbolic blocks split after the load, each in a one-region environment, so the load and store windows never need to be disjoint. This closes the partial-overlap case the identical-pointer record #6588 excludes and the AArch64 record #6856 leaves outside its scope (\"Partial overlap of the x86-64 memcpy is outside this record's scope; its dst = src case is credited #6588\"), and the placement upstream Bridge/Elf/X64/Spec/Mem.lean leaves open by requiring Apart in MemcpyPre.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6856",
+      "relationship": "AArch64 memcpy at every overlap, merged and credited 325; its limitations state partial overlap of the x86-64 memcpy is outside its scope, which is the case proved here on the x86-64 code, whose dispatch alignment and return-slot premise differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6588",
+      "relationship": "x86-64 memcpy at identical pointers RSI = RDI, merged and credited 475; its limitations exclude partial overlap. Its unchanged-memory invariant does not survive a shift, so the loop invariant here is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5996",
+      "relationship": "Disjoint two-region proof of the Spec contract under Apart; at partial overlap the Apart premise fails, so it does not apply."
+    }
+  ],
+  "research_direction": "Functional conformance of the pinned execution stack: every-overlap frontier of the x64 memcpy contract.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/Spec/Mem.lean#L37-L49",
+        "title": "Bridge/Elf/X64/Spec/Mem.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned MemcpyPre/MemcpyPost and Apart; the postcondition proved here at every overlap, where the precondition's separation fails.",
+        "priority_evidence": "Upstream file at immutable Git revision 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/Basic.lean#L31-L40",
+        "title": "Bridge/Elf/X64/Basic.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned Spec return condition used in the root statement.",
+        "priority_evidence": "Upstream file at immutable Git revision 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Scouted fresh merges limitation-first; the AArch64 every-overlap record #6856 states the x86-64 partial-overlap case is outside its scope, and the identical-pointer record #6588 excludes it. Novelty checked over open and recently closed pull requests for memcpy titles and the research tree for the slug; the search API returned 422, so title scans were used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-memcpy-every-overlap.json",
+    "reproduce": "pnp check research/submissions/x64-memcpy-every-overlap.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (the five imports of #6588) against the verbatim pinned closure leanVM@10faa2fc plus Kraken@6930e39c, axioms propext, Classical.choice and Quot.sound only, no sorry, triviality probes simp/decide/grind/omega/rfl 0/5, constants audit external 222 with no private, match, splitter or equation names, dependencies empty, statement without candidate definitions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: every-overlap x64 memcpy exact final-memory law, dispatch-alignment gap argument, split load/store symbolic blocks."
+  },
+  "limitations": "Scope: the ingested x86-64 bytes of rustc's memcpy at leanVM 10faa2fc (NativeRustcX64.Common.Memcpy.code) under Kraken@6930e39c semantics and the bridge memory model; the Host must place the code, both ranges must be mapped and non-wrapping, and the destination must be apart from the return slot. No source-language semantics claim."
+}
