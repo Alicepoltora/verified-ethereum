@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Share one Keccak permutation across leanVM instruction checking, row construction and all witness columns",
+  "claim": "Fusion.result proves equality with the entire native Option Witness returned by witness? for every program, public input and execution at leanVM 10faa2fc. During indexed replay, each KECCAK reads and validates its input and splits the 24 rounds into two consecutive halves. The midpoint is saved in KECCAK row order. The final state drives the exact output checks and supplies the raw row, including the output words. All other opcodes use executeWith and stepRows. The replay needs no array of decoded Step records. It reads the counts from the six table lengths, checks committed size and layout, pads the saved midpoints, constructs all 210 columns and writes the stack. In a successful witness, the reference expressions for a live KECCAK use 24 rounds in executeWith, 24 in rowIn and 12 in midStates. A producer that retains the two let-bound results needs only 24 rounds for the same live row, saving 36 of 60. This is a source-level count for live states. The checked equality includes rejection.",
+  "novelty": "The full output of the permutation is still needed for the raw row when the instruction itself checks just a placed 20-byte value or two cells. The midpoint must survive unrelated opcodes and line up with the input lanes that the native writer later reads back from row positions 18 through 42. We prove the exact checkpoint invariant along every prefix, including the counter updates on each read and the bytecode slot. Projecting the finished checkpoints through the native padding rule recovers the complete midStates array. This connects instruction checking, all KECCAK row fields and column generation without recomputing a live permutation or assuming that the execution succeeds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6047",
+      "relationship": "Its fused operand reader shares address lookups and updates for the five ordinary instructions. Its claim explicitly keeps the sixth opcode unchanged. Here the ordinary cases call executeWith and stepRows, and the sixth shares permutation work with column generation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5901",
+      "relationship": "Replays directly into stepRows with early size checks. Every KECCAK still passes through the native row writer and midStates. Here the special writer saves the midpoint during validation and the final size test reads table lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/991",
+      "relationship": "Establishes the 12 + 12 round identity for an earlier pin. We rederive that identity by concatenating the two constant slices, then prove the saved state is the one the native row would expose to every column."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/604",
+      "relationship": "Relates a packed block kernel to the earlier individual lane and GKR mask definitions. This is a scalar execution-to-witness refinement for the current flags and rows, including rejected executions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/465",
+      "relationship": "Reconstructs packed block inputs from a streamed committed buffer. Here the starting point is the native program and memory. The saved midpoint is produced as an intermediate result of checking each instruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4540",
+      "relationship": "Identifies the visible inputs of qkeccakColumn. The present proof constructs an array of midpoints while replaying all six opcodes and proves the padded array agrees with midStates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5075",
+      "relationship": "Proves dimensions, padding and recovery of counts. We reuse the native column writer with a new source of its intermediate states and preserve stackArray as well."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/673",
+      "relationship": "The upstream Rust change rebuilds the reduction witness to save live memory. This proposal concerns the pinned Lean witness builder and makes no performance claim about Rust."
+    }
+  ],
+  "research_direction": "Reduce duplicate computation in the executable leanVM prover while preserving the complete native witness.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6047",
+        "title": "Read each distinct ordinary leanVM operand address once per instruction and return the full witness",
+        "authors": [
+          "evgk"
+        ],
+        "relationship": "Its fused operand reader shares address lookups and updates for the five ordinary instructions. Its claim explicitly keeps the sixth opcode unchanged. Here the ordinary cases call executeWith and stepRows, and the sixth shares permutation work with column generation.",
+        "priority_evidence": "Merged on the research branch at 2026-12-28T15:32:41Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5901",
+        "title": "Build the full leanVM witness in one replay and stop before the first oversized row",
+        "authors": [
+          "evgk"
+        ],
+        "relationship": "Replays directly into stepRows with early size checks. Every KECCAK still passes through the native row writer and midStates. Here the special writer saves the midpoint during validation and the final size test reads table lengths.",
+        "priority_evidence": "Merged on the research branch at 2026-12-27T14:02:41Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/991",
+        "title": "leanVM roundsOf split law and 12+12 prover-column composition equals keccakF1600 (formal)",
+        "authors": [
+          "messbiily273-jpg"
+        ],
+        "relationship": "Establishes the 12 + 12 round identity for an earlier pin. We rederive that identity by concatenating the two constant slices, then prove the saved state is the one the native row would expose to every column.",
+        "priority_evidence": "Merged on the research branch at 2026-12-13T00:02:01Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Columns.lean#L32-L141",
+        "title": "Native execution witness and columns",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Used the pinned instruction and row definitions to construct the shared producer and matched columnAt, midStates and witness? exactly.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Checked the signatures of nearby witness writers, archived research records, current open Verified Ethereum PRs, and GitHub PR searches for Keccak witness, rowIn, midStates and witness fusion in Verified Ethereum and leanVM. Read the closest single-pass and operand-sharing claims and pinned LeanIsa, Witness, Columns and Keccak. This bounded scan cannot exclude concurrent work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-witness-fusion.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-keccak-witness-fusion.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Fusion.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to develop the fused writer, derive the prefix invariant and complete the Lean proof and differential tests. Adapted the KECCAK validation and raw row expressions from the pinned Lean sources. Reproved the earlier half-round identity locally. No research artifact is imported."
+  },
+  "limitations": "The comparison is against the pinned Lean specification, not the Rust prover. The theorem proves witness equality. The round comparison counts the displayed evaluation schedule with materialized let bindings. It excludes zero-state padding, row and column writes, indexing, allocation and all later proving phases. It is not a compiler cost or wall-clock theorem. A stored live checkpoint contains 25 lanes. A rejected execution may have produced prefix rows before its final size check. Nat.repeat may propagate none through remaining iterations. No change to the permutation, protocol, proof size or security is claimed."
+}
