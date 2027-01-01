@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Elf64 verifyX64Elf accepts PT_GNU_RELRO covering the lazy GOT.PLT JUMP_SLOT while bindsNow is false (formal)",
+  "claim": "At leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7 plus Kraken@6930e39c710ac5e5307612e985f97520858023ab, verifyX64Elf accepts an ET_DYN x86-64 image whose PT_GNU_RELRO page fully covers the DT_PLTGOT JUMP_SLOT slot at 0x308 while no DT_BIND_NOW, DT_FLAGS BIND_NOW or DF_1_NOW is present, so File.bindsNow is false and lazy binding stays enabled. The certified GOT slot for f at 0x2e0 is RELATIVE-resolved to the proved ret at 0x1000, sits in the same RELRO page, and passes the inRelro check in resolveGotSlot; lazyBindWords is exactly [0x2f8, 0x300] and does not touch the certified slot, so the lazy-word overlap guard passes too. But the JUMP_SLOT relocation for the undefined extfn targets 0x308, also fully inside the RELRO page (inRelro 0x308 8 is true). Under ELF lazy binding the dynamic loader write-protects the RELRO region after relocation and only writes the resolved address into the GOT.PLT slot on the first PLT call, so that write faults on the read-only page. The validator never relates the three facts it already parses: bindsNow, the JMPREL JUMP_SLOT destinations, and RELRO coverage; bindsNow is consulted only to compute lazyBindWords, and inRelro is checked only for the certified GOT slot. The theorem proves the witness acceptance with the exact parse facts, the exact control obtained by adding DT_BIND_NOW (same RELRO coverage, bindsNow true, lazyBindWords empty, still accepted, and now loader-safe because the slot is resolved before protection), and the universal law that bindsNow true forces lazyBindWords empty for every File. Fix direction: when bindsNow is false, reject any JUMP_SLOT destination covered by PT_GNU_RELRO, or require DT_BIND_NOW whenever RELRO covers a lazy GOT.PLT slot.",
+  "novelty": "First record of the RELRO versus lazy GOT.PLT JUMP_SLOT interaction in Elf64 verification. Dedup rechecked 2027-01-01 WIB: slug absent from upstream research at HEAD b172a5a4c473, and GitHub PR search over all authors and states for RELRO JUMP_SLOT, RELRO GOT.PLT, DT_PLTGOT RELRO, bindsNow RELRO and lazy binding RELRO returned no duplicate; GOT.PLT alone returns only closed PR #5164 on lazy binding words landing in verified code, a different destination and root cause. Closest RELRO family: open PR #4377 RELRO covering verified code, merged PR #3638 RELRO overspanning an unmapped page, merged PR #3254 inRelro overflow; none involves a lazy JUMP_SLOT write.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #4377 (open, PT_GNU_RELRO covering verified code)",
+      "relationship": "RELRO page covering code strips execute permission at load. Here the RELRO page covers no code; the defect is the lazy-binding write into a RELRO-covered GOT.PLT JUMP_SLOT, which only exists when bindsNow is false, and the control is DT_BIND_NOW."
+    },
+    {
+      "reference": "verified-ethereum PR #5164 (closed, lazy binding words into verified code via DT_PLTGOT)",
+      "relationship": "Loader writes GOT[1] and GOT[2] lazy words over verified code. Here lazyBindWords are exactly [0x2f8, 0x300], touch nothing certified, and pass the existing guard; the faulting write is the later JUMP_SLOT resolution into the RELRO page."
+    },
+    {
+      "reference": "verified-ethereum PR #3283 (merged, duplicate DT_FLAGS bindsNow any-wins)",
+      "relationship": "How bindsNow is computed from duplicate dynamic entries. Here bindsNow is correctly false with no bind-now entry at all; the gap is that verifyX64Elf never uses bindsNow to guard RELRO coverage of JUMP_SLOT destinations."
+    }
+  ],
+  "research_direction": "leanVM Elf64 ELF loader semantics: PT_GNU_RELRO coverage versus lazy binding GOT.PLT slots",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audit of pinned Elf64.lean on 2026-12-31: resolveGotSlot checks inRelro only for the certified GOT slot and lazyBindWords overlap only against that slot, while parseDynamic records JMPREL relocations and bindsNow without any cross-check. Loader mechanism confirmed locally with gcc: a shared library built with -z lazy -z relro loads and calls an external function fine, and after patching the PT_GNU_RELRO header so its page range also covers the GOT.PLT JUMP_SLOT page, dlopen with RTLD_LAZY followed by the first external call segfaults (exit 139), while the unpatched library returns normally. The formal witness was then minimized to one RW page plus a one-byte RX code page and kernel-checked in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-elf64-relro-covers-lazy-pltgot-jump-slot.json",
+    "reproduce": "Run pnp check on the submission. Artifact imports Bridge.Elf.X64.BinaryBridge; source has zero import lines and the root statement is existential over baseline X64ElfSpec, ByteArray, X64ElfLayout and Nat witnesses with no match or if let in the statement. Locally verified in verifier assembly form (module plus public import plus source) with Lean 4.36.0 against leanVM@10faa2fcad8f and Kraken@6930e39c: compile pass in about 78 seconds, axioms propext, Classical.choice and Quot.sound only, no sorry or native_decide. Witness layout: RW LOAD page at vaddr 0 holding dynamic table at 0x160, RELATIVE rela at 0x220 resolving certified GOT slot 0x2e0 to ret at 0x1000, JUMP_SLOT rela at 0x238 targeting plt slot 0x308, DT_PLTGOT 0x2f0, PT_GNU_RELRO covering [0, 0x1000), RX LOAD with ret at 0x1000, GNU_STACK non-exec, e_entry outside the exec page so the image is a shared object. Control adds DT_BIND_NOW and patches the dynamic segment size."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1249a69b41f40497fA5DcB4553A365944651c29D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark in Muse audited pinned Elf64 loader-semantics checks, isolated the RELRO versus lazy JUMP_SLOT interaction, confirmed the loader fault locally with a gcc shared library patched so RELRO covers the GOT.PLT page, ran dedup over upstream research submissions and open and closed PRs of all authors, and formalized the existential witness, DT_BIND_NOW control and universal bindsNow law. Compiled and kernel checked locally with Lean 4.36.0 before submission."
+  },
+  "limitations": "The theorem exhibits one ET_DYN witness with a single JUMP_SLOT slot fully inside the RELRO page and the exact DT_BIND_NOW control; it does not formalize glibc loader behaviour inside Lean, which is stated from ELF lazy binding and RELRO semantics and confirmed locally with gcc. The proved program is a single ret with one certified GOT slot; the JUMP_SLOT slot belongs to an undefined external symbol, as in ordinary lazy PLT usage. One root defect, one award: missing cross-check between bindsNow, JUMP_SLOT destinations and PT_GNU_RELRO coverage."
+}
