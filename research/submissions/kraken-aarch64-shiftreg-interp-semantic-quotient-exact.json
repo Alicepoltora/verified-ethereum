@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 ShiftRegExpr.interp semantic quotient exact: ASR saturates at 63, LSL/LSR at 64, ROR mod 64 (formal)",
+  "claim": "One theorem, Contribution.shiftRegInterpQuotient_exact, over the pinned Kraken@6930e39c AArch64 shifted-register operand semantics (ShiftRegExpr.interp, Reg64s.getRegOrZr), referenced directly in the root statement with no self-defined notions, for a genuine base register at 64-bit width. The shift amount is an arbitrary Int64 read through Int.toNat, so every non-positive amount collapses to 0. Two amounts of the same shift type agree in every register state and instruction position iff: for ROR they are congruent modulo 64; for ASR they are equal or both at least 63, since an arithmetic shift by 63 already broadcasts the sign bit; for LSL and LSR they are equal or both at least 64, the constantly-zero function. The operand is the identity on its base register iff the amount collapses to 0, modulo 64 for ROR. It is constantly zero iff the shift is LSL or LSR with amount at least 64; ASR and ROR never annihilate every input.",
+  "novelty": "Upstream Kraken/AArch64/Semantics.lean defines ShiftRegExpr.interp (base register read, amount via Int64.toInt.toNat, dispatch on ShiftType) with no stated lemmas. Checked 2027-01-01 by GitHub search in MuncleUscles/verified-ethereum (open and merged): shiftRegInterpQuotient 0 hits, shifted register operand equivalence 0 hits, shift amount negative toNat 0 hits. Nearest distinct entries: closed unmerged #3613 (ShiftRegExpr saturation facts: amounts at or beyond 64 annihilate or sign-fill, ROR period; no iff classification, no ASR threshold at 63, no non-positive amount collapse, no identity/zero fibers), closed #4274 and #4313 (shifted-register instruction-level ADD_s/SUB_s/ORR_s and ADDS_s/SUBS_s flag frontiers, not the operand meaning quotient). This root theorem classifies exactly when two shifted-register operands have the same meaning, including the ASR saturation threshold at 63 rather than 64 and the collapse of every non-positive Int64 amount to 0. Root statement references pinned Kraken ShiftRegExpr.interp/Reg64s.getRegOrZr directly, with no self-defined notions, no match/if-let and no proof terms in the statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c/Kraken/AArch64/Semantics.lean",
+      "relationship": "Defines ShiftRegExpr.interp and Reg64s.getRegOrZr with no stated lemmas. This result proves the exact semantic quotient of the shifted-register operand built from them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3613",
+      "relationship": "Closed unmerged: ShiftRegExpr saturation facts at amounts at or beyond 64 and ROR periodicity. Distinct: no iff amount classification, no ASR threshold at 63, no non-positive amount collapse, no identity or zero fibers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4274",
+      "relationship": "Closed: plain shifted-register instruction frontier for ADD_s/SUB_s/ORR_s/EOR_s/AND_s. Distinct: instruction-level results, not the exact quotient of the operand meaning itself."
+    }
+  ],
+  "research_direction": "Exact quotient of Kraken AArch64 ShiftRegExpr.interp at W64: ASR saturates at 63, LSL/LSR at 64, ROR mod 64, identity/zero fibers.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c/Kraken/AArch64/Semantics.lean",
+        "title": "Kraken AArch64 Semantics at the pinned Policy v7 commit",
+        "authors": [
+          "kevaundray"
+        ],
+        "relationship": "Defines ShiftRegExpr.interp, ShiftType and Reg64s.getRegOrZr, the pinned operand semantics whose exact amount quotient this submission proves.",
+        "priority_evidence": "The pinned source defines the operand with no stated lemmas about amount equivalence, saturation thresholds, or identity and zero fibers."
+      }
+    ],
+    "discovery_basis": "2027-01-01: ve second reserve candidate after the ADX/MULX reserve collided with merged #3326 and textbook-math-plus-anchor families were merit-rejected. Scanned pinned Kraken AArch64/X64 semantics surfaces by GitHub search in MuncleUscles/verified-ethereum: CondCode.interp, ternaryLogic, pg_hi21/lo12, evalUBFM/SBFM/BFM, shuffleBytes/alignBytes/blendWords, EXTR, CSINC, RBIT/CLZ/CLS, MOVK, CCMP, SMULH, BitOffset.interp, ShiftCountExpr, RCL/RCR, SHLD/SHRD, BSWAP, VZEROUPPER, sseBinOp, require_access, packedBinOp, ADR/ADRP, LSLV/LSRV/ASRV/RORV, TBZ/TBNZ, SDIV/UDIV, AddrExpr.eval writeback, checkSPAlignment, parity flag, MOVSX/MOVZX, ExtOrImmReg.interp, MemExtRegExpr, Literal.interpLoad, Directive/Directives/Instr.interp, SeparationMem, Mem.storeBytes/loadBytes and fakeSize all occupied by open or closed PRs. ShiftRegExpr amount equivalence returned no hits; the nearest entry #3613 states only saturation facts at 64. Chose the exact semantic quotient, whose ASR threshold is 63 and whose non-positive Int64 amounts collapse to 0. Proof: reduce operand agreement to agreement on every 64-bit base value via a basis register state; recover amounts below threshold from single-bit basis values by getLsbD; saturation by getLsbD extensionality; ROR by rotateRight_mod_eq_rotateRight. No import lines in artifact source, no self-defined notions or proof terms in the root statement. Verified locally lean --trust=0 exit 0 against Kraken@6930e39c oleans, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-shiftreg-interp-semantic-quotient-exact.json",
+    "reproduce": "With Lean 4.36.0 and Kraken@6930e39c on LEAN_PATH: compile the bundle source with import Kraken.AArch64.Semantics (lean --trust=0); it checks with exit code 0 and #print axioms Contribution.shiftRegInterpQuotient_exact reports only propext, Classical.choice and Quot.sound. Locally verified 2027-01-01 against AArch64 oleans built from the pinned kraken-6930e39c source (LEAN_PATH=kraken-6930e39c/.lake/build/lib/lean)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched candidate families in MuncleUscles/verified-ethereum and rejected occupied ones (CondCode quotient, ternaryLogic, bitfield evalUBFM/SBFM/BFM, EXTR, RBIT/CLZ, MOVK, CCMP, variable shifts LSLV/LSRV/ASRV/RORV, AddrExpr writeback, SP alignment, Directive/Instr interp, separation memory, Mem store/load); identified the ShiftRegExpr.interp amount quotient as unstated, with only saturation facts in closed unmerged #3613; designed the exact classification (ROR congruence mod 64, ASR saturation from 63, LSL/LSR saturation from 64, non-positive Int64 amounts collapse to 0, identity and zero fibers) and proved it by reduction to base-value agreement and single-bit basis evaluations."
+  },
+  "limitations": "This classifies the meaning of the shifted-register operand ShiftRegExpr.interp itself at Kraken@6930e39c, at 64-bit width with a genuine base register. It does not address the 32-bit width, the zero-register base (which collapses every operand to 0), cross-shift-type collisions beyond the identity and zero fibers, or whether the parser accepts out-of-range shift amounts."
+}
