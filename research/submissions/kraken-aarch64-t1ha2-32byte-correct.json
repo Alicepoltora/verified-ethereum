@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes t1ha2_atonce of an exactly 32-byte input with 64-bit seed, every seed/lanes/layout (formal)",
+  "claim": "A 40-directive straight-line Kraken AArch64 program, for every seed, every 32-byte input and every frame layout, leaves in its output slot exactly the t1ha2_atonce digest of that input under that seed (upstream leo-yuriev/t1ha@00eb779b, t1ha_bits.h; primes p0..p6 = EC99BF0D8372CAAB, 82434FE90EDCEF39, D4F06DB99D67BE4B, BD9CACC22C6E9571, 9C06FAF4D023E3AB, C060724A8424F345, CB5AF53AE3AAAC31). The routine loads the 14-lane window with seven ldp, runs four mixup64 rounds on lanes l3,l2,l1,l0 alternating the a/b accumulators, then the final64 combine (add-ROR 41 / madd p0, add-ROR 23 / madd p6, eor, madd p5 low, umulh p5 high, eor) and stores the digest. Proved against the pinned Kraken Eventually straightlineStep semantics (kevaundray/kraken@6930e39c); root `Contribution.result`, standard axioms only.",
+  "novelty": "t1ha2 has no credited or rejected record in this track (evidence index censused, 0 hits for t1ha/t1ha2 in titles, targets and prime constants). Its substance is disjoint from the credited routines: t1ha2's mixup64 multiplies a 64x64 product's low and high halves into two separate accumulators, and its final64 interleaves add-ROR with madd before an umulh cross-term, whereas MurmurHash64A (#6696) is serial xor-shift-47 chunk mixing, MetroHash64 (#6664) is cross-add absorb with rotate-right-37, CityHash64 (#6605) is HashLen16Mul, and xxHash64 (#6527) is four-lane round/merge. New proof content: an exact umulh step lemma in the pinned Kraken hi128 form and an add-ROR step lemma, with the frame widened from 8 to 14 lanes (112-byte frame) so both halves of the 128-bit product and the padded tail are addressed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6696",
+      "relationship": "Nearest credited routine: MurmurHash64A exactly-32-byte routine correctness; statement pattern (quantified abbreviations, program literal, Eventually straightlineStep, framing) followed, substance disjoint (serial xor-shift-47 mixing vs t1ha2 mixup64 low/high split)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6664",
+      "relationship": "Credited MetroHash64 class-variant 32-byte routine; same pattern, disjoint algorithm and constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6605",
+      "relationship": "Credited CityHash64 32-byte routine; same pattern, disjoint algorithm and constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6527",
+      "relationship": "Credited xxHash64 32-byte routine; same pattern, disjoint algorithm and constants."
+    }
+  ],
+  "research_direction": "Kraken routine correctness: verified assembly routines over pinned ISA semantics (MurmurHash64A, exactly 32-byte input, 64-bit seed, on AArch64).",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #6427, #6527, #6605, #6664 and #6696; t1ha2_atonce exactly-32-byte AArch64 selected after a novelty audit on 2027-01-01 (evidence index, research tree and code search: 0 hits for t1ha, t1ha2, the slug and the seven prime constants; FarmHash64 scouted and rejected in writing because at 32 bytes its equations coincide with credited CityHash64 #6605). The Python transcription was differentially tested against the compiled upstream C t1ha2_atonce on 200 random (32-byte input, 64-bit seed) pairs with 0 mismatches before the 40-directive straight-line program was written and proved.",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "title": "Kraken: AArch64 OmniSemantics",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; the routine program is written for these pinned semantics.",
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01."
+      },
+      {
+        "reference": "https://github.com/leo-yuriev/t1ha/tree/00eb779b",
+        "title": "t1ha: Fast Positive Hash",
+        "authors": [
+          "Leonid Yuriev"
+        ],
+        "relationship": "Upstream reference implementation (t1ha_bits.h) that the specified digest function transcribes.",
+        "priority_evidence": "Upstream commit 00eb779b predates this submission; read 2027-01-01."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-t1ha2-32byte-correct.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/kraken-aarch64-t1ha2-32byte-correct.json against the pinned Kraken@6930e39c stack."
+  },
+  "dependencies": [],
+  "limitations": "Exactly 32-byte inputs only (the len=32 tail path: default plus fall-through mixups on l0..l3 and tail64 with len&7 = 0 reading l3); other lengths, the incremental t1ha2_update/t1ha2_final API and the 128-bit t1ha2_atonce128 variant are not covered. Straight-line semantics only: no exception, alignment or concurrency modelling.",
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "contributions": "Routine selection and novelty audit (evidence index, research tree and constant search; FarmHash64 scouted and rejected in writing), Python transcription of upstream t1ha2_atonce differentially tested against the compiled C reference on 200 random 32-byte/seed pairs, design of the 40-directive AArch64 straight-line schedule, the umulh and add-ROR step lemmas, the 14-lane frame widening, and the Lean proof and submission draft: all by Claude agents working for the wallet holder. Compiled with Lean 4.36.0 against Kraken@6930e39c: exit 0, no sorry, axioms propext / Classical.choice / Quot.sound only.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Claude",
+      "harness": "Claude Code"
+    }
+  }
+}
