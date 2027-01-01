@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Rust bus decomposition (leaf.rs decompose_prove, accumulate_form) writes busFast's values and builds the imported accumulateSide forms",
+  "claim": "One Lean theorem, `Bfr.result`, for leanVM at 10faa2fc, with no dependency. A line-cited hand transcription of the Rust bus decomposition after the GKR is stated as `let`s in the theorem itself: leaf.rs `accumulate_form` (L586-601), `known_claim`, `decompose_prove` (L614-664) and the three sides of `prove_balance` (L718-780: push and pull at the slot weights and beta, count at `count_weights` and beta 0, the count layout's mu set to push's; the loop over the three sides is written out), with the side blocks of cpu/layout.rs `layout_of` (boundary, memory and bytecode blocks, then every table's flush and count blocks offset to its global columns) and the owners of cpu/mod.rs `block_owners` over verifier `block_kappa_sources`. For every layout the imported `buildLayout` returns, every column array, slot point a, beta and GKR point zeta of the push tree's depth, and any framework fingerprints and tree values, the theorem proves three things. (1) The scalars the run writes are exactly busFast's sends `[m0, m1, m2]`, `mf`, `bf`: `Script.sendList` of them equals the Spec's memory, mf, bf sends. (2) Its column claims, as (column, point, value), are exactly verifyBusBalance's: memory0..2 and the memory final counters at zeta[..logMemory], the bytecode final counters at zeta[..logBytecode], in that order. (3) For every table t < 6 and tree s < 3, the Rust BusForm has tableWidths[t] coefficients, products inside that width, and the value at every column vector of the form `accumulateSide` builds for (t, s) after the push, pull and count sides, which has degree at most two. Clause (3) is written in #6722's shape for its bus-form hypothesis. The proof follows each block through the Rust walk: a table block adds eq_hi * beta and eq_hi * w[i] times each coordinate, with eq_hi the Spec's `Placement.eqAbove` (selector bits of the stacked offset against zeta[kappa..]); a framework block queues its unclaimed columns; the pull side reuses the push side's memory claims. The result depends only on propext, Classical.choice and Quot.sound. This closes, for the bus decomposition, part of formal/LIMITATIONS.md line 16 (\"The Rust verifier and prover are tested against the Lean, not proved equal to it\").",
+  "novelty": "The credited #6730 transcribes the Rust bus leaves and the bytecode share, and says: \"Not covered: sampling, the GKR, and the values sent between GKR and share.\" The credited #6722 proves the Rust table sumcheck and says: \"The Rust bus forms are inputs: their equality with the Spec's forms is a hypothesis, not a proof of leaf.rs.\" This record proves what both leave open for decompose_prove. The values written between the GKR and the share are busFast's m0, m1, m2, mf, bf, with verifyBusBalance's claims. The Rust forms satisfy #6722's hypothesis clause for every table and tree, against the imported accumulateSide. The open #6305 states accumulateSide's value as a sum over blocks: its clause on decompose_prove is an identity about the Spec's accumulateSide alone. It does not transcribe decompose_prove's loop, the owners, the selector bits, the claim reuse or the layout's blocks. #6468 proves the verifier side (verify_bus_balance), and #6578 the verifier's flush forms for five of the six tables.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/lean_vm_core/src/leaf.rs",
+      "relationship": "The Rust transcribed by hand with line citations (accumulate_form, known_claim, decompose_prove, sides, count_weights, layout, prove_balance), together with cpu/layout.rs layout_of, cpu/mod.rs block_owners, verifier layout.rs block_kappa_sources and primitives multilinear.rs eq_eval. MIT OR Apache-2.0."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Bus.lean",
+      "relationship": "The imported Spec (busFast's sends, accumulateSide, blockForm, busLayout, buildLayout). Nothing is copied."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum #6730 (rust-bus-leaves-and-bytecode-share-equal-spec-stacka)",
+      "relationship": "Credited conformance of the Rust leaves and bytecode share. Its limitations leave the values sent between GKR and share open; this record proves them. The Coord encoding as Form terms follows it."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum #6722 (rust-table-sumcheck-prover-emits-spec-tablefast)",
+      "relationship": "Credited conformance of the Rust table sumcheck, which takes the Rust bus forms as a hypothesis. Clause (3) here is that hypothesis, proved from leaf.rs."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum #6468 (Rust verify_bus_balance equals verifyBusBalance)",
+      "relationship": "The verifier side of the same phase. This record covers the prover's decomposition."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum #6578 (layout.rs flush builders equal the imported tables)",
+      "relationship": "Proves the verifier's flush forms equal the Spec's for five of the six tables (not KECCAK). Here the table blocks are read from the imported layout."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum #6237 (radix-4 quartic GKR prover) and the open #6305 (bus leaf builder and decomposition)",
+      "relationship": "#6237 covers the GKR prover, which this record does not touch. #6305 proves accumulateSide's value as a block sum and other leaf.rs algebra, without a transcription of decompose_prove."
+    }
+  ],
+  "research_direction": "Direct conformance of the leanVM Rust prover against the imported Spec, phase by phase: the bus decomposition between the GKR and the table sumcheck.",
+  "dependencies": [],
+  "limitations": "(1) Hand transcription, not extraction. Field elements are the Spec's E; mle_eval_par is the Spec's mleK and ps.add_scalar is Script.sendE; verifier::stack_offsets (through leaf.rs layout) is the Spec's stackOffsets, as in #6730; the slot weights eq_table(sample_vec(BUS_BITS)) are eqKernel a; tables(), TABLE_WIDTHS and GLOBAL_COLUMN_BASES are the Spec's tables, tableWidths and globalColumnBases. (2) A Coord is a Form's terms over global columns, as tables.rs coord (L52-72) builds a table coordinate from a verifier form (zero terms dropped), or Index/Public; this follows #6730. The table blocks are the imported layout's, offset to the owner's columns; #6578 proves the verifier's flush forms equal the Spec's for five of the six tables, not KECCAK. (3) Sampling, the GKR, the leaves and the bytecode share are not covered (see #6730, #6237). (4) The count side runs at the 16-slot count_weights, which the proof shows act as the Spec's [1]. (5) Rust panic sites. The proof uses that the owners list matches the blocks, that every local column index is inside its table's width, and that pull's block sizes are push's; the slices of a zeta of the push depth are in range on buildLayout's layouts, but the model does not check them. Two sites are not hypotheses here: w[i] (L639) needs a of 4 entries, and cols[col] with mle_eval_par's length assertion (L656) needs each framework column of at most 2^kappa words, in whole rows. Every run meets both (sample_vec(BUS_BITS); Witness::columns). Where the Rust would stop, the model reads 0 or an empty column, and the theorem says nothing about the Rust. This is a conformance result for the decomposition only.",
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "filipm, with Claude Opus subagents: transcription, invariant and proof. Rust code and Lean specification: leanEthereum contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/lean_vm_core/src/leaf.rs",
+        "title": "leanVM bus prover, decomposition (Rust)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Transcribed by hand, with line citations, together with cpu/layout.rs, cpu/mod.rs, verifier layout.rs and primitives multilinear.rs; MIT OR Apache-2.0.",
+        "priority_evidence": "Pinned commit 10faa2fc."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Bus.lean",
+        "title": "leanVM bus prover specification (Lean)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Imported as the library module Spec.Prover.Bus; nothing is copied. MIT OR Apache-2.0.",
+        "priority_evidence": "Pinned commit 10faa2fc."
+      }
+    ],
+    "discovery_basis": "Read the limitations of #6730 and #6722 against leaf.rs decompose_prove and accumulateSide, and searched open and credited PRs for decompose_prove, accumulate_form, bus forms and accumulateSide at start and end (newest 40 PRs listed last). #6305 is the closest; it does not transcribe decompose_prove."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bus-forms-rust-spec.json",
+    "reproduce": "pnp check research/submissions/bus-forms-rust-spec.json --lean. Locally: compile the artifact source (imports Spec.Prover.Bus, Common.FieldLaws, Mathlib.Tactic) with lean 4.36.0 in the Policy v7 image 7e0e8499 (--network=none, maxHeartbeats 200000): 0 errors, Bfr.result depends on axioms [propext, Classical.choice, Quot.sound]. The statement's first lets only name field and Nat operations, constants and tuple accessors, to keep the canonical statement under 32 KB. Finite table facts use decide +kernel; no native_decide."
+  }
+}
