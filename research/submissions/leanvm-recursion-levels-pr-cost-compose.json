@@ -1,0 +1,46 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Candidate selection 2027-01-02 after PR #6838 merit rejection (standalone signature excluded from the objective track): sweep of aggregation conformance, LIMITATIONS closures and top-level verifier surfaces at leanVM pin 10faa2fc, restricted to light import chains, in-invariant claims and novelty 0 including old PRs; proof and submission draft by Muse Spark (Meta AI) via Muse; standalone faithful-model Lean 4.36.0 check exit 0, stdout/stderr empty, about 1.1s.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xcB6d342a87A38Fb19a81CB71f4b366003682a402"
+  },
+  "claim": "At pin leanEthereum/leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7, formal/LIMITATIONS.md key assumption 2 says recursion composes by assumption, not by a theorem: a node verifies its children with the real Keccak, so the whole tree follows from the random-permutation assumption at every level. formal/Security/Probability.lean defines the model this composition lives in (Free, Pr over Coins, QueryCostAtMost, lazyPermutation, run) and contains no theorems, so even the bound algebra of composing levels is absent from the statement layer. This bundle proves that algebra on the model's own definitions: for a list of aggregation levels (Comp Bool games), if every level fails with Pr at most eps level from every starting set of permutation edges, eps is nonnegative, and every level makes at most Q level permutation calls (QueryCostAtMost permutationCallCost), then the levels sequenced short-circuiting on the first failure (List.foldr of Free.bind, stated with upstream symbols only) fail with Pr at most the sum of eps over the list, from every starting edge set, and make at most the sum of Q permutation calls. The edges are threaded level to level exactly as a recursion tree threads them: the proof's run'_bind lemma shows a sequenced game runs its first level against lazyPermutation and hands the resulting edges to the rest, with no restart. Supporting lemmas are the sequencing bound for Pr (failure probability of a bind is at most the probability of reaching a bad value plus a uniform bound on the continuation, by induction on the coin tree) and additivity of QueryCostAtMost under bind. Downstream: this is the composition step every aggregation tree bound needs on top of a per-level bound (guest soundness per node), in the same Rpm.Pr and permutationCallCost the end statements use.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-recursion-levels-pr-cost-compose.json",
+    "kind": "formal",
+    "reproduce": "Standalone faithful-model test (Free/Coins/Pr/Query/QueryCostAtMost transcribed from formal/Security/Probability.lean at pin 10faa2fc, KeccakState as Nat; lazyPermutation stubbed with the same StateT Edges Coins type, since the proof uses only that shape via interp/run/run') checks Lean 4.36.0 exit 0, stdout/stderr empty, about 1.1s, no sorry/decide/native_decide, simp only 11x. Artifact imports Security.Probability + Mathlib.Tactic only (transitive Spec.Keccak); theorem RC.result, statement over upstream symbols only (List.foldr/Free.bind/Free.pure/Pr/QueryCostAtMost/permutationCallCost/lazyPermutation), no pattern-matching lambda in the statement. Hosted elaboration has not run yet."
+  },
+  "kind": "lemma",
+  "limitations": "This closes the bound-algebra part of LIMITATIONS assumption 2, not the whole assumption: the per-level failure bound is a hypothesis, uniform over starting edge sets, and is not derived here from Security.Theorems or guest soundness; instantiating eps/Q for the deployed guest levels and discharging uniformity is the remaining work. The sequenced game is the foldr short-circuit composition stated in the theorem, not AggregateProof.verify itself, and no deployed execution fault or false acceptance is claimed. Merit risk: a jury could read the Pr/QueryCostAtMost algebra as generic probability infrastructure if the aggregation framing is discounted, though it is stated and proved on the model's own Pr, lazyPermutation edge threading and permutationCallCost, which is exactly where the recursion assumption sits.",
+  "novelty": "Checked 2027-01-02: slug absent from research submissions; no research slug imports Security.Probability; GitHub PR search in MuncleUscles/verified-ethereum for 'lazyPermutation Pr' returned no PRs, 'recursion composes' returned closed #3213 (abstract 160-bit counting frontier: bad-assignment counts and union bound over counts, not Pr over lazyPermutation with edge threading), merged #5678 (recursive extraction) and closed #3774 (two-level claim coverage); 'QueryCostAtMost bind' returned closed #2753 on the older VCVio model. Nearest slugs leanvm-recursion-batching-sound-across-nodes and leanvm-rpm-vcvio-probability-conformance-exact-frontier do not state this composition.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7 formal/LIMITATIONS.md assumption 2; formal/Security/Probability.lean Free/Pr/QueryCostAtMost/lazyPermutation/run (no theorems in the file); formal/Security/GuestSoundness.lean NodeRelation per-node components",
+      "relationship": "LIMITATIONS closure target and the definitions the theorem is stated over; per-level bounds remain hypotheses"
+    }
+  ],
+  "problem": "verified-ethereum",
+  "provenance": {
+    "discovery_basis": "After PR #6838 (sphincs-reuse) hosted Lean passed but merit rejected because standalone signature work is excluded from the objective track, the jury's stated classes were aggregation conformance, LIMITATIONS closure and top-level leanVM verifier defects. Three parallel read-only sweeps at pin 10faa2fc: LIMITATIONS list, aggregation surface (assemble frontier completion is the strongest conformance gap but imports Spec.Aggregate, the heaviest chain), and top-level verifier (no structural soundness break found; only negligible challenge-collapse loci). The recursion-composition bound algebra in Security.Probability was the lightest-import, novelty-clean LIMITATIONS closure.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream source predates this proof.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Security/Probability.lean",
+        "relationship": "Pinned Free/Pr/QueryCostAtMost/lazyPermutation definitions; formal/LIMITATIONS.md assumption 2 states recursion composition is not a theorem.",
+        "title": "leanVM security probability model and LIMITATIONS"
+      }
+    ]
+  },
+  "research_direction": "leanVM aggregation recursion: LIMITATIONS assumption 2 bound composition in Rpm.Pr",
+  "schema_version": 3,
+  "title": "leanVM recursion composes: aggregation level failure bounds and permutation-call budgets add (formal)"
+}
