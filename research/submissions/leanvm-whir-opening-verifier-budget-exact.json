@@ -1,0 +1,67 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Agent-executed volume-mode candidate screening with fresh PR title dedup (open+closed+merged) and credited-ledger comparison, exact budget derivation over all 60 admissible WHIR ladders, local Lean compile and six-kernel checker verification, and submission packaging, delegated by the account holder. No upstream issue or comment was filed, per track red-line rule.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9"
+  },
+  "claim": "At leanVM@1dc254984, for every admissible WHIR stack (16 <= mu <= 30, 1 <= R <= 4, all 60 stacks LeanVM.Parameters.Whir.Admissible admits), the ladder LeanVM.Protocol.Verifier.verifyWhir reads exists with exactly 3 + (mu-16)/4 levels (3 to 6). Across the whole opening the verifier samples between 110 and 369 query positions in total, opens between 4,448 and 16,752 row lanes (sum over levels of queries * 2^fold, the row width foldRow folds at each level), and reads between 1,464 and 8,894 Merkle sibling hashes (sum over levels of queries * depth, depth = variables left after the level's folds plus its logInvRate, as in whirLevels). The fold pattern is 6 then 4s, leaving residual 2 + (mu-16)%4 variables (2 to 5, so the final level reads 4 to 32 folded scalars); rate exponents are R, R+3, R+6, ...; every level queries 12 to 226 positions; total grinding is 51 + 17*((mu-16)/4) bits (51 to 102, at queryGrindingBits = 17 per level). The exact per-rate sequences over mu = 16..30 of total queries, opened lanes, sibling hashes and first-level queries are stated in full; total queries and opened lanes are monotone non-decreasing in mu and non-increasing in R; extremes are attained at (mu,R) = (16,4) with 110 queries, 4,448 lanes and 1,464 siblings, and at (30,1) with 369 queries, 16,752 lanes and 8,894 siblings. Consumer: proof-size and verifier-work capacity planning for one stacked opening (verifyStackedOpening / verifyWhir) at any admissible stack and rate; the pinned specification tabulates queryTable without stating any whole-opening total.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-whir-opening-verifier-budget-exact.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/leanvm-whir-opening-verifier-budget-exact.json with the pinned verified-ethereum config; artifact source compiles under Lean 4.36.0 importing Spec.Verifier.Parameters, no sorry, no private declarations, no match in the root statement, six-kernel checker gate passed on the final artifact bytes."
+  },
+  "kind": "lemma",
+  "limitations": "Budget quantities are exact functions of the pinned ladder data (Level.fold, Level.logInvRate, Level.queries) as verifyWhir consumes them: opened lanes count row lanes of width 2^fold per query, not bytes (level-0 leaves carry the stack's lane words and deeper leaves three words per lane, so byte size needs the caller's lane count); sibling hashes count Merkle path depth per query without deduplication of shared path nodes between queries; sumcheck round messages, OOD samples and commitment roots are not counted. No claim about the soundness error of the tabulated query counts, which Parameters.lean states were chosen against the round-by-round target by a search it does not restate.",
+  "novelty": "First whole-opening verifier budget for the deployed WHIR ladder at this pin: total queries 110..369, opened lanes 4,448..16,752, sibling hashes 1,464..8,894, grinding 51..102 bits, with exact per-rate sequences over mu = 16..30, monotonicity in both stack size and rate, and attainment. Fresh PR searches in MuncleUscles/verified-ethereum on 2027-01-01 (open+closed+merged): '16752', 'opened row elements WHIR', 'verifier budget queries grind', 'WHIR opening budget', 'total queries monotone rate', 'total queries 369', '110..369' all 0 hits. Neighbours disclosed: the WHIR ladder totality/census records (#1131 merged, #653 merged) state the ladder is defined exactly on the admissible window with total queries 110..362 at the earlier pin's table; the ladder admissibility frontier (#4542 closed) and admissible-hole (#5095 closed) records concern existence, not budget; the 160-bit round-by-round envelope (#6419 merged) bounds per-level soundness error, not verifier reads; the WHIR ladder NTT plan record (#6655 merged) concerns domain-prefix conformance. None states opened-lane or sibling-hash totals, per-rate budget sequences, monotonicity, or the current table's 369-query maximum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1131",
+      "relationship": "Merged WHIR ladder totality and query-table census at an earlier pin (disclosed). Existence on the admissible window and census, not whole-opening opened-lane/sibling/grind budget or per-rate sequences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/653",
+      "relationship": "Merged ladder-defined-on-window with total queries 110..362 at the earlier table (disclosed). The current pinned table's maximum is 369 and this record adds lanes, siblings, grinding, sequences and monotonicity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6419",
+      "relationship": "Merged 160-bit round-by-round soundness envelope over all levels (disclosed). Error bound, not verifier read budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6655",
+      "relationship": "Merged WHIR ladder shared additive NTT plan conformance (disclosed). No budget totals."
+    }
+  ],
+  "problem": "verified-ethereum",
+  "provenance": {
+    "discovery_basis": "Volume-mode verified-ethereum slot refill 2027-01-01 after PR #6771 was rejected on merit. Scouted whole-system budget and caller-reachable defect surfaces at the current pin leanVM@1dc254984 (Elf64/DecodeX64 defect genre saturated with open neighbours #3585/#4377/#3818 and closed initializer/writable-table precedents #3238/#3402/#5167; soundness-bound arithmetic harvested #5085/#5460/#6059; stacked-claims cap harvested #4644/#4787). The WHIR ladder's whole-opening read budget was not in the credited ledger or fresh title searches, and the tabulated queryTable states no total a capacity planner can spend.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream commit predates this submission; the budget totals, sequences, monotonicity and theorem are original to this record.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Verifier/Parameters.lean",
+        "relationship": "ladder, Admissible, Level, queryTable and queryGrindingBits are the pinned declarations in the root statement, imported directly; no transcription. File verified byte-identical between the local checkout at the pin and the warm Spec build used for the checker gate on 2027-01-01.",
+        "title": "WHIR ladder parameters and query table at the track pin leanVM@1dc254984"
+      },
+      {
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "priority_evidence": "Pinned upstream commit predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Spec/Verifier/Whir.lean",
+        "relationship": "Shows the consumer: verifyWhir/whirLevels grind queryGrindingBits per level, sample level.queries positions at depth (variables left after folds) + logInvRate, and fold each opened row of 2^fold lanes with foldRow, so the stated totals are exactly one opening's verifier reads.",
+        "title": "verifyWhir level loop at the track pin"
+      }
+    ]
+  },
+  "research_direction": "Whole-opening resource budgets of the leanVM WHIR opening: exact query, lane, sibling and grinding totals over every admissible stack and rate.",
+  "schema_version": 3,
+  "title": "leanVM WHIR opening budget exact, all 60 admissible stacks: 110..369 queries, 4,448..16,752 lanes, 1,464..8,894 siblings, 51..102 grind bits (formal)"
+}
