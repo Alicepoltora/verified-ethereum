@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Reusing leanVM ELF section checks after a change of table indices",
+  "claim": "For the sizing rule used by X64ElfLayout, sectionFactor gives an equivalence for flatSecsOk at index zero. Assume one size slot per directive in each section and at most 65,536 flattened slots, including separators. The check succeeds exactly when each section passes its zero-based byte count and strict end-address bound, and earlier sections end at or before every later start. The proof covers arbitrary instruction and constant types.",
+  "novelty": "The layout reads sizes through an indexed tree. A section can start at a different slot after repacking, even when adjacent sections touch. The proof transfers every relevant lookup and byte count between the global table and the local section. In a separate corollary, sections from different accepted layouts retain their own addresses and sizes. Under the same alignment and capacity constraints, pairwise separation then suffices to rebuild the layout check and recover every start address.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/ElfWitness.lean",
+      "relationship": "ElfWitness.flatSecsOk checks adjacency at a moving index. The private spanSize_append splits a sum without a pass, but flatSecsOk_spanSize_total and flatSecsOk_spanSize_prefix need one. None transfers a section across tables."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/BinaryBridge.lean",
+      "relationship": "X64ElfLayout.flatLayout reads max 1 from the 16-level table; structuralOk consumes the resulting layout. We cover its flatSecsOk component, not ELF parsing or label obligations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4702",
+      "relationship": "The proof file contains get_ofList and deduces pairwise separation from passing. Neither result recovers local byte totals from an accepted layout or constructs acceptance after reindexing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4353",
+      "relationship": "Fragment.reuse characterizes translation by shifted instruction-size equality. Neither that equivalence nor Layout.apply indexing (#3771) supplies this equality across aligned tables with dummy slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3538",
+      "relationship": "Sorting and multiplicity do not certify separation at equal addresses or prove the indexed accounting law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3869",
+      "relationship": "fo_formula and pbs_append address offsets and append under one layout; a change of table still requires slot and sum transport."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5029",
+      "relationship": "The equal-address empty-section case concerns sorting and acceptance in verifyX64Elf. Here the order is given, and the issue is transferring byte counts when the table indices change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6676",
+      "relationship": "This earlier submission relates a constructed code section to its size list. The present proof handles the moving index of a whole table of aligned sections."
+    }
+  ],
+  "research_direction": "NativeRustc ELF layout conformance and section reuse",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/ElfWitness.lean",
+        "relationship": "ElfWitness.flatSecsOk checks adjacency at a moving index. The private spanSize_append splits a sum without a pass, but flatSecsOk_spanSize_total and flatSecsOk_spanSize_prefix need one. None transfers a section across tables.",
+        "title": "leanVM / Elf/ElfWitness.lean",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "The source is fixed by the library revision in the track policy."
+      }
+    ],
+    "discovery_basis": "Original Lean proof and interface after comparison with the pinned definitions, related public Lean artifacts and indexed statements. Search is not exhaustive. The listed related results are not imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/elf-section-repacking.json",
+    "reproduce": "pnp check research/submissions/elf-section-repacking.json --lean with the policy v7 toolchain and image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Hermes Agent"
+    },
+    "contributions": "AI-assisted: GPT-6.3-astra via Hermes Agent formulated the claim, proved the theorem and wrote the comparison, tests and accompanying text. No external submission code is embedded. Codex reviewed the comparisons and edited the submission text. The formal artifact is unchanged."
+  },
+  "limitations": "This covers one byte-layout check. It neither validates an ELF file nor allows arbitrary changes to virtual addresses. The example and the cross-table reuse corollary are separate checks. Direct transport is also possible. No runtime or proof-size advantage is assumed."
+}
