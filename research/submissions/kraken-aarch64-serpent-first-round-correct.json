@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes one Serpent first round (key-mix, S0 bitslice, LT), every state/subkey/layout (formal)",
+  "claim": "A 66-directive straight-line AArch64 program over a 14-lane 112-byte little-endian window (lanes 0-3 the 128-bit Serpent state words x0..x3, lanes 4-7 the subkey words k0..k3, lanes 8-11 the output state, lane 12 the pinned 32-bit mask 0xffffffff, lane 13 a pad lane rewritten with its own value) computes exactly one Serpent first round in the bitslice description, B1 = LT(S0(B0 xor K0)), for every state, subkey and code layout, under pinned Kraken AArch64 straightlineStep semantics: key mixing a=x0^k0, b=x1^k1, c=x2^k2, d=x3^k3; the 18-gate bitslice S0 with outputs w,x,y,z (nibble order a+2b+4c+8d -> w+2x+4y+8z, table 3 8 f 1 a 6 5 b e d 4 2 7 0 9 c) masked to 32 bits; then the linear transformation with 32-bit rotations 13/3/1/7/5/22 and xor-shift terms (x0<<3) and (x1<<7), rotations stated as ((v <<< k) ^^^ (v >>> (32-k))) &&& mask; the new state is stored in lanes 8-11, lanes 0-7 are unchanged and memory outside the 112-byte window is framed byte-for-byte.",
+  "novelty": "First Serpent round routine correctness in this track: scout 2027-01-01 for 'serpent', 'Serpent cipher', 'Serpent S-box' and the slug (merged+open+closed) found only the closed LT-only exact frontier #5526 (never credited) and no S-box or full-round contribution. This is a non-hash block-cipher locus, distinct from the credited hash routines (xxHash64 #6527, CityHash64 #6605, MetroHash64 #6664, MurmurHash64A #6696, SipHash-2-4 #6427) and from the closed Simon/Speck frontiers: the substance is the key mixing plus the nonlinear 18-gate bitslice S0 (AND/OR/NOT gates) plus the full LT diffusion, stored as a complete new 128-bit state, with new AND/OR/EON step lemmas over the pinned semantics.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6696",
+      "relationship": "Nearest credited routine: Kraken AArch64 MurmurHash64A exactly-32-byte routine correctness; generic 64-bit AArch64 step-lemma prefix pattern and statement shape (quantified abbreviations, program literal, Eventually straightlineStep, framing) followed with disclosure, plus new AND/OR/EON step lemmas; substance disjoint (hash rounds vs Serpent key-mix + S0 bitslice + LT)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5526",
+      "relationship": "Closed (never credited) Serpent LT-only exact frontier; disclosed because this routine includes the LT as its final stage, but the claim here is the full first round (key mixing and the nonlinear S0 bitslice before LT) as a memory-to-memory routine over every state/subkey/layout, not the LT frontier statement."
+    },
+    {
+      "reference": "https://www.cl.cam.ac.uk/~rja14/serpent.html",
+      "relationship": "Source of the algorithm: Anderson-Biham-Knudsen Serpent bitslice description (round = key mixing, S-box S0 for round 1, linear transformation with rotations 13/3/1/7/5/22); S0 gate equations are the standard public-domain bitslice form, verified against the S0 table in simulation; no code copied. Key schedule, IP/FP and rounds 2-32 are not claimed."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+      "relationship": "Pinned upstream Kraken AArch64 semantics (OmniSemantics) imported and specified over; program written for this submission."
+    }
+  ],
+  "research_direction": "Kraken routine correctness over pinned ISA semantics: Serpent first round (key-mix + S0 bitslice + LT), AArch64.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #6527, #6605, #6427 and #6696; Serpent selected as a fresh non-hash locus after scout 2027-01-01 (merged+open+closed search for serpent: only closed LT frontier #5526; Simon128 round/full encryption merged #5239/#6085, SM4 LT closed #5627, ChaCha quarter-round merged #5251); program designed as a 66-directive straight-line routine and simulation-checked (spec equations == S0 table + LT reference on 20000 random 64-bit state/subkey lanes; zero state/subkey gives output words 0x7000, 0, 0x1fffffff, 0xfffffc7f) before formalization; local Kraken pin build approved by the user 2027-01-01.",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "Ross Anderson",
+          "Eli Biham",
+          "Lars Knudsen"
+        ],
+        "priority_evidence": "Serpent AES submission / bitslice description predates this submission; read 2027-01-01.",
+        "reference": "https://www.cl.cam.ac.uk/~rja14/serpent.html",
+        "relationship": "Serpent algorithm source: first-round key mixing, S0 S-box and linear transformation equations.",
+        "title": "Serpent block cipher (bitslice description)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-serpent-first-round-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped bundler mirror compile exit 0 with the same axioms; canonical pp.all statement render 15397 bytes (hard gate 32768)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Candidate selection, collision scout, program design/simulation, proof generation and submission draft by Muse Spark (Meta AI) via Muse for dwiky22; Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Routine correctness for this specific 66-directive program under Kraken's AArch64 straightlineStep semantics only: exactly one Serpent first round in the bitslice description (no IP/FP, no key schedule, rounds 2-32 and decryption are not claimed), state/subkey words are supplied as 64-bit lanes of which the low 32 bits are the Serpent words (the mask lane is pinned to 0xffffffff), intermediates are quantified subject to the stated key-mix/S0/LT equations, the pad lane is rewritten with its own value, final temp registers, SP and status are not claimed, and no side-channel, timing or real-hardware claim is made."
+}
