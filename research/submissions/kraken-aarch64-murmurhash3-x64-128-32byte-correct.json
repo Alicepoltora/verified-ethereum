@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes MurmurHash3 x64_128 of an exactly 32-byte input with 64-bit seed, every seed/lanes/layout (formal)",
+  "claim": "A 58-directive straight-line AArch64 program over a 14-lane 112-byte little-endian window (seed lane, four input lanes forming the exactly 32-byte input, the six MurmurHash3 x64_128 constants c1=0x87c37b91114253d5, c2=0x4cf5ad432745937f, block addends 0x52dce729 and 0x38495ab5, and fmix64 multipliers 0xff51afd7ed558ccd and 0xc4ceb9fe1a85ec53 supplied in the window and pinned by equation to their exact values, two free output lanes, one pad lane) computes MurmurHash3_x64_128 of the 32-byte input with the 64-bit seed for every seed, input lanes and code layout, under pinned Kraken AArch64 straightlineStep semantics: h1=h2=seed; two 16-byte blocks k1=rotl31(l*c1)*c2, h1=rotl27(h1^k1)+h2, h1=h1*5+0x52dce729, k2=rotl33(l'*c2)*c1, h2=rotl31(h2^k2)+h1, h2=h2*5+0x38495ab5 (rotations stated as rotateRight 33/37/31/33); finalize h1^=32, h2^=32, h1+=h2, h2+=h1, fmix64 on both accumulators, h1+=h2, h2+=h1. The two 64-bit outputs are stored in lanes 11 and 12, lanes 0-10 and 13 are unchanged, and memory outside the 112-byte window is framed byte-for-byte.",
+  "novelty": "First MurmurHash3 x64_128 routine correctness at exactly 32 bytes (two full 16-byte blocks, both 64-bit outputs) over pinned Kraken AArch64 semantics in this track: scout 2027-01-01 for 'MurmurHash3 x64', 'MurmurHash3 128' and the slug found no merged or open 32-byte contribution (nearest neighbours, disclosed: PR #6762 by pangjia351, OPEN, created 2027-01-01 14:12 WIB, MurmurHash3 x64_128 of an exactly 16-byte input, one block; and its closed cap-close predecessor PR #6735, the same 16-byte one-block case, never queued or credited. Input length is disjoint, 16 vs our 32 byte, one vs two blocks, so #6762 is not a clone of and does not subsume this submission, nor vice versa; this 32-byte two-block statement, program, window and proof are independently built and disjoint in length, schedule and outputs). The dual-accumulator cross-add block structure (h1+=h2 before the *5 addend step, h2+=h1 likewise), six pinned constants and dual fmix64 finalization distinguish it from credited single-accumulator 32-byte routines (xxHash64 #6527, CityHash64 #6605, MetroHash64 #6664, MurmurHash64A #6696).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6696",
+      "relationship": "Nearest credited routine: Kraken AArch64 MurmurHash64A exactly-32-byte routine correctness; generic 64-bit AArch64 step-lemma prefix pattern and statement shape (quantified abbreviations, program literal, Eventually straightlineStep, framing) followed with disclosure, substance disjoint (MurmurHash2 64A single accumulator xor-shift-47 vs MurmurHash3 x64_128 dual accumulator rotate/cross-add/fmix64, two outputs)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6527",
+      "relationship": "Credited Kraken AArch64 xxHash64 32-byte routine correctness; same routine-correctness pattern, disjoint algorithm, constants, accumulator structure and finalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6762",
+      "relationship": "OPEN (created 2027-01-01 14:12 WIB, pangjia351): MurmurHash3 x64_128 exactly-16-byte one-block routine by another contributor. Disclosed as nearest open neighbour; input length is disjoint (16 vs our 32 byte, one vs two blocks), so it is not a clone of and does not subsume this exactly-32-byte two-block submission, whose program/proof are independently built."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6735",
+      "relationship": "Closed without queuing (contributor intake cap-close, never credited): MurmurHash3 x64_128 exactly-16-byte routine by another contributor. Disclosed as nearest neighbour; this submission is the exactly-32-byte two-block case with independently generated program/proof, not a copy or repost of that PR."
+    },
+    {
+      "reference": "https://github.com/aappleby/smhasher/blob/master/src/MurmurHash3.cpp",
+      "relationship": "Source of the algorithm: MurmurHash3_x64_128 (c1, c2, rotl31/27/33/31 block mixing, h=h*5+addend steps, length-32 finalization with fmix64); equations transcribed from it, no code copied. Other lengths, the tail switch and x86_128 are not claimed."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+      "relationship": "Pinned upstream Kraken AArch64 semantics (OmniSemantics) imported and specified over; program written for this submission."
+    }
+  ],
+  "research_direction": "Kraken routine correctness over pinned ISA semantics: MurmurHash3 x64_128, exactly 32-byte input, dual output, AArch64.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #6527, #6605, #6664 and #6696; MurmurHash3 x64_128 exactly-32-byte AArch64 selected after scout 2027-01-01 (merged+open+closed search for MurmurHash3 x64 / MurmurHash3 128 / slug: only closed cap-close 16-byte #6735 and closed fmix64 frontier #5382/#5303, no merged/open 32-byte routine); program designed as a 58-directive straight-line routine and simulation-checked (Lean spec equations == reference MurmurHash3_x64_128 length-32 specialization on 20000 random seed/input cases) before formalization; local Kraken pin build approved by the user 2027-01-01.",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "Austin Appleby"
+        ],
+        "priority_evidence": "aappleby/smhasher src/MurmurHash3.cpp predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/aappleby/smhasher/blob/master/src/MurmurHash3.cpp",
+        "relationship": "MurmurHash3_x64_128 algorithm source: constants c1/c2, block rotations, cross-add h*5+addend steps, length-32 finalization with fmix64.",
+        "title": "MurmurHash3 implementation"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-murmurhash3-x64-128-32byte-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped bundler mirror compile exit 0 with the same axioms; canonical pp.all statement render 16711 bytes (hard gate 32768)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Candidate selection, collision scout, program design/simulation, proof generation and submission draft by Muse Spark (Meta AI) via Muse for dwiky22; Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Routine correctness for this specific 58-directive program under Kraken's AArch64 straightlineStep semantics only: MurmurHash3_x64_128 for exactly a 32-byte input supplied as four 64-bit lanes plus a 64-bit seed lane (other lengths and the tail switch are not claimed), the six algorithm constants are supplied in the memory window and pinned by equation to their exact values, intermediates are quantified subject to the stated two-block and finalization equations, final temp registers, SP and status are not claimed, and no side-channel, timing or real-hardware claim is made."
+}
