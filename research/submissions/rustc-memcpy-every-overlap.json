@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "rustc's AArch64 memcpy at every overlap: exact final memory dst[i] = src[i mod (dst-src)], the upstream MemcpyPost for dst <= src incl. dst = src",
+  "claim": "ArmMemcpyOverlap.every_overlap is stated over pinned leanVM@10faa2fc definitions only (NativeRustcArm.Spec, Placed, Mapped, NoWrap, BytesAt, SameOutside, InRange, Saved, MemcpyPost and the ingested NativeRustcArm.Common.Memcpy.code, rustc's memcpy from Bridge/rustc/mem.rs). For every Host placing that code and every entry state m whose n-byte ranges at d = X0 and s = X1 (n = X2) are mapped and do not wrap, with no separation premise between them: (1) the run from the memcpy entry reaches retOf m in a state m' with X0 = d, BytesAt m'.dmem d ((List.range n).map fun i => (m.dmem.get? (s + BitVec.ofNat 64 (i % (d.toNat - s.toNat)))).getD 0), SameOutside m.dmem m'.dmem (InRange d n) and Saved m m' (callee-saved registers, SP, mapped bytes). With Lean's truncated subtraction and i % 0 = i, this one formula is the ordinary copy when the ranges are apart, the source bytes in order whenever d <= s (d = s and every overlap with d below s), and for s < d < s + n the period-(d - s) repetition of the source's first d - s bytes, which is what the forward loops write there. (2) Where d <= s, d = s included, the run meets the upstream MemcpyPost, so the placement the contract's docstring leaves uncovered now has a Spec with the contract's own postcondition. Lean 4.36.0 in the verified-ethereum v7 image 7e0e8499, no sorry, axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "New argument: one forward-copy invariant valid at every offset. After i bytes the destination holds the law's first i bytes and all other memory is the entry memory. The lemma read_src shows that the byte the next load fetches, at s + i + t, is the law's byte i + t whenever g = d - s is 0 or exceeds t: either it is not yet written, and then (i + t) % g = i + t, or it was written g positions earlier, and (i + t - g) % g = (i + t) % g. The byte loop reads at t = 0; the word loop runs only when d, s and n are multiples of 8 (the alignment test is shown to give all three), so g = 0 or g >= 8. Each iteration runs as two symbolic blocks split after the load, each in a one-region environment, so the load and store windows never need to be disjoint. This closes the AArch64 placement that upstream Bridge/Elf/Arm/Spec/Mem.lean:29-30 leaves open (\"`dst` and `src` are disjoint (`Apart`), so the contract does not cover `dst = src`, which the code handles too.\") and the memory side of credited #6370, whose limitations say \"No copy correctness claim for overlap.\" On x86-64 the identical-pointer case is credited #6588 (a write-back argument for RSI = RDI); no record gives the final memory of the rustc memcpy under partial overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6588",
+      "relationship": "Credited x86-64 sibling (helvb): the x86-64 memcpy for identical pointers, \"Assume StackOk m 0, RSI = RDI and one mapped, nonwrapping range of RDX bytes\", proved by writing back the value each iteration reads. Its limitations: \"The claim concerns the ingested x86-64 assembly and excludes partial overlap and source-language semantics.\" This record treats the AArch64 routine at every overlap with a forward invariant; it neither restates nor reuses #6588's proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6370",
+      "relationship": "Credited (misaka-eth): exact Kraken step counts of the same AArch64 memcpy for every mapped nonwrapping destination/source pair. Its limitations: \"No copy correctness claim for overlap.\" This record gives that memory claim. Adapted with credit: its window lemma and the structure its novelty describes as \"Splitting copy iterations after the load and carrying mappedness into a fresh single-region store environment\"."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_sig_asm/NativeRustcArm/Mem/Memcpy.lean#L91-L105",
+      "relationship": "Upstream leanVM proof of MemcpyPre/MemcpyPost for the same code; its src_same uses Apart to keep the source unchanged while the destination is written. Its helpers (extend, the alignment test, idx, the entry and exit blocks) are inlined here; its two-region loop bodies and src_same are replaced by the split blocks and read_src."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5996",
+      "relationship": "Credited x86-64 memcpy contract in every Host under MemcpyPre. Its limitations: \"The contract covers disjoint destination and source only (MemcpyPre requires Apart), so it does not cover dst = src, which the code handles too.\" Different ISA; the AArch64 form of that uncovered placement is settled here together with every partial overlap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4724 and https://github.com/MuncleUscles/verified-ethereum/pull/5008",
+      "relationship": "Credited criteria for when sequential Kraken.Mem byte copies (#4724) and block copies (#5008) equal snapshot copies, via origin maps. They classify abstract schedules over Mem.loadBytes/storeBytes, not a compiled routine; this record gives the rustc loop's exact output at every overlap, including placements where sequential and snapshot copies differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5825",
+      "relationship": "Credited exact final bytes of Kraken x86-64 REP MOVSB through a backward origin walk (\"No general memmove behavior is assumed.\"). A single string instruction on another ISA, not the rustc memcpy loop."
+    }
+  ],
+  "research_direction": "Exact input-output laws of leanVM's trusted rustc machine-code routines where their documented contracts stop",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "AArch64 memcpy contract and its uncovered placement",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Arm/Spec/Mem.lean#L29-L38",
+        "relationship": "MemcpyPre, MemcpyPost and the docstring naming dst = src as not covered; the statement uses these definitions.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      },
+      {
+        "title": "rustc memcpy source",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/rustc/mem.rs#L10-L34",
+        "relationship": "The forward word and byte loops whose compiled form is proved here.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      },
+      {
+        "title": "Compiled AArch64 memcpy",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/rustc/asm/signatures-aarch64.s#L47-L77",
+        "relationship": "The assembly ingested as NativeRustcArm.Common.Memcpy.code, the code the theorem runs.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      },
+      {
+        "title": "Upstream AArch64 memcpy contract proof",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_sig_asm/NativeRustcArm/Mem/Memcpy.lean",
+        "relationship": "Proof adapted for the entry, exit and helper lemmas, as described in prior_art.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      }
+    ],
+    "discovery_basis": "Read the limitations of the credited memcpy records (#5996, #6230, #6370, #6588) against the pinned contracts. On 2027-01-01 searched this track's PRs in all states for memcpy, memmove, overlap, alias, identical or same pointer, copy, rep movs, MemcpyPre and partial overlap, listed the newest 40, and checked leanVM PRs and commits on the memcpy files after the pin. Searches may miss unindexed work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rustc-memcpy-every-overlap.json",
+    "reproduce": "pnp check research/submissions/rustc-memcpy-every-overlap.json --lean (verified-ethereum protocol a01f3e75, image 7e0e8499; imports Elf.Arm.Sym, Bridge.Elf.Arm.Spec.Mem and Bridge.NativeRustcArm.Code.Common.Memcpy(.Names) at leanVM 10faa2fc)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "Claude Opus 5.5",
+      "harness": "Claude Code"
+    },
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted Lean 4 proof (Claude Code): statement, the read_src invariant, the split-block loop proofs and the record. Entry, exit and helper lemmas adapted from the leanVM contributors' NativeRustcArm memcpy proof; the window lemma and split-after-load structure adapted from #6370 (misaka-eth)."
+  },
+  "limitations": "Scope: the ingested AArch64 bytes of rustc's memcpy at leanVM 10faa2fc (NativeRustcArm.Common.Memcpy.code, from signatures-aarch64.s) under Kraken@6930e39c's AArch64 semantics and the bridge's memory model (Eventually over step1, data memory as a partial byte map, Mapped and NoWrap as stated). The Host is arbitrary but must place the code. x86-64 is not in this bundle: Kraken@6930e39c's AArch64 and x86-64 syntax modules both declare the root constant instHashableConstExpr.hash, so no Lean environment imports both. Partial overlap of the x86-64 memcpy is outside this record's scope; its dst = src case is credited #6588. Not claimed: step counts or first arrival (see #6370), per-step confinement of intermediate states, the vm build's memcpy instance (not in the verifier image), Rust source-level semantics, hardware behaviour. leanVM's verifier call sites satisfy MemcpyPre (Apart), so overlapping placements are not reached from VerifyCorrect; no defect is claimed: the record states what the code computes there. The proof inherits the trust its sources place in Kraken's semantics and in the assembler, linker and loader."
+}
