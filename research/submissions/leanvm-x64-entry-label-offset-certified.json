@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Original formalization: isolated the entry-label offset gap in the x86-64 linked-ELF bridge at leanVM 10faa2fc, built a minimal ET_EXEC witness whose certified entry executes a prefix instruction the proved entry label skips, and proved verifyX64Elf and checkLinkedElfX64 both accept it while labelTable resolves f five bytes past the certified address.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xdcCEF632D29C914E0cE3B4217132c6A19f239693"
+  },
+  "claim": "At pinned leanVM 10faa2fc, nothing in verifyX64Elf or checkLinkedElfX64 binds a spec.codeFns name to the first directive of its program. Discovery binds the name to the hint or symbol address that becomes lay.codeAddrs, verifyX64ElfBytes checks the program bytes at that address using the name only in error strings and the alignment check, and X64ElfLayout.labelTable resolves the entry label to wherever the .label directive sits inside the program. The exhibited program mov eax, 1; f: ret (bytes B8 01 00 00 00 C3) at 0x10100 in a minimal ET_EXEC ELF is certified: verifyX64Elf accepts the layout with codeAddrs [0x10100] and instrSizes [[5, 1]], checkLinkedElfX64 with hint (f, 0x10100) accepts end to end, yet labelTable resolves f to 0x10105. A binding calling f at the certified address executes the prefix and returns with rax = 1, while execution from the proved entry label f returns with rax untouched. The prefix is inside the certified bytes but outside the proved entry stream. The fix is to require each codeFns program to start with .label name, equivalently entry-label address equals codeAddr; the AArch64 bridge has the identical shape.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leanvm-x64-entry-label-offset-certified.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/leanvm-x64-entry-label-offset-certified.json --lean with the pinned Policy v7 verifier image. The theorem is EntryLabelOffset.entry_label_offset, an existential over spec, layout and ELF bytes proved by decide +kernel on the concrete 520-byte ET_EXEC witness and rfl on codeFns, codeAddrs and labelTable; no sorry, axioms only propext, Classical.choice and Quot.sound. It was also compiled locally against Bridge.Elf.X64.BinaryBridge at leanVM 10faa2fc."
+  },
+  "kind": "lemma",
+  "limitations": "Latent validator defect: currently ingested programs always start with the entry label, so shipped specs are unaffected; the witness is a spec-generic program shape the validator accepts, of the same kind as merged #6089 and #3645. The theorem exhibits the x86-64 bridge only; the AArch64 bridge has the identical labelTable/verify/discovery shape but is not separately formalized here. It does not claim any deployed binary contains an offset entry label.",
+  "novelty": "Title searches on 2027-01-01 for entry label, labelTable, codeAddr label and non-canonical found no claiming PR for a program whose entry label is offset from its certified address. Nearest neighbours are distinct roots: open #3902 is a .dynsym export at a different address than the verified copy, open #6729 is rodata discovery completeness, open #6300 is label-addend extent, and closed #6270 is a label-only empty program. Fixing any of those would not fix this, and vice versa. The slug is absent from the research branch.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum open PR #3902: .dynsym exports f at a different address than the verified copy",
+      "relationship": "Same bridge, different root: an export-binding gap fixed in dynsym checks, not in program-shape validation. It does not cover an entry label offset inside the certified program."
+    },
+    {
+      "reference": "verified-ethereum open PR #6729: checkLinkedElfX64 rejects verifyX64Elf-certified ET_EXEC program via undiscovered rodata table",
+      "relationship": "Same checker pair, opposite direction: discovery completeness for rodata, not entry-label binding. Neither fix implies the other."
+    },
+    {
+      "reference": "verified-ethereum merged PR #6089: verifyArmElf certifies RET at a 2-mod-4 address",
+      "relationship": "Same spec-generic validator-defect class in the AArch64 bridge, different missing check: alignment, not entry-label offset."
+    }
+  ],
+  "problem": "verified-ethereum",
+  "provenance": {
+    "discovery_basis": "Read BinaryBridge.lean at 10faa2fc: discoverX64ElfLayout binds codeFns names to hint/symbol addresses, verifyX64ElfBytes never checks the program begins with .label name, and x64ProgramLabels/labelTable resolve the label at its directive offset. Built a minimal ET_EXEC witness (mov eax,1; f: ret at 0x10100) and confirmed by evaluation and kernel decide that verifyX64Elf and checkLinkedElfX64 accept while labelTable gives f = 0x10105. Title searches 2027-01-01 found no claiming PR. No external proof was used.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7 is the leanVM pin in the current Policy v7 objective.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/BinaryBridge.lean",
+        "relationship": "x86-64 linked-ELF bridge imported directly; code and license remain upstream's.",
+        "title": "leanVM BinaryBridge at 10faa2fc"
+      }
+    ]
+  },
+  "research_direction": "Linked-ELF bridge soundness: entry-label binding versus certified code address",
+  "schema_version": 3,
+  "title": "leanVM x64 linked-ELF entry-label offset: checkLinkedElfX64 certifies mov eax,1; f: ret at 0x10100 while label f resolves to 0x10105 (formal)"
+}
