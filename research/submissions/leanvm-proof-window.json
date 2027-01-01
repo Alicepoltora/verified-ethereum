@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Read a byte interval of leanVM prover output with bounded storage before its final length is known",
+  "claim": "Fix an offset a and a positive width w. The one-pass writer in ProofRange.result returns exactly drop a then take w of the bytes produced by LeanVM.Prover.runFrom between arbitrary earlier front and back writes. The equality holds in any lawful permutation monad for every program, optional script, sponge and list of committed trees. The writer needs no final length. It keeps at most a + w bytes in the two accumulator lists between writes, and consumes a query's openingTokens in forward order without flattening the opening. For a fixed front f, two back histories give the same interval for every possible intervening byte string iff their first a + w - f.length bytes agree, using truncated subtraction and list take.",
+  "novelty": "Later writes can move an earlier query into or out of the requested interval. Store the intersection with the front in reverse and the still observable prefix of the back in final order. A front write can lower the back limit, and each query token displaces old back bytes. A splice invariant covers both changes together and lifts to every runFrom branch, including missing commitments and nonce exhaustion. Necessity of the retained back information follows by choosing an intervening string of zeros that moves each potentially visible index into the window. For example, at offset three and width one with no front yet, any of the first four back bytes can still become the output.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5418",
+      "relationship": "Closest. A limited sink either keeps a whole proof or discards the payload after overflow and reports its size. The new sink still produces the requested interval on arbitrarily long proofs and characterizes exactly what earlier back bytes remain observable."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5545",
+      "relationship": "A FIFO producer can retire trees early on execution programs. This result retains the native commitment list and addresses byte storage for arbitrary verifier programs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/558",
+      "relationship": "Connects a Rust prover driver to native proof bytes. This result uses imported runFrom as the reference and proves a different output contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/467",
+      "relationship": "Interleaving and reconstruction for verifier byte reads concern a supplied proof. The new theorem extracts bytes as a prover generates the two-ended stream."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1224",
+      "relationship": "Two-ended consumption by the verifier. Here a producer extracts a range as it is generated, before the complete length is known."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6258",
+      "relationship": "Describes truncation at a missing commitment. The writer returns the requested bytes from surrounding writes when the native branch ends with an empty suffix."
+    }
+  ],
+  "research_direction": "Bounded-memory prover output extraction for the pinned leanVM verifier language, preserving transcript effects and byte order.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5418",
+        "title": "leanVM runScript — capacity-limited two-ended serialization with exact sizing and native failure semantics",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "The driver adapts this recursor and two-ended accumulator pattern. The storage rule, token fold, range invariant and distinguishability proof are new. No lemma from the earlier artifact is called.",
+        "priority_evidence": "Credited pr-5418-aa7f95c4661b-f514aaec46e0."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean#L43-L62",
+        "title": "leanVM openingTokens and openingBytes",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The query fold consumes these native tokens. Its correctness uses the reverse and flatten order of the specified opening.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean#L169-L204",
+        "title": "leanVM runFrom and runScript",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The driver follows these branches and uses the same permutation actions. The theorem compares with the imported runFrom, including terminal and failure behavior.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Reviewed the local credited index, current open Verified Ethereum titles, merged research records and the pinned leanVM source for runFrom, runScript, streaming, byte ranges, front and back buffers and token emission. Read the #5418 source and compared #5545, #558 and #467. This bounded search found no equal range contract and gives no global priority guarantee. Additional GitHub searches in Verified Ethereum and leanVM covered runFrom, openingTokens, two-ended writing, proof slicing, ranges and windows."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-proof-window.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-proof-window.json --lean in the pinned verified-ethereum Policy v7 environment. Check ProofRange.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to derive the interval writer, prove its payload bound, exact continuation criterion and native monadic simulation, and check independent examples. Adapted the control-flow pattern from #5418 with attribution."
+  },
+  "limitations": "The accumulator budget counts retained byte payload. It excludes the front length counter, list overhead, transient values, native openingTokens, script, trees and permutation state. The equivalence on back histories is for a byte sink allowing arbitrary intervening bytes. It is not a memory lower bound for all native scripts or a restricted set of reachable transcripts. The construction is specified by a Lean recursor. It does not claim measured speedup, Rust conformance or proof acceptance."
+}
