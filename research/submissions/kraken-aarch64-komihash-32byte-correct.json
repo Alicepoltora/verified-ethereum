@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes komihash 5.x of an exactly 32-byte input with 64-bit seed, every seed and layout (formal)",
+  "claim": "A 39-directive straight-line Kraken AArch64 program, for every 64-bit seed, every 32-byte input and every frame layout, leaves in its output slot exactly the komihash 5.x digest komihash(msg, 32, seed) of that input under that seed (upstream avaneev/komihash 5.10, komihash.h). The routine loads a 14-lane window with seven ldp, forms the pi-constant base state, applies the checkerboard seed masks 0x5555555555555555 and 0xAAAAAAAAAAAAAAAA, runs the preseed HASHROUND, then HASH16 on lanes (l0,l1) and on (l2,l3), sets r1 = Seed1 xor 1 and r2 = Seed5, and finishes with HASHFIN: five kh_m128 rounds, each taking the low half of the 64x64 product into Seed1 and adding the high half into Seed5 before the xor. The digest is stored at lane 13. Proved against the pinned Kraken Eventually straightlineStep semantics (kevaundray/kraken@6930e39c); root `Contribution.result`, no dependencies, standard axioms only.",
+  "novelty": "komihash has no credited or rejected record in this track; the evidence index was censused on 2027-01-01 for the name, the slug and the algorithm's distinguishing constants, with zero hits. Its substance is disjoint from the credited routines in this family. komihash's kh_m128 splits one 64x64 product into a low half that REPLACES one accumulator and a high half that ADDS into a second, and it seeds from a pi-derived base state through checkerboard masks; t1ha2 (#6796, ours) alternates two accumulators across four mixup64 rounds and finishes with add-ROR and madd, MurmurHash64A (#6696) is serial xor-shift-47 chunk mixing, MetroHash64 (#6664) is cross-add absorb with rotate-right-37, CityHash64 (#6605) is HashLen16Mul, and xxHash64 (#6527) is four-lane round and merge. New proof content: a bitwise AND step lemma in the pinned Kraken form for the mask stage, and the five-round kh_m128 chain carried through a 14-lane frame.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6796",
+      "relationship": "Our own t1ha2 routine, merged, used as the structural model: same statement pattern (quantified abbreviations, program literal, Eventually straightlineStep, framing). Algorithm, constants and schedule are disjoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6696",
+      "relationship": "Nearest credited routine by a third party: MurmurHash64A exactly-32-byte routine correctness; same pattern, disjoint algorithm (serial xor-shift-47 mixing vs komihash's low/high product split)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6664",
+      "relationship": "Credited MetroHash64 32-byte routine; same pattern, disjoint algorithm and constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6605",
+      "relationship": "Credited CityHash64 32-byte routine; same pattern, disjoint algorithm and constants."
+    }
+  ],
+  "research_direction": "Kraken routine correctness: verified assembly routines over pinned ISA semantics (MurmurHash64A, exactly 32-byte input, 64-bit seed, on AArch64).",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #6527, #6605, #6664 and #6696, and in our own merged #6796. komihash was selected after a written census of fifteen candidate routines on 2027-01-01 in which each of the other fourteen was rejected with a stated reason: wyhash and FNV have rejected step records in the family, HighwayHash and SipHash exceed the source budget or duplicate credited #6427, xxHash32 is a sibling of credited #6527, CRC32C belongs to the rejected CRC32 family, and FarmHash64 was dropped earlier because at 32 bytes its equations coincide with credited CityHash64 #6605. komihash was the first candidate clean on all counts. The algorithm was re-read from the komihash 5.10 header and transcribed before the AArch64 schedule was written and proved.",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "title": "Kraken: AArch64 OmniSemantics",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; the routine program is written for these pinned semantics.",
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01."
+      },
+      {
+        "authors": [
+          "Aleksey Vaneev"
+        ],
+        "reference": "https://github.com/avaneev/komihash",
+        "title": "komihash: a very fast, high-quality hash function",
+        "relationship": "Upstream reference implementation (komihash.h, version 5.10) that the specified digest function transcribes.",
+        "priority_evidence": "Upstream komihash 5.10 predates this submission; read 2027-01-01."
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/kraken-aarch64-komihash-32byte-correct.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/kraken-aarch64-komihash-32byte-correct.json (no dependencies)."
+  },
+  "dependencies": [],
+  "limitations": "Exactly 32-byte inputs only: the len=32 path of komihash 5.x, with the two HASH16 stages and the fixed HASHFIN chain. Other lengths, the streaming komihash API and the komirand generator are not covered. Straight-line semantics only: no exception, alignment or concurrency modelling. The routine is proved correct against the transcribed specification of komihash 5.10; a change in a future upstream version would not be covered.",
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "contributions": "Candidate census over fifteen routines with a written rejection reason for each, transcription of komihash 5.10 from the upstream header, design of the 39-directive AArch64 schedule with the 14-lane frame, the AND step lemma, and the Lean proof: all by Claude agents working for the wallet holder. Independent packaging checks by the submitting agent: forbidden-construct scan, namespace-pairing check, and size measurement against the track caps. Lean 4.36.0 against Kraken@6930e39c: compile exit 0, no sorry, 57.7s, axioms propext / Classical.choice / Quot.sound only.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Claude",
+      "harness": "Claude Code"
+    }
+  }
+}
