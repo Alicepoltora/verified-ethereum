@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes one RECTANGLE round (AddRoundKey, SubColumn S-box, ShiftRow), every state/subkey/layout (formal)",
+  "claim": "A 57-directive straight-line AArch64 program over a 14-lane 112-byte little-endian window (lanes 0-3 the four 16-bit rows x0..x3 of the 64-bit RECTANGLE state, lanes 4-7 the round subkey rows k0..k3, lanes 8-11 the output rows, lane 12 the pinned 16-bit mask 0xffff, lane 13 a pad lane rewritten with its own value) computes exactly one RECTANGLE round for every state, subkey and code layout, under pinned Kraken AArch64 straightlineStep semantics: AddRoundKey a=(x0^k0)&&&mask, b=(x1^k1)&&&mask, c=(x2^k2)&&&mask, d=(x3^k3)&&&mask; SubColumn, the 4-bit S-box with table 6 5 c a 1 e 7 9 b 0 3 d 8 f 4 2 (column a+2b+4c+8d -> w+2x+4y+8z) applied to all 16 columns at once in bitslice ANF form w=a^ab^c^d, x=1^a^b^c^bd, y=1^ab^c^ac^bc^abc^d^cd, z=b^ac^bc^d^ad^bcd with the constant 1 given by the mask word; then ShiftRow, left rotations of the 16-bit rows by 0/1/12/13 stated as ((v <<< k) ^^^ (v >>> (16-k))) &&& mask; the new rows are stored in lanes 8-11, lanes 0-7 are unchanged and memory outside the 112-byte window is framed byte-for-byte.",
+  "novelty": "First RECTANGLE contribution in this track: scout 2027-01-01 for 'rectangle', 'rectangle round', 'rectangle-80', 'shiftrow' and 'subcolumn' (merged+open+closed) found no RECTANGLE cipher contribution at all (only unrelated uses of the word rectangle). This is a lightweight SP-network locus distinct from the credited hash routines (xxHash64 #6527, CityHash64 #6605, MetroHash64 #6664, MurmurHash64A #6696, SipHash-2-4 #6427) and from the merged Ascon permutation #6318 / ChaCha quarter-round #5251: the substance is the AddRoundKey plus the 16-column bitslice SubColumn S-box in ANF form plus the ShiftRow rotations 0/1/12/13 over 16-bit rows, stored as a complete new state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6696",
+      "relationship": "Nearest credited routine: Kraken AArch64 MurmurHash64A exactly-32-byte routine correctness; generic 64-bit AArch64 step-lemma prefix pattern and statement shape (quantified abbreviations, program literal, Eventually straightlineStep, framing) followed with disclosure; substance disjoint (hash rounds vs RECTANGLE AddRoundKey + SubColumn + ShiftRow)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6318",
+      "relationship": "Merged Ascon-p[12] permutation routine; disclosed as the nearest lightweight-cipher routine in the track, but a different cipher and structure (320-bit sponge permutation vs 64-bit SP-network round with 16-bit rows)."
+    },
+    {
+      "reference": "https://www.sciengine.com/parse/pdf/1674-733X/sbGzY74jnqQc8Pis9.pdf",
+      "relationship": "Source of the algorithm: Zhang, Bao, Lin et al., RECTANGLE: a bit-slice lightweight block cipher suitable for multiple platforms (round = AddRoundKey, SubColumn with S-box table 6 5 c a 1 e 7 9 b 0 3 d 8 f 4 2, ShiftRow left rotations 0/1/12/13); S-box ANF equations derived from the table and verified against it in simulation; no code copied. Key schedule and rounds 2-25 are not claimed."
+    },
+    {
+      "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+      "relationship": "Pinned upstream Kraken AArch64 semantics (OmniSemantics) imported and specified over; program written for this submission."
+    }
+  ],
+  "research_direction": "Kraken routine correctness over pinned ISA semantics: RECTANGLE round (AddRoundKey + SubColumn + ShiftRow), AArch64.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #6527, #6605, #6427 and #6696; RECTANGLE selected as a fresh lightweight SP-network locus after scout 2027-01-01 (merged+open+closed: zero RECTANGLE cipher hits; Ascon merged #6318, Simon128 merged #5239/#6085, SM4 closed #5627, ChaCha quarter-round merged #5251); program designed as a 57-directive straight-line routine and simulation-checked (spec ANF equations == S-box table + ShiftRow reference on 20000 random 64-bit state/subkey lanes; zero state/subkey gives output rows 0x0, 0xffff, 0xffff, 0x0) before formalization; local Kraken pin build approved by the user 2027-01-01.",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "Wentao Zhang",
+          "Zhenzhen Bao",
+          "Dongdai Lin"
+        ],
+        "priority_evidence": "RECTANGLE paper (Science China Information Sciences 2015) predates this submission; read 2027-01-01.",
+        "reference": "https://www.sciengine.com/parse/pdf/1674-733X/sbGzY74jnqQc8Pis9.pdf",
+        "relationship": "RECTANGLE algorithm source: round transformation AddRoundKey/SubColumn/ShiftRow, S-box table and row rotations 0/1/12/13.",
+        "title": "RECTANGLE: a bit-slice lightweight block cipher suitable for multiple platforms"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-rectangle-round-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped bundler mirror compile exit 0 with the same axioms; canonical pp.all statement render 12955 bytes (hard gate 32768)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Candidate selection, collision scout, program design/simulation, proof generation and submission draft by Muse Spark (Meta AI) via Muse for dwiky22; Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Routine correctness for this specific 57-directive program under Kraken's AArch64 straightlineStep semantics only: exactly one RECTANGLE round (AddRoundKey, SubColumn, ShiftRow; no key schedule, rounds 2-25, final AddRoundKey and decryption are not claimed), state/subkey rows are supplied as 64-bit lanes of which the low 16 bits are the RECTANGLE rows (the mask lane is pinned to 0xffff), intermediates are quantified subject to the stated AddRoundKey/ANF/ShiftRow equations, the pad lane is rewritten with its own value, final temp registers, SP and status are not claimed, and no side-channel, timing or real-hardware claim is made."
+}
