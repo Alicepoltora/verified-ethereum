@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Recover the original continuation across two musl x64 jumps in Kraken",
+  "claim": "For the two musl instruction sequences at local entry zero, assume an eight-word RAM buffer disjoint from the readable return slot. setjmp returns zero to the stacked PC with RSP advanced by eight. For every later longjmp entry with the same buffer pointer and eight saved words, the second block reaches that same PC and stack pointer, restores the original RBX, RBP, R12 through R15, preserves the later data memory and returns the low 32 bits of RSI zero-extended to RAX, with zero converted to one.",
+  "novelty": "The second call may start with unrelated saved registers, stack and other memory. The first execution establishes the frame contents through sequential stores while retaining the live return address. The second loads those contents and jumps indirectly after replacing RSP. Its value follows from the actual XOR, CMP and ADC including the zero case. The sigsetjmp continuation uses restored RBX as its buffer pointer before recovering the outer return address.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4618",
+      "relationship": "Saved defines a register relation. The two executions prove how register values survive an intervening state that need not satisfy Saved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5576",
+      "relationship": "The dynamic-stack example operates in a single block. A second entry with a different stack and a saved indirect PC requires a cross-call invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5449",
+      "relationship": "The characterization of a readable word leaves preservation under the stores and the final jump unresolved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4248",
+      "relationship": "Local instruction equations do not give a paired execution result across an arbitrary intervening state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6522",
+      "relationship": "The StoreJoin proof factors symbolic read admission across batches. The nonlocal return needs concrete register values, the return target and the CMP carry."
+    }
+  ],
+  "research_direction": "Cross-call correctness of x86-64 C library assembly under Kraken omni-semantics",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "musl 0784374d561435f7c787a555aeab8ede699ed298 src/setjmp/x86_64/{setjmp,longjmp}.s and src/signal/x86_64/sigsetjmp.s. Kraken 6930e39c X64/Semantics.lean and X64/OmniSemantics.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-musl-nonlocal-return.json",
+    "reproduce": "Run pnp check research/submissions/x64-musl-nonlocal-return.json --lean in the pinned environment."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the saved-word invariant, stack argument, paired block execution and return value proof. Codex checked the proof bundle and edited the submission text for helvb."
+  },
+  "limitations": "Two Kraken straightlineStep judgments over the displayed instructions and sizes. The intervening computation is quantified by its buffer preservation. The model omits linking, signal mask handling, C object lifetimes, hardware access permissions and the rest of sigsetjmp."
+}
