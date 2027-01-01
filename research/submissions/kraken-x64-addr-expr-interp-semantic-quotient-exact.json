@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken x86-64 AddrExpr.interp semantic quotient exact: scale/displacement recoverable, base-index swap iff W8 (formal)",
+  "claim": "One theorem, Contribution.addrExprInterpQuotient_exact, over the pinned Kraken@6930e39c x86-64 effective-address operand semantics (AddrExpr.interp, Reg64s.get64, BitVec.signed, Width.bytes), referenced directly in the root statement with no self-defined notions, for distinct base and index registers at 64-bit address size. The meaning determines the scale and the displacement exactly: two register-base, scaled-index, immediate-displacement operands agree in every register state and instruction position iff their scales and displacements are equal. Swapping base and index preserves the meaning in every state iff the scale is W8 (coefficient 1), the unique base/index collision. With the same register as base and index the value collapses to (1 + scale) times the signed cell plus the displacement, where the scale coefficient Width.bytes is one of 1, 2, 4, 8.",
+  "novelty": "Upstream Kraken/X64/Semantics.lean defines AddrExpr.interp (signed base, signed index times Width.bytes scale, displacement, truncated to the address size) with no stated lemmas. Checked 2027-01-01 by GitHub search in MuncleUscles/verified-ethereum (open and merged): addrExprInterpQuotient 0 hits, AddrExpr.interp+quotient 0 hits, effective-address quotient 0 hits, RegOrRip 0 hits, base-index swap scale 0 hits. Nearest distinct entries: closed #3952 (addr32 addressing frontier: base/index high halves invisible at 32-bit address size, not the 64-bit semantic quotient), closed #3837 (parser accepts rsp as index and rip with index), closed #4739 (parser accepts displacements outside disp32). Distinct from all of these: this root theorem classifies the meaning of the effective-address operand itself at 64-bit address size -- recoverability of scale and displacement for distinct base/index registers, base/index swap collision iff scale W8, same-register coefficient collapse to 1 + scale with scale in {1,2,4,8}. Root statement references pinned Kraken AddrExpr.interp/Reg64s.get64/BitVec.signed/Width.bytes directly, with no self-defined notions, no match/if-let and no proof terms in the statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c/Kraken/X64/Semantics.lean",
+      "relationship": "Defines AddrExpr.interp, Reg64s.get64/set64 and BitVec.signed with no stated lemmas. This result proves the exact semantic quotient of the effective-address operand built from them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3952",
+      "relationship": "Closed: addr32 addressing frontier, base/index high halves invisible at 32-bit address size. Distinct: that is the 32-bit truncation; this is the 64-bit meaning quotient, including scale/displacement recoverability and the base/index swap collision iff scale W8."
+    }
+  ],
+  "research_direction": "Exact semantic quotient of Kraken x64 AddrExpr.interp at W64: signed base + scale*index + disp; swap iff scale W8; same-reg coefficient 2/3/5/9.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "2027-01-01: ve reserve candidate after textbook-math-plus-anchor families (schur/frobenius/egyptian/nyquist/hanoi/golomb/lattice/elias) were merit-rejected and the extreg-interp reserve measured estStmt 6,230 over the hard cap. Scanned pinned Kraken AArch64/X64 semantics surfaces by GitHub search in MuncleUscles/verified-ethereum: ShiftRegExpr.interp, AddrExpr.eval, StatusFlags.adds/subs, MachineData.load/store, replaceLow, ShiftCountExpr, BitOffset.interp, stepString, Mem.loadBytes/storeBytes, directivesAtAddress, Effects.All, Directive.interp, fakeLayout, CSINC/CSNEG, ADRP, require_access, repString, from_hash, CondCode.invert/interp, vmovIn/vmovOut, vprord/vpsrld and ToBytes codecs all occupied by open or closed PRs. RegOrRip and the AddrExpr.interp quotient returned 0 hits. Chose its exact semantic quotient at 64-bit address size. Proof: unfolding interp after destructing the AddressSize instance for the formula directions; displacement recovery from the zero state via BitVec.ofInt_int64ToInt; scale recovery from a basis state (index cell 1, base cell 0) by subtracting the displacement and casing the four scales; swap collision from a basis state on the base register; RIP and empty-address forms by simp. No import lines in artifact source, no self-defined notions or proof terms in the root statement. Verified locally lean --trust=0 exit 0 against Kraken@6930e39c oleans, axioms propext/Classical.choice/Quot.sound only.",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned Kraken@6930e39c per verified-ethereum-config Policy v7; AddrExpr.interp, Reg64s.get64 and Width.bytes defined with no operand-quotient lemmas.",
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c/Kraken/X64/Semantics.lean",
+        "relationship": "Defines the x86-64 effective-address operand evaluation whose exact semantic quotient is proved here.",
+        "title": "Kraken.X64.Semantics at the pinned Policy v7 commit"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-x64-addr-expr-interp-semantic-quotient-exact.json",
+    "reproduce": "With Lean 4.36.0 and Kraken@6930e39c on LEAN_PATH: compile the bundle source with import Kraken.X64.Semantics (lean --trust=0); it checks with exit code 0 and #print axioms Contribution.addrExprInterpQuotient_exact reports only propext, Classical.choice and Quot.sound. Locally verified 2027-01-01 against X64 oleans built from the pinned kraken-6930e39c source (LEAN_PATH=kraken-6930e39c/.lake/build/lib/lean)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched candidate families in MuncleUscles/verified-ethereum and rejected saturated or judged ones (shifted-register, AArch64 address evaluation, status-flag producers, memory load/store dispatch, partial-register writes, shift-count masking, bit offsets, string steps, Mem load/store, layout fetch, Effects.All, directive execution, fake layout, conditional select, ADR/ADRP, access-span splitting, rep-string, nondet from_hash, condition-code inversion/quotient, AVX transfers and packed shifts, byte codecs, and textbook-math anchor families). Identified the Kraken x86-64 AddrExpr.interp semantic quotient as unstated (RegOrRip and quotient searches 0 hits). Designed the exact quotient statement anchored to AddrExpr.interp, Reg64s.get64, BitVec.signed and Width.bytes only, with no self-defined notions. Proved scale/displacement recoverability for distinct registers, base/index swap iff scale W8, same-register coefficient collapse to 1 + scale, in core Lean, no Mathlib import."
+  },
+  "limitations": "This classifies the meaning of the effective-address operand AddrExpr.interp itself at Kraken@6930e39c, at 64-bit address size. It does not address 32-bit address-size truncation of base/index, label or GOT-slot displacements, parser acceptance of rsp as index or rip with an index, or any particular instruction consuming the address (lea, mov, jmp/call). Scale/displacement recoverability is stated for distinct base and index registers; the same-register and scale-W8 swap collisions are classified separately."
+}
