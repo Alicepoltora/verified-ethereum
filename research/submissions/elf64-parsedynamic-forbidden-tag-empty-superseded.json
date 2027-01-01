@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Elf64 parseDynamic rejects empty DT_REL/DT_RELR tables and superseded DF_TEXTREL on a GOT-certifying ET_DYN (formal)",
+  "claim": "At leanVM@10faa2fc, Elf64.parseDynamic's forbidden-tag gate is presence/any-entry based where loader semantics are size/last-entry based. The witness ET_DYN certifies at the Elf64 layer: parse succeeds, bindsNow=true, loadSegmentsDisjoint and hasNonExecStack hold, and resolveGotSlot at DT_PLTGOT+8 resolves through its single R_X86_64_RELATIVE entry to 0x10000. The same image with DT_REL plus DT_RELSZ=0 is rejected with 'DT_REL relocations are unsupported', and with DT_RELR plus DT_RELRSZ=0 with 'DT_RELR packed relocations are unsupported', although the gABI size fields say both tables hold zero entries, so a loader applying entries by size (glibc and musl both iterate DT_RELSZ/DT_RELRSZ) applies none. The same image with DT_FLAGS=DF_TEXTREL followed by DT_FLAGS=0 is rejected with 'DF_TEXTREL in DT_FLAGS is forbidden', although glibc (l_info[tag]) and musl (decode_vec) record one entry per dynamic tag, so only the trailing zero survives and no text relocation is requested. Consumer: verifyX64ElfBytes/verifyArmElf call Elf64.parse first, so these loader-valid images fail certification before any code, rodata or GOT check runs; the fix is to size-gate DT_REL/DT_RELR like DT_RELA/DT_JMPREL already are and to judge DF_TEXTREL on the last DT_FLAGS entry.",
+  "novelty": "First empty-table/superseded-flag rejection witness for Elf64.parseDynamic. Fresh PR title searches in MuncleUscles/verified-ethereum on 2027-01-01: 'empty DT_REL', 'DT_RELRSZ zero', 'zero-size relocation', 'empty relocation table', 'DT_RELR empty', 'parseDynamic forbidden' all 0 hits. Neighbours disclosed: #3283 merged is the opposite direction (duplicate DT_FLAGS bindsNow any-entry accepts a GOT[1] alias glibc binds lazily); #6600 closed is duplicate DT_PLTREL superseded-entry rejection; #3951 open characterizes bindsNow/lazyBindWords; #6350/#6187 merged accept Android APS2 and AArch64 AUTH RELR tags never read. None states the empty DT_REL/DT_RELR or superseded DF_TEXTREL rejection.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3283",
+      "relationship": "Merged duplicate DT_FLAGS bindsNow any-entry defect (disclosed): accepted-but-wrong GOT[1] alias. This record is the converse gate asymmetry, rejected-but-loader-valid; no claim here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6600",
+      "relationship": "Closed duplicate DT_PLTREL superseded-entry rejection (disclosed): closest precedent for last-wins tag handling. Different tags and mechanism (presence/size gate plus DF_TEXTREL), grouped here as one gate classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3951",
+      "relationship": "Open Elf64 loader-write frontier characterizing bindsNow and lazyBindWords (disclosed). No parseDynamic forbidden-tag claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6350",
+      "relationship": "Merged Android APS2 + DT_ANDROID_RELR acceptance (disclosed): packed-relocation tags never read. This record concerns the standard DT_RELR tag at zero size being rejected."
+    }
+  ],
+  "research_direction": "Elf64 dynamic-tag gate conformance against gABI size fields and glibc/musl last-entry tag recording.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/Binary/Elf64.lean",
+        "title": "Elf64 parser at the track pin leanVM@10faa2fc",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Elf64.parse, parseDynamic, File.bindsNow, File.resolveGotSlot, loadSegmentsDisjoint and hasNonExecStack are the pinned declarations in the root statement, imported directly; no transcription.",
+        "priority_evidence": "Pinned upstream commit long predates this submission; the witness images and theorem are original to this record."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/BinaryBridge.lean",
+        "title": "verifyX64ElfBytes consumer at the track pin",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Shows the caller consequence: verifyX64ElfBytes runs Elf64.parse before code/rodata/GOT checks, so a parse rejection fails certification of the whole image.",
+        "priority_evidence": "Pinned upstream commit long predates this submission."
+      },
+      {
+        "reference": "https://refspecs.linuxfoundation.org/elf/gabi4+/ch5.dynamic.html",
+        "title": "System V gABI, Dynamic Section",
+        "authors": [
+          "Linux Foundation"
+        ],
+        "relationship": "Normative anchor: DT_REL/DT_RELSZ and DT_RELR/DT_RELRSZ pair an address with a total size in bytes, so size zero is an empty table; DT_FLAGS is a singular state-flag entry carrying DF_TEXTREL.",
+        "priority_evidence": "Published gABI specification long predates this submission."
+      }
+    ],
+    "discovery_basis": "Volume-mode verified-ethereum slot refill 2027-01-01. The originally planned duplicate DT_FLAGS/DT_FLAGS_1 bindsNow candidate was killed at fresh dedup by merged #3283; this fallback was scouted from the pinned Elf64.parseDynamic source, comparing each forbidden-tag check against gABI size semantics and glibc/musl one-entry-per-tag recording, then witnessed by kernel-checked concrete images."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/elf64-parsedynamic-forbidden-tag-empty-superseded.json",
+    "reproduce": "pnp check research/submissions/elf64-parsedynamic-forbidden-tag-empty-superseded.json with the pinned verified-ethereum config; artifact source compiles under Lean 4.36.0 importing Bridge.Elf.Binary.Elf64, no sorry, no private declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent-executed volume-mode candidate screening with fresh PR title dedup (which killed the planned bindsNow candidate via merged #3283), fallback scouting in pinned Elf64.parseDynamic, witness construction, local Lean compile and six-kernel checker verification, and submission packaging, delegated by the account holder. No upstream issue or comment was filed, per track red-line rule."
+  },
+  "limitations": "Parse-level witnesses at the Elf64 layer that verifyX64ElfBytes consumes first, not a full verifyX64Elf spec/layout witness. Loader semantics (size-driven entry iteration, last-entry tag recording) are cited from gABI/glibc/musl, not formalized in the bundle. Empty DT_REL/DT_RELR tables and duplicate DT_FLAGS are unusual linker output, and single-tag Elf64 parser quirks are significance-capped by track policy; the claim is the gate asymmetry and its certification consequence, not a soundness hole."
+}
