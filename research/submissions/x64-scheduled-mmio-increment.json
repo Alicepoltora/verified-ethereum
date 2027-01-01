@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "A tight worst-case CPU budget for a Kraken x64 MMIO poll",
+  "claim": "Consider the four-instruction program and a handler satisfying the displayed IncrementMMIO port, access and device laws with arbitrary processing delay n. Assume both four-byte port loads miss RAM. After an initial CPU turn, any interleaving with at least n+1 device turns followed by any interleaving with at least four CPU turns produces a successful scheduler return at PC 24, device idle, data memory unchanged and RAX equal to the zero-extended 32-bit successor of the initial EDI value. For the same input, a write, a busy comparison, n+1 device ticks and three more CPU turns cannot yield such a success and return at PC 17 with the result still held by the device.",
+  "novelty": "Kraken supplies the handler and scheduler but no polling termination bound. The driver is a port of the write, poll, read pattern to Kraken status codes. A comparison can be stale across device completion. We derive the CPU transitions from Executable.step and track the saved flag separately from the live status, proving one uniform suffix budget from all reachable pre-completion phases. This second schedule reaches the pending read for every delay. The exact stop and turn equations force a returned machine state. The pending PC rules out success for every such scheduler. The upstream definitions are private to their Lean module and the theorem states the laws it needs explicitly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4408",
+      "relationship": "Scalar nonmem effects are a starting point here. The consumer obtains an actual returned value after two interleaving state machines."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6533",
+      "relationship": "This proposal did not pass verification. Its stated memory access goal does not address a scheduled device or a stale comparison flag."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5431",
+      "relationship": "Its ordinary step cannot follow the initial non-memory store under these RAM misses. The scheduled handler consumes the effect and carries the device state until readback."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4248",
+      "relationship": "One jump condition does not establish termination of a polling driver under arbitrary interleavings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6592",
+      "relationship": "That proof defined both ends of a record check without a conformance proof. Here the two schedules execute the imported Kraken Executable.step, and the local specialization instantiates the laws directly with the original IncrementMMIO definitions."
+    }
+  ],
+  "research_direction": "Kraken scheduled execution and memory-mapped I/O protocol correctness",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Kraken 6930e39c X64/Examples/IncrementMMIO.lean lines 32-129 defines read_step, write_step, internal_step, handleEffects and eval_schedule. Its Silver Oak reference at cccfdb4e firmware/IncrementWait/IncrementWait.v lines 22-44 gives put_wait_get. This driver uses Kraken addresses and status equality."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/x64-scheduled-mmio-increment.json",
+    "reproduce": "Run pnp check research/submissions/x64-scheduled-mmio-increment.json --lean under the pinned image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the x64 effects, phase invariant, rank bound and driver result for arbitrary countdowns. Codex checked the proof bundle and edited the submission text for helvb."
+  },
+  "limitations": "The displayed x64 driver uses fixed directive sizes. The three scheduler equations and the device and handler laws are hypotheses. Completion takes one more tick after the countdown reaches zero. The upstream example has delay 3. The proof concerns these schedules and does not cover physical devices or compilation."
+}
