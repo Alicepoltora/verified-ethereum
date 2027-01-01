@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken Eventually transition lattice frontier: union and intersection distribute one way only, dual sharpness, inclusion collapse (formal)",
+  "claim": "Over pinned kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/OmniSemantics.lean (Post, Eventually), Contribution.kraken_eventually_transition_lattice_frontier proves, baseline-only: for two transitions t1, t2 on one state type, Eventually interacts with the pointwise transition lattice in one direction each and no further. Each component goal implies the union goal (t1 or t2 may fire at each step), and an intersection goal (one step admissible for both, same successor post) implies both component goals. Both converses fail, for dual reasons: on Nat, t1 stepping 0->{1} and t2 stepping 1->{2} let the union reach {2} from 0 by alternating, although neither component reaches it; while t1 stepping 0->{1} and t2 stepping 0->{2} both reach {1} or {2}, yet their intersection has no step at 0 because the components disagree on the successor postcondition. The frontier is exact: if t1 is pointwise included in t2, the union goal is equivalent to the t2 goal and the intersection goal to the t1 goal, and both operations commute. Kernel-checked, no sorry; axioms [propext] only.",
+  "novelty": "Novelty check 2027-01-01 in MuncleUscles/verified-ethereum: PR/issue searches 'Eventually union transition', 'Eventually alternating', 'Eventually sequential composition', 'Eventually Kleisli', 'Eventually quantifier family', 'Eventually intersection transition', 'Kraken transition lattice Eventually', 'transition union Kraken' and 'omni transition choice union intersection' all returned 0 hits; 'Kraken transition choice Eventually' returned only open #3473 (least pre-fixed point/unfolding/dead collapse) and #5431 (x64 fault-free progress); code search 'Eventually union' returned 0. Distinct from credited #5604 (deterministic iterate), #6278 (bounded-depth approximants), #6488 (transition simulation), #6607 (postcondition connectives) and #6460 (parallel product of two Eventually proofs, closed): none states union/intersection of two transitions on one state type, alternation or successor-post disagreement witnesses, or the pointwise-inclusion collapse.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum PR #6607 (merged): Kraken Eventually postcondition connective frontier: conjunction and disjunction distribute one way only, dual sharpness witnesses, exact restoration",
+      "relationship": "Closest credited work, same pinned Eventually/Post and dual-witness shape. Distinct: that bundle varies the postcondition of one transition; here the postcondition is fixed and the transition itself is combined by pointwise union/intersection, with alternation-across-steps and disagreement-within-a-step witnesses."
+    },
+    {
+      "reference": "verified-ethereum PR #6488 (merged): Kraken Eventually transition simulation frontier: exact goal preservation, preorder, strictness witnesses",
+      "relationship": "Credited neighbour relating two transitions. Distinct: simulation is a relation between transitions characterized by goal transfer; here union/intersection are new transitions built from two, and the question is distribution of Eventually over those lattice operations."
+    },
+    {
+      "reference": "verified-ethereum PR #6460 (closed): Two Kraken Eventually proofs compose only if a finished component may idle: the strict product fails on a dead done component",
+      "relationship": "Nearest composition neighbour. Distinct: parallel product of two components on a product state type; here sequential choice between two transitions on the same state type (union) and common-step restriction (intersection), no product states or idle steps."
+    },
+    {
+      "reference": "verified-ethereum PR #3473 (open): Kraken omni-semantics Eventually exact frontier: least pre-fixed point, one-step unfolding, dead-transition collapse",
+      "relationship": "Nearest open neighbour: least pre-fixed point, unfolding iff, dead-transition collapse, monotonicity, idempotence. Distinct: monotonicity in the transition alone gives only the one-way implications; this bundle proves both converses fail with concrete witnesses and pins the inclusion collapse for both lattice operations."
+    },
+    {
+      "reference": "kevaundray/kraken@6930e39c710ac5e5307612e985f97520858023ab Kraken/OmniSemantics.lean: Post, Eventually, step_cps, eventually_trans, eventually_weaken, reg_dec_loop",
+      "relationship": "Upstream pinned definitions and lemmas. Distinct: upstream never combines two transitions by union or intersection, gives no alternation/disagreement witnesses, and no inclusion collapse."
+    }
+  ],
+  "research_direction": "Kraken omni-semantics: exact transition-lattice frontier of Eventually under union and intersection.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken",
+        "title": "Kraken Kraken/OmniSemantics.lean at pinned commit 6930e39c",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over the pinned Post/Eventually definitions, imported via Kraken.OmniSemantics. Eventually is the temporal core under both Kraken omni-semantics and Program.wp, so whether goals for combined transitions (choice between step relations, or steps admissible for two relations at once) reduce to component goals determines how omni-semantics specifications can be composed and restricted.",
+        "priority_evidence": "Kraken pin 6930e39c710ac5e5307612e985f97520858023ab in the live verified-ethereum Policy v7 library set (config main 8ff67c5, protocol/clientCommit 569772d, leanVM 1dc254984ed1, re-fetched 2027-01-01); OmniSemantics.lean proves only step_cps/eventually_trans/eventually_weaken/reg_dec_loop."
+      }
+    ],
+    "discovery_basis": "A union step chooses a component existentially at every step, so a union run can alternate components across steps and reach goals neither component reaches alone; an intersection step must name one successor postcondition admissible for both, so components reaching a goal through different successor posts do not combine. Nat witnesses 0->{1} then 1->{2} (alternation) and 0->{1} versus 0->{2} (disagreement) realize both failures minimally; pointwise inclusion collapses union to the larger transition and intersection to the smaller."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-eventually-transition-lattice-frontier.json",
+    "reproduce": "Bundle v2 imports Kraken.OmniSemantics; compile source with Lean 4.36.0 against pinned Kraken@6930e39c (lean --trust=0, exit 0, no sorry) and check #print axioms Contribution.kraken_eventually_transition_lattice_frontier gives [propext] only. Same proof compiled locally against a verbatim replica of Post/Eventually before submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf184A5f41cCC0EfC4E8d4CE150547A153eB1506d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark via Muse: chose the candidate after novelty checks against open/merged PRs, wrote the transition-lattice frontier proof over the pinned Kraken definitions, verified it locally with Lean 4.36.0, and prepared the submission. No other model or human proof assistance."
+  },
+  "limitations": "The lattice frontier is for abstract transitions over the pinned Eventually operator, not tied to a specific x64/AArch64 step relation; concrete Program.wp goals still need pointwise inclusion checked for their step relations before union/intersection goals can be reduced to a component. Sharpness witnesses are on Nat and separate the directions only at the abstract level."
+}
