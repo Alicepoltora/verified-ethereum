@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "LeanVM.Guest.Prover.runGroups initial-prev aliasing exact frontier: adjacent equality iff key equality except at next=0 (formal)",
+  "claim": "Contribution.result proves, over the pinned declaration LeanVM.Guest.Prover.runGroups (Spec.Guest.Prover at leanVM@10faa2fcad8f, policy v7, the guest prover's numbering of maximal runs of one key in a key list, starting from next with an optional previous key), for every next, prev and key list: (1) length is preserved; (2) shifting the start with no previous key shifts every group number by the same amount; (3) with no previous key every group number lies in [next, next + length); (4) adjacent group numbers never decrease and increase by at most one; (5) the first two group numbers are equal iff the first two keys are equal, whenever next ≠ 0 or prev is not the first key; (6) the excluded case is sharp: for distinct k and l, runGroups 0 (some k) [k, l] = [0, 0], so two distinct runs alias to group 0, while runGroups 1 (some k) [k, l] = [0, 1]; (7) the head group number is next - 1 if prev is the first key and next otherwise. Baseline-only root, no auxiliary definitions in the statement.",
+  "novelty": "Body+title full-history dedup 2027-01-01 in MuncleUscles/verified-ethereum (GitHub search, no in:title): slug 0, runGroups alias 0, runGroups initial 0; runGroups itself has 7 closed precedent cards (run-grouping contract #1794/#4333/#3562/#3889, blockKey separation #4532, blockGroupOrder guard #3324) about the grouping contract at the call sites, where the start is a fresh group index. None states the initial-prev boundary: because a continuing run is numbered next - 1 with truncated subtraction, starting at next = 0 with prev equal to the first key makes the first run and the next distinct run both group 0. This card packages the exact frontier around that aliasing: length, shift and bounds laws, adjacent increments in {0, 1}, the adjacent-equality iff key-equality under the sharp side condition next ≠ 0 or prev ≠ first key, and the [0, 0] versus [0, 1] witness pair showing the condition cannot be dropped.",
+  "prior_art": [
+    {
+      "reference": "closed #1794/#4333/#3562/#3889 leanVM runGroups/runHeads exact run-grouping contract",
+      "relationship": "The grouping contract for guest prover run keys at fresh starts. This card is the initial-prev boundary of runGroups itself: the next = 0 aliasing of two distinct runs and the sharp side condition for adjacent equality, which the grouping contract does not state."
+    },
+    {
+      "reference": "closed #4532 blockKey framework separation and #3324 blockGroupOrder exact guard frontier",
+      "relationship": "How block keys and group order are consumed in the bus layout. No runGroups initial-state law is stated there; clauses 1-7 here are about runGroups in isolation."
+    },
+    {
+      "reference": "upstream Spec.Guest.Prover runGroups/runHeads definitions (pinned leanVM@10faa2fcad8f)",
+      "relationship": "Upstream defines runGroups and calls it with fresh starts but proves no length, shift, bounds, adjacent or aliasing characterization. Clauses 1-7 are not stated upstream."
+    }
+  ],
+  "research_direction": "leanVM guest prover streams: exact LeanVM.Guest.Prover.runGroups initial-prev aliasing frontier at Spec.Guest.Prover",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethpq.org",
+        "title": "ethpq.org research tracks",
+        "relationship": "Track territory and objective for this submission.",
+        "priority_evidence": "No result of this family is stated there; see prior_art for nearest in-track cards.",
+        "authors": [
+          "ethpq.org contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+        "title": "Spec.Guest.Prover pinned guest-prover definitions (policy v7)",
+        "relationship": "Defines LeanVM.Guest.Prover.runGroups; runGroups is the pinned declaration characterized in every clause.",
+        "priority_evidence": "The pinned module defines runGroups but proves no aliasing, adjacent-equality or shift characterization of it.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Built 2027-01-01 after verified-ethereum #6727/#6728 closed invalid because the Bridge.NativeRustcVm.Mem.Basic olean does not exist in the verifier, freeing both cap-2 slots. Restricted the rescan to Spec modules whose olean is verifier-proven (Spec.Guest.Prover passed Lean in the earlier owner/tie card) and to full-history body+title dedup; the runGroups initial-prev aliasing at next = 0 returned 0. Packaged its length, shift, bounds, adjacent increment, sharp adjacent-equality iff and [0, 0] aliasing witness into a 1200-byte baseline-only root."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/guest-rungroups-initial-prev-aliasing-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, bundle imports [Spec.Guest.Prover] (pinned leanVM@10faa2fcad8f, policy v7); proof source has no import lines and defines Contribution.result inside namespace Contribution. Locally verified 2027-01-01 by assembling verbatim stub definitions of the pinned runHeads/runGroups with the proof and running lean --trust=0: exit 0, no warnings; #print axioms Contribution.result = propext, Quot.sound only; no sorry, native_decide, bv_decide or decide. External names used (List.mem_cons, List.length_cons, List.getD_cons_zero, List.getD_cons_succ, Option.some.inj) are Lean core names checked individually. Root theorem signature 1200 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x464867f43958BD60A52A3B0CE5021A057bb08AA1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Rescanned verifier-proven Spec modules after the two Bridge-olean invalid closures, rejected occupied and framing/codec/sequential/census families on full-history dedup, found the runGroups initial-prev aliasing boundary, designed the baseline-only exact package, wrote and locally verified the Lean proof against a verbatim pinned-declaration stub."
+  },
+  "limitations": "The frontier is about the pinned runGroups numbering in isolation: key lists and starts are arbitrary, and clause 6 is a statement about the function at next = 0 with a matching prev, not a claim that any deployed call site starts there; the guest prover's own calls start fresh. It does not state anything about runHeads beyond the shared module, about blockGroupOrder or colGroupOrder, or that group numbers determine the keys."
+}
