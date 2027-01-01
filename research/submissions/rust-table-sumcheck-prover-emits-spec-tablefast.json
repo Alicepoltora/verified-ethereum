@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "The current Rust table-sumcheck prover (greedy grouping, message built during the fold) emits exactly the imported tableFast",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Tfs.result` proves that the Rust prover's table-sumcheck stage emits exactly the script of the imported, unchanged `tableFast` (formal/Spec/Prover/Table.lean L145-152): the same scalars sent and challenges received, for every challenge. The Rust is transcribed as `let`s, with no definitions of the bundle's own: cpu/mod.rs L269-274 (`xi = sample()`) and `table_inputs` L128-146 (the three bus forms scaled by powers of xi, `BusForm::sum`), and table_sumcheck.rs: `Form::new` L85-135 (greedy grouping of the products), `expand` L179-251, `block_message` L270-279, `fold_and_message` L285-314, `Table::message` and `bind` L350-365, `round_polynomial` L368-378 and `prove` L383-461. This covers the round logic carried over from the stable prover (zero-started claim and waiting sum, one endpoint, division by zeta, a table's sum from the message of the round it joins, the state of folded linear forms, final claims by `mle_eval` on the unfolded columns) and the parts that are new at this commit: the greedy `Form::new`, `expand` at the first active round, the next message built during the fold, and F192 with `mle_eval`.\nHypotheses, on the input only: six log-heights, all covered by the point; each table column has 2^tau entries; each Rust bus form has its table's width of coefficients and products within it, and equals the Spec's form of the same tree and table at every column vector, the Spec's forms having degree at most two.\nThis closes, for the table sumcheck, part of formal/LIMITATIONS.md line 16 (\"The Rust verifier and prover are tested against the Lean, not proved equal to it\"); upstream proves `tableFast` the Spec's honest prover in Lean only (Proofs/lean_vm/LeanVM/Prover/Assemble.lean, `corr_tableFast`).",
+  "novelty": "New: the Rust table prover at 10faa2fc has no prior proof at any commit. Upstream #1210 (2026-12-16) deleted the stable prover and kept the experimental one, then #1237 removed the table constraints. This bundle proves the current code against the imported `tableFast` and `tableTermsOf`; new against prior work are the greedy grouping, `expand`, the next message built during the fold, and the whole round loop carried through this code.\nPrior work: #1271 proved the deleted stable prover (constraints.rs at b813e679, the same round state machine; different grouping, join and fold code) against the older `tableFast`, and #1996 its sort-and-merge grouping. The nearest Lean-side result is #623 (Lord-Bogdanoff, credited, #1271's dependency): endpoint reconstruction of `tableFast` with arbitrary accumulator offsets. #1213 proved only the greedy grouping and was rejected (0 points). Finding: no difference, including rounds whose point coordinate is zero.",
+  "limitations": "Hand transcription, not extraction. SIMD vectors of eight rows, unreduced products and the thread pool are modelled by their field values: a table's state is its rows in order, and `expand`'s small-table path and `fold_small` are folded into the same row formulas. `eq_table`, `mle_eval`, `poly_eval` and `powers` are the Spec's `eqTable`, `mleK`, `polyEval` and `powers` (their serial paths), `sample`/`add_scalar` are the script's sample and send, and the column spans are the Spec's `globalColumnBases` and `tableWidths`. The Rust bus forms are inputs: their equality with the Spec's forms is a hypothesis, not a proof of leaf.rs. Rust panics are not modelled. Large bundle (153 KB source); some Spec-side lemmas follow upstream's `polyEval_*` in Assemble.lean.",
+  "research_direction": "formal/LIMITATIONS.md line 16 (Rust tested against the Lean, not proved equal) for the prover's table sumcheck.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Table.lean",
+      "relationship": "The specification, imported unchanged: tableRound, tableFold, tableSigma, tableTermsOf (formTerms with powers of xi) and tableFast L145-152."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/lean_vm_core/src/table_sumcheck.rs",
+      "relationship": "The Rust transcribed (with cpu/mod.rs L128-146 and L269-274, leaf.rs BusForm L520-580, primitives multilinear.rs shrink_eq_high L126-136)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1271",
+      "relationship": "Credited, another account (filipmm), leanVM b813e679: the stable prover's table sumcheck (constraints.rs, since deleted by upstream #1210) emits the older tableFast, grouping as a hypothesis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1996",
+      "relationship": "Credited, another account (filipmm), b813e679: the stable prover's sort-and-merge Grouped::new and cpu::airs give the older tableTermsOf, on #1271. Different code from the greedy Form::new proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1213",
+      "relationship": "Another account, rejected (0 points): the experimental prover's greedy product grouping preserves the quadratic form. Proved again here as one step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/623",
+      "relationship": "Credited, another account (Lord-Bogdanoff), b813e679, Lean only: six-table endpoint reconstruction preserves the tableFast transcript, with arbitrary accumulator offsets; #1271's dependency, the nearest Lean-side result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/524",
+      "relationship": "Credited, another account, Lean only: the honest table phase tableFast is accepted by tablePhase. Lean-only neighbours on tableFast: #5441, #6472 (credited). None relates the Rust."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Table.lean",
+        "title": "leanVM's table sumcheck prover (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc; the Rust prover is the former experimental one (upstream #1210) with the table constraints removed (#1237)."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6701 on 2027-01-01: none proves the current Rust table-sumcheck prover."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rust-table-sumcheck-prover-emits-spec-tablefast.json",
+    "reproduce": "pnp check research/submissions/rust-table-sumcheck-prover-emits-spec-tablefast.json --lean"
+  }
+}
