@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "The Rust Keccak GKR opening prover (three claims batched, step and slot sumchecks) emits exactly the imported openProve",
+  "claim": "At the leanVM commit the track pins (10faa2fc), `Kop.result` proves that the Rust Keccak GKR opening prover (crates/prover/keccak_gkr/src/open.rs) emits exactly the script of the imported, unchanged `openProve` (formal/Spec/Prover/Keccak.lean L75-96): `AtInstance::new` followed by `open` sends the same scalars and receives the same challenges as `gamma = sample()` then `openProve`, challenge for challenge, with the committed outputs' weights and step sums taken from the first claim and the block weights from the caller; and `AtInstance::value` is the Spec's committed value (`keccakProve` L110). This is the one opening in which three claims meet: the layers' claim on the inputs, the committed outputs' part of the first claim and the caller's claim on the block, batched by powers of gamma, then a sumcheck over the step and one over the slot, down to the 64 bit slices.\nThe Rust is transcribed as `let`s, with no definitions of the bundle's own, at the VM's depth 12: `slot_weights` L47-57; `step_sums` L130-175 (weighted slots folded in groups of 8, 4, 2 or 1, rows in the `STEP` order, `fold_group`, the portable `byte_columns`); `AtInstance` L179-212; `open` L217-255; `step_sumcheck` and `rows_and_sums` L262-309; `slot_sumcheck` L313-344; `slot_slices` and `le_bytes` L357-397.\nHypotheses: n_log = P + 4 with P >= 5; the committed block has 2^(P+10) words; both claims' points have P + 1 coordinates and 1600 position weights; 16 instance weights; the eq table has 2^(P+4) entries; the block weights have 4096. Every honest call meets them (`Shape::new`, the length assert of `Witness::prove`, `first_claim`, the layers, the caller `keccak_output_claim` in cpu/mod.rs L151-168), and they exclude every panic site of the modelled code: the slices of the claim point, the segment, committed-word and block-weight indexes, the eq and mu indexes, and `split_at(8)` of the step point.\nThis closes, for the Keccak opening, part of formal/LIMITATIONS.md line 16 (\"The Rust verifier and prover are tested against the Lean, not proved equal to it\").",
+  "novelty": "New: no credited record proves the current Rust Keccak opening equal to the Spec at any commit. Against the imported openProve this bundle proves:\n1. the batching of three claims by powers of gamma, including the caller's claim on the block, which the older protocol did not have;\n2. `step_sums` (grouped byte-table folds in the STEP row order, slots without weight skipped) equals `stepSums`, and `AtInstance` shares those sums between the committed value and the opening;\n3. the step sumcheck of two products over all step variables, and the slot sumcheck on the flat 64 slot + z layout, equal `sumcheckBy openRound openFold`;\n4. `slot_slices` (the eq table split into the 8 low step variables and the rest, bit-transposed chunks) equals `sliceTable`.\nReused or proved again: our #1288 proved the stable prover's two separate openings against the older keccakProve and inputProve at b813e679; that algorithm (four instance rounds, a separate output opening) is gone. #6222 (rejected) proved inline models of open.rs kernels equal to stepSums, sliceTable and openRound, with no tie to the Rust code or to openProve. Spec-only results: #3786 (openProve's moves), #6087 (stepSums and sliceTable adjoint). The Spec-side lemmas on byte tables, addBits and the eq table follow upstream's Proofs/lean_vm/LeanVM/Prover/Keccak/Reduction.lean. Finding: no difference between the Rust and openProve.",
+  "limitations": "Hand transcription, not extraction. `BitFold::fold_columns` and `bit_transpose_64bytes` are taken by their documented definitions (bit_fold.rs L3-7, bits.rs L4-7), not by their SIMD or portable code; `byte_columns` is the portable one; `eq_table` is the Spec's `eqTable`; unreduced products and the thread pool are modelled by field sums in order. The depth is fixed at 12, the VM's. The returned `Opening` (point and slices) is not modelled, only what is sent. The twelve layers between `AtInstance::new` and `open` are not covered. Large bundle (about 105 KB of source).",
+  "research_direction": "formal/LIMITATIONS.md line 16 (Rust tested against the Lean, not proved equal) for the Keccak GKR opening prover.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Keccak.lean",
+      "relationship": "The specification, imported unchanged: slotWeightOf, stepSums, sliceTable, openRound, openFold and openProve L75-96; keccakProve L101-115 builds its committed weights and sums."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/open.rs",
+      "relationship": "The Rust transcribed, with primitives bit_fold.rs and bits.rs (by their documented definitions), multilinear.rs interp and fiat_shamir_prover transcript.rs add_round_poly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1288",
+      "relationship": "Ours, credited, leanVM b813e679: the stable prover's open_outputs and open_inputs equal the older keccakProve and inputProve. A different protocol: two openings, four instance rounds, no block claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6222",
+      "relationship": "Another account (DikaCream), rejected: proved inline models of open.rs kernels (STEP step_sums, slot_slices chunks, the slot_sumcheck round) equal to stepSums, sliceTable and openRound, with no tie to the Rust code or to openProve."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3786",
+      "relationship": "Credited, another account, Lean only: openProve's exact move schedule (P+4 then slot rounds, 64 slices). A fact about the Spec alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6087",
+      "relationship": "Credited, another account, Lean only: the eq-weighted stepSums total equals the weighted sliceTable total. A fact about the Spec alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5930",
+      "relationship": "Credited, another account (luclu), with #6266, #5953 and #5988: the Keccak GKR layer prover (prover.rs, kernels.rs), the stage before the opening; not open.rs."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Keccak.lean",
+        "title": "leanVM's Keccak GKR prover (Lean specification)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The specification, imported unchanged.",
+        "priority_evidence": "Pinned commit 10faa2fc; open.rs and openProve unchanged since ce9d18fe and never proved equal."
+      }
+    ],
+    "discovery_basis": "The track's PRs up to #6767 on 2027-01-01: none proves the current Rust Keccak opening equal to openProve."
+  },
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pyggie, with Claude Opus agents. Specification and Rust: leanEthereum contributors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rust-keccak-gkr-opening-prover-emits-spec-openprove.json",
+    "reproduce": "pnp check research/submissions/rust-keccak-gkr-opening-prover-emits-spec-openprove.json --lean"
+  }
+}
