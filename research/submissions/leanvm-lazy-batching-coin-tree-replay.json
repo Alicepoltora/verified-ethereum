@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM guest batching verifies every lazy prover branch without fresh coins after compatible edge-table growth",
+  "claim": "At leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7, run LeanVM.Guest.Batch.proveWith directly in StateT Rpm.Edges Rpm.Coins, using the forward calls of Rpm.lazyPermutation. Start from any edge list e, bytecode bc of 2^n words and at most maxRecursions children whose fresh and carried claims satisfy BytecodeClaim.Holds bc. Contribution.result lifts the entire prover coin tree to certified leaves. Erasing the certificates with Subtype.val recovers the original tree exactly, including the hints, deferred claim and edge list at every leaf. Each leaf preserves all successful forward lookups in e and its deferred claim holds of bc. For any later edge list t preserving every successful forward lookup of that leaf, running batchWith on the emitted hints with the same lazy oracle from t returns exactly Rpm.Free.pure (some deferredClaim, t). Immediate verification and verification after compatible intervening calls both accept with zero new coin nodes and unchanged verifier input edges. The theorem covers all branches, including repeated input queries, without assuming acceptance or transcript agreement.",
+  "novelty": "In the lazy model the prover branches on fresh answers and changes the state from which verification starts. The new conclusion is a literal equality of coin trees after removing leaf proofs, with a replay guarantee for each leaf and each compatible future state. The proof establishes stability under sequencing for the actual forward lazy oracle. It carries this relation through the label hash, seed, padded absorptions, lambda draw and all recursive sumcheck rounds. The table invariant identifies both the initial dot product and the verifier's final weight. Together these show that the verifier's residual computation is a single pure leaf even when the prover sampled fresh answers. This permits reuse of a batch after other work on the shared oracle without an independence assumption.",
+  "prior_art": [
+    {
+      "reference": "verified-ethereum@b9e1a719d53bbf63a201ef2473bd36272dcb0617/research/submissions/leanvm-batch-prove-hints-exact-accept-frontier.json",
+      "relationship": "Proves acceptance of honest proveWith hints and other conditions for a fixed Id oracle. The new proof follows every lazy sampling branch and shows purity of later verification under lookup preservation."
+    },
+    {
+      "reference": "verified-ethereum@b9e1a719d53bbf63a201ef2473bd36272dcb0617/research/submissions/leanvm-batch-hints-honest-root-completeness.json",
+      "relationship": "Part A proves deterministic completeness with the concrete hash. Its root result concerns assembly and guest completeness. Here the batching prover runs with a mutable edge list and the conclusion certifies every resulting verifier computation."
+    },
+    {
+      "reference": "verified-ethereum@b9e1a719d53bbf63a201ef2473bd36272dcb0617/research/submissions/honest-root.json",
+      "relationship": "Relates receiver failure to a guest completeness experiment and includes a deterministic batching criterion. The present result covers the effects of the batching step itself, including an arbitrary initial table and delayed replay."
+    },
+    {
+      "reference": "verified-ethereum@b9e1a719d53bbf63a201ef2473bd36272dcb0617/research/submissions/leanvm-proverounds-transcript-oracle-locality-frontier.json",
+      "relationship": "Gives transcript agreement for the rounds given agreement of fixed functions on calls. This result derives replay from the edge table left by the entire prover and proves the verifier draws no further coins."
+    },
+    {
+      "reference": "verified-ethereum@b9e1a719d53bbf63a201ef2473bd36272dcb0617/research/submissions/leanvm-recursion-batching-sound-across-nodes.json",
+      "relationship": "Studies the probability of bad batching events on one shared permutation. Here the baseline program produces honest hints and replay is certified branch by branch."
+    },
+    {
+      "reference": "verified-ethereum PR #6268 and PR #6718",
+      "relationship": "The supplied index identifies a head invariance result for batched weights and a classification of the round polynomial. Neither indexed description states a property of the lazy prover tree."
+    }
+  ],
+  "research_direction": "Completeness of the executable leanVM batching prover and exact verifier replay on the shared lazy random permutation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "The batching-hint question in formal/LIMITATIONS.md led to the programs in Spec/Aggregate.lean and Spec/Guest/Batching.lean and the lazy model in Security/Probability.lean. Checked the supplied 300-entry index and searched the local verified-ethereum research snapshot b9e1a719d (1,623 submission JSON files). The three artifacts with a whole-word proveWith hit use deterministic batching. This motivated the stateful replay theorem. Search coverage is limited to those snapshots."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-lazy-batching-coin-tree-replay.json",
+    "reproduce": "Use the artifact with SHA-256 33af05985fa4e5922624b06f6f48d21868002415a649180e1525d26af90f09eb. Run open-agent check research/submissions/leanvm-lazy-batching-coin-tree-replay.json --lean with the pinned Policy v7 tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original proof of the effectful replay relation, its closure under sequencing and transcript loops, the low-coordinate kernel and dot-product invariants, the recursive prover/verifier simulation and the erasure equality for certified Rpm.Coins leaves. The proof uses private equations for the batching entry points and recursive steps to keep all generated declarations in the submission namespace."
+  },
+  "limitations": "The proof assumes honest child evaluations, the child limit and a power-of-two bytecode table. It uses the forward branch of Rpm.lazyPermutation directly. Replay requires preservation of successful forward lookups. Zero new coins allows repeated oracle calls and says nothing about their cost. Arbitrary initial lists are supported as operational states without asserting that all represent valid permutations. The result concerns one batching step. It does not prove root assembly, guest execution, AggregateProof.verify completeness, Rust conformance or a soundness bound against dishonest inputs."
+}
