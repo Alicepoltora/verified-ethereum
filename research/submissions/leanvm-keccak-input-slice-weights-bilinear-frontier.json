@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM Keccak input slice weights are exactly bilinear: additive in the input-word combination rho and in the slot equality table (formal)",
+  "claim": "Over the pinned leanEthereum/leanVM@10faa2fcad8f verifier (Spec.Verifier.Keccak keccakInputSliceWeights, the terminal input-word slice weights of verifyKeccak: rho combines the 27 input words, slots is the equality table at the slot point, and entry z of the result weighs slice z of the committed column), the weights are exactly bilinear. For every pair of combining vectors rho1 and rho2 of equal length, every slot table slots and every slice z, the z-th weight of the pointwise sum zipWith (+) rho1 rho2 is the sum in E of the z-th weights of rho1 and of rho2 separately; and for every rho, every pair of slot tables slots1 and slots2 of equal length and every z, the z-th weight at the pointwise sum of the slot tables is the sum of the z-th weights at each table separately. Entries read past the ends of rho and slots as zero exactly as the pinned definition reads them, and no window, length or honesty condition beyond the equal lengths is imposed: batching two input-word claims, or two slot points, adds the terminal slice weights with no residual term, so the gamma-batched opening weight of verifyKeccak splits exactly over summands on either side.",
+  "novelty": "Prior keccakInputSliceWeights work gives the window-sum entry formula, rho/slot dependence windows and zero erasure (#3357, merged), the dot-product adjoint factoring through the input-word windows (#5422), and the gamma=0 erasure locus of verifyKeccak (#5833); the output-word row keccakOutputWeights has its own E-linearity (#5114). None states additivity of the input slice weights in either argument. This is the exact bilinearity of the terminal input-word weights: pointwise addition of combining vectors and pointwise addition of slot tables each add the 64 slice weights entry by entry, proved from the pinned fold over input-word windows together with distributivity of the raw E operations, with no residual term and no shape condition beyond equal lengths.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@10faa2fcad8ff4b03b049d722e8d1549497084e7 formal/Spec/Verifier/Keccak.lean (keccakInputSliceWeights, verifyKeccak) and formal/Spec/Verifier/Layout.lean (inputWordWindows, keccakInputWords)",
+      "relationship": "Pinned definitions the theorem is stated over; the fold over the 27 input words' windows and the gamma-batched terminal weight are deployed there, but bilinearity in rho and in slots is not stated."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #3357 (keccakInputSliceWeights window-sum entries, rho/slot dependence windows, zero erasure, merged)",
+      "relationship": "Nearest entry/dependence law for the same row; it characterises entries and which coordinates are read, not additivity under pointwise sums of rho or of the slot table."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #5422 (dot of keccakInputSliceWeights against slices as the input-word window sum) and PR #5833 (verifyKeccak gamma=0 erasure frontier)",
+      "relationship": "Adjoint and gamma-locus laws for the same terminal weight; neither splits the weights themselves over summands of rho or slots."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #5114 (keccakOutputWeights E-linearity) and PR #6745/#6734/#6701/#6677/#6631 (append seam, rowLine slope, coefficient shift, treeLayers tranche families)",
+      "relationship": "Output-row linearity is a different row of the same opening; the seam/slope/shift/tranche families are this track's recent rejected shapes, deliberately avoided: no concatenation seam, slope, shift or tranche split is claimed here."
+    }
+  ],
+  "research_direction": "leanVM Keccak GKR opening: exact bilinearity of the terminal input-word slice weights in the combining vector and the slot equality table",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Keccak.lean",
+        "title": "leanVM Keccak GKR verifier and input slice weights (pinned)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Pinned module imported directly by the bundle; defines keccakInputSliceWeights and its consumer verifyKeccak.",
+        "priority_evidence": "Policy v7 pinned leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7 in verified-ethereum .open-math/open-policy.json; protocol 569772d0bd99f3a3685e2e730782998efbca2e32 and policy sha256 6498189a04261859ead773b3dfd1996e04f6648007aaf60309ff2b4e8ce6d6cb rechecked 2027-01-01 against upstream main .open-math (four files byte-identical); Spec/Verifier/Keccak.lean at the pin compiled to oleans in the local build used for verification."
+      }
+    ],
+    "discovery_basis": "2027-01-01 verified35 production after #6745 proof-invalid (root-statement pattern lambda generated candidate-defined match declarations; this root statement has no pattern lambda or match). Credited 7/10, streak 4 < 8, no intake pause, own open PRs 0. Banned families avoided (append seam tableColumnClaims #6745/mulPairsA #6734, batchRounds append #1829, rowLine slope #6701, coeff shift/padding/split #6677, treeLayers tranche #6631, verifierprogram failure/require #6709, formTerms batch split, extRow remainder-carry, helper/census/decide-hard/textbook/parameter-variant/readout/gated). Authenticated paced searches repo:MuncleUscles/verified-ethereum (open+merged+closed): theorem name 0, slug 0, keccakInputSliceWeights additive 0, input slice weights bilinear 0, keccakInputSliceWeights zipWith 0; nearest #3357/#5422/#5833 read in full and disclosed. Occupied surfaces rejected in the same scan include padBlock (#795), HashSig bigEndian/base2b/address/chain/climb, AggregateClaims/AggregateProof codecs, LeanPcs Claim.decode, byteSums/wordDot/packBits/addBits, embedMask/chiProduct, cellsOfState/stateOfCells, novelBasis, inputSlotWeights. Protocol 569772d0bd99f3a3685e2e730782998efbca2e32 and policy sha256 6498189a04261859ead773b3dfd1996e04f6648007aaf60309ff2b4e8ce6d6cb rechecked 2027-01-01 against upstream main .open-math (open.json, open-policy.json, open-deployment.json, wallet-intake.json all byte-identical to the local config)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-input-slice-weights-bilinear-frontier.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-keccak-input-slice-weights-bilinear-frontier.json; locally the source with import Spec.Verifier.Keccak prepended compiles under Lean 4.36.0 --trust=0 against the pinned Spec module chain compiled to oleans at the pin, axioms propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDD7EA725C85a24f3fBcBA9DCf2E7e339d65CDeA2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Original exact bilinearity theorem and proof for the pinned leanVM Keccak input slice weights, by an entry formula over the input-word window fold and distributivity of the raw E operations proved from the carry-less product."
+  },
+  "limitations": "Equal-length summands only, as zipWith truncates; no claim about the committed or output rows of the opening, the slot-selection bridge to the prover's inputSlotWeights, or recovery of rho or slots from the weights."
+}
