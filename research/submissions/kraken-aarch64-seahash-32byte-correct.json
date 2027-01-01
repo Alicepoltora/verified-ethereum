@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64: straight-line routine computes SeaHash of an exactly 32-byte input with default seeds, every input lanes/layout (formal)",
+  "claim": "Over the pinned upstream Kraken AArch64 semantics imported from Kraken.AArch64.OmniSemantics (Kraken@6930e39c; no transcribed definitions and no candidate definitions in the root statement, abbreviations are quantified functions with defining equations), Contribution.result proves: for every code layout and every initial machine state with x16 = h (window pointer) and x30 = ra, if an 11-lane 88-byte little-endian window at h holds the four SeaHash default seeds a0..d0 pinned by equation to 0x16f11fe89b0d677c, 0xb480a793d8e6c86c, 0x6fe2e5aaf078ebc9, 0x14f994a4c5259381, four input lanes l0..l3 (the exactly 32-byte input), the diffuse constant kk pinned by equation to 0x6eed0e9da4d94a4f, a pad lane and a free output lane, and quantified intermediates y0,a1,y1,b1,y2,c1,y3,dd1,fv,y4,dg satisfy the SeaHash length-32 equations (each state word xor its input lane, diffuse x = ((x*kk) ^ ((x*kk >> 32) >> ((x*kk >> 60) mod 64))) * kk, final fv = a1^b1^c1^dd1^32, dg = diffuse(fv)), then executing the 47-directive straight-line program (5 ldp loading the window; movz 0/32; state xor input; diffuse x4 via madd/eor-LSR32/eor-LSR60/lsrv/eor/madd; final xor fold and length; diffuse; stp pad,digest; ret x30) under Eventually (straightlineStep ex) reaches pc = ra with lanes 0-9 (seeds, input, constant, pad) unchanged, dg stored in lane 10, every memory byte outside the 88-byte window unchanged, and x16 = h. This is SeaHash (rust-seahash reference hash, default seeds) for an exactly 32-byte input, every input lanes and layout. Final temp registers, SP and status are not claimed.",
+  "novelty": "Fresh all-state search 2027-01-01: slug 'kraken-aarch64-seahash-32byte-correct', 'SeaHash', the diffuse constant 6eed0e9da4d94a4f, the seed constant 16f11fe89b0d677c and 'diffuse' each return 0 PRs in any state (merged+open+closed) in MuncleUscles/verified-ethereum; code search 'seahash' and the diffuse constant each return 0 hits. No credited SeaHash brick exists; this is not a composition of credited bricks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6696",
+      "relationship": "Nearest credited routine: Kraken AArch64 MurmurHash64A exactly-32-byte routine correctness; generic prefix step lemmas adapted from its artifact (CC0-1.0 OR MIT OR Apache-2.0) with finMem generalized to an 11-lane window and one new s_lsrv step lemma; substance disjoint (SeaHash four-state diffuse with variable shift vs MurmurHash64A single-state multiply/xorshift-47 chunks)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6719",
+      "relationship": "Credited Jenkins lookup8 exactly-16-byte routine; same statement pattern (quantified abbreviations, program literal, Eventually straightlineStep, framing), substance disjoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6768",
+      "relationship": "Open, own sibling routine: Kraken AArch64 MurmurHash3 x64_128 exactly-32-byte routine correctness. Different substance: SeaHash four-state diffuse with variable shift and default seeds."
+    }
+  ],
+  "research_direction": "Kraken routine correctness: verified assembly routines over pinned ISA semantics (SeaHash, exactly 32-byte input, default seeds, on AArch64).",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Routine-correctness shape credited in PR #4997, #6427, #6527, #6605, #6664, #6696 and #6719; SeaHash exactly-32-byte AArch64 selected after novelty audit 2027-01-01 (slug/SeaHash/constants/diffuse 0 all-state, code search 0) and after Spec/Security/Bridge exact-algebra loci were found saturated by merged/open/closed neighbours. Program simulation-checked against a reference implementation of rust-seahash diffuse/default seeds on 20000 random 32-byte inputs before formalization.",
+    "sources": [
+      {
+        "authors": [
+          "Kraken contributors"
+        ],
+        "priority_evidence": "Pinned commit 6930e39c predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/kevaundray/kraken/tree/6930e39c",
+        "relationship": "Kraken AArch64 OmniSemantics imported and specified over; routine program written for this submission.",
+        "title": "Kraken AArch64 semantics (Lean), pinned"
+      },
+      {
+        "authors": [
+          "ticki (SeaHash authors)"
+        ],
+        "priority_evidence": "ticki/rust-seahash predates this submission; read 2027-01-01.",
+        "reference": "https://github.com/ticki/rust-seahash",
+        "relationship": "SeaHash algorithm source: seed constants, diffuse multiplier and variable-shift fold, four-state block, length-xor finalization.",
+        "title": "SeaHash reference implementation"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-seahash-32byte-correct.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7). Theorem Contribution.result over pinned Kraken@6930e39c, imports [Kraken.AArch64.OmniSemantics]; combined source compiled locally exit 0 with --trust=0 -DwarningAsError=true, sorry 0, axioms propext, Classical.choice, Quot.sound only; namespace-wrapped mirror compile exit 0 with the same axioms; canonical pp.all statement render 13912 non-whitespace bytes (hard gate 32768); root triviality simp/decide/omega/grind/rfl all fail."
+  },
+  "dependencies": [],
+  "limitations": "Routine correctness for this specific 47-directive program under Kraken's AArch64 straightlineStep semantics only: SeaHash with default seeds for exactly a 32-byte input supplied as four 64-bit lanes (other lengths, tail handling and seeded variants are not claimed); the four seeds and the diffuse constant are supplied in the memory window and pinned by equation to their exact values; intermediates are quantified subject to the stated equations.",
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "contributions": "Candidate selection, novelty audit, program design/simulation, proof and submission draft by Muse Spark (Meta AI) via Muse; prefix step lemmas adapted from credited #6696 artifact (septiannur, CC0-1.0 OR MIT OR Apache-2.0); combined Lean 4.36.0 compile exit 0, axioms propext/Classical.choice/Quot.sound only.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  }
+}
