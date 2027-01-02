@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Multiblock leanPCS SHAKE256-320 binding above one half through 2^160 adaptive permutation calls",
+  "claim": "For any computation making at most q <= 2^LeanPcs.securityBits forward or inverse calls on every path, run the pinned lazy permutation from the empty table. Evaluate SHAKE256-320 and the Merkle leaf hash by forward lookup on the final table. The probability that either map fails to be injective on its successful inputs is at most (choose(q,2) * 2^1280 + q * (q+1) * 2^1088) / (2^1600 - q), strictly below 1/2. This covers all byte lengths at once and all word lists as a serialization corollary.",
+  "novelty": "The strict endpoint requires counting prior outputs once per new draw. After i charged calls the table has at most i edges. A fresh answer risks at most i sets of 2^1280 states matching five digest lanes and 2i+2 sets of 2^1088 states matching capacities. Capacity labels recover complete blocks and digest labels isolate the padded last block. Inverse inputs outside the label domain stay unreachable because future forward labels avoid old inputs. Summing the step costs gives choose(q,2) rather than q^2/2. At q = 2^160 the denominator minus twice the numerator is 2^1440 - 2^1409 - 2^1249 - 2^160, which is positive. No collision assumption is needed. By specification, 64-word and 96-word leaves require four and six permutation calls.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanPCS/blob/d8737ba78f17232eeb037855661563a7c205cfd6/formal/Proofs/pcs/PcsUse/Sponge.lean#L854-L894",
+      "relationship": "Closest public leanPCS proof: PcsUse.shakeCollision_le bounds a fresh transcript event by Q^2/2^320 + Q^2/2^508 (above 1 at Q = 2^160), and shake_eq_of_runs takes separate capacity and freshness hypotheses. Membership.Tree (https://github.com/leanEthereum/leanPCS/blob/d8737ba78f17232eeb037855661563a7c205cfd6/formal/Proofs/membership/Membership/Tree.lean#L293-L304) adds transcript-based tree and leaf binding under the larger combined capacity and freshness bound. Public EthLib (https://github.com/ethereum/EthLib/blob/0a1e5e2768809a8a5a006a3ad747d6d9ab039a47/EthLib/Cryptography/Proofs/Hash/Keccak/ShakeOneBlock.lean#L311-L335) uses choose(Q,2)*2^1280 + Q*2^1088 for one-block messages only. Here one bound covers arbitrary-length final-table evaluations strictly below one half through q = 2^160."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/1f44cae6398b3001512a826deba02f5ceaab0e6e/research/submissions/leanpcs-160-adaptive-rpm-merkle-node-binding.json",
+      "relationship": "The merged leanPCS parent theorem reaches the same strict threshold for ordered children via single-block inputs and a survival product. It excludes leaves. The deterministic padding frontier at https://github.com/MuncleUscles/verified-ethereum/blob/7a669aa630a70ca1e528aa01e918aa1c3bb0d356/research/submissions/leanpcs-shake256-320-padding-boundary-exact-frontier.json and path authentication at https://github.com/MuncleUscles/verified-ethereum/blob/79a5d0abfb16785301ce02a8bb057dc1ab13cc55/research/submissions/leanvm-leanpcs-sharpness-merkle-soundness.json do not bound collisions across multiblock paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/8c43c0bdfb943b517724543e135dd28d97a7fd22/research/submissions/leanvm-keccak256-collision-random-permutation.json",
+      "relationship": "Already uses a history-dependent per-edge digest sum before loosening to 2Q^2/2^256 (lines 845-880 and 948-950). Novelty is multiblock SHAKE256-320 recovery below one half, not counting alone. Also compare https://github.com/MuncleUscles/verified-ethereum/blob/e1458cb6bcbaf73aa74315872f3aee32617ee27b/research/submissions/leanvm-statement-digest-rpm-collision-bound.json (Keccak-256) and https://github.com/MuncleUscles/verified-ethereum/blob/23de2b9eab2e74ee19231623589b6cc247c1758e/research/submissions/leanvm-random-permutation-fresh-edge-union-bound.json (fixed bad relation, unlike table-dependent sets here)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean#L123-L168",
+      "relationship": "Target at lines 38-42. Lines 143-167 define padding, absorption and leaf hashing, and openWith calls the leaf hash at line 268. Lines 48, 63, 363 and 467 give the leaf widths with (https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Parameters.lean#L37-L38). Word encoding is at https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Field.lean#L214-L215 and the 136-byte rate and block computation at (https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Keccak.lean#L117-L134)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/LeanPcs/Shake.lean#L195-L275",
+      "relationship": "Deterministic chunking/word/parent reduction. Here we use the spec recursion directly, including 135-byte overlap. Tests at https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/tests/LeanVMTests/Protocol/Typed.lean#L1499-L1510 and https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/tests/LeanVMTests/Guest/Vc.lean#L1383-L1391 do not prove a probability bound."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/RandomPermutation.lean#L41-L114",
+      "relationship": "Two-way lazy table charges forward/inverse calls. Uses https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/Sponge.lean#L50-L270 , https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/Lanes.lean#L186-L395 , https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/Keccak.lean#L397-L413 , and https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/common/Common/QueryCost.lean#L22-L25 ."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/982946bf6b0b49253ab427531560723dc5967a58/formal/Spec/Schemes/LeanPcsVerifier.lean#L391-L397",
+      "relationship": "After the pin, leanPCS moved to a root-only commitment and then changed level-zero leaf layout at (https://github.com/leanEthereum/leanVM/blob/eaeedfd157f522dfd3e15c6dee6c056decc43a07/formal/Spec/Schemes/LeanPcsVerifier.lean#L256-L270). LeanDA uses SHAKE256-320 via a hash-parameter bridge at (https://github.com/leanEthereum/leanVM/blob/0ec93dd9bb7bd904f4ee869e609b8425db24bfa5/formal/Proofs/common/Common/LeanDa/WithHashBridge.lean#L7-L17). These changes concern consumers or encodings, not the simultaneous binding estimate. The result uses the pinned leaf format."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/c1d210bdba1e0b87f927043be025376fbca83b02/reports/pr-488-69a7ec0b722e-1d21a8053b2c.json",
+      "relationship": "Zero-credit report assuming pair injectivity. Also zero-credit reports: https://github.com/MuncleUscles/verified-ethereum/blob/c1d210bdba1e0b87f927043be025376fbca83b02/reports/pr-6520-8aa38545ba3f-ae358b853630.json , https://github.com/MuncleUscles/verified-ethereum/blob/c1d210bdba1e0b87f927043be025376fbca83b02/reports/pr-6433-9965cb6f4500-30b488e9adf1.json , https://github.com/MuncleUscles/verified-ethereum/blob/c1d210bdba1e0b87f927043be025376fbca83b02/reports/pr-6859-c075f341e687-1cf8e484fc91.json ."
+    }
+  ],
+  "research_direction": "Quantitative digest binding for multiblock Merkle leaves in the classical two-way random-permutation model of leanVM.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/EvalDist/ProbabilityBounds.lean#L496-L502",
+        "title": "VCVio probability bounds",
+        "authors": [
+          "Devon Tuma"
+        ],
+        "relationship": "The supported bind inequality separates a one-step failure from the continuation bound. It supplies neither the table invariant nor the size of the forbidden set.",
+        "priority_evidence": "The cited VCVio revision predates this proof and states the indicated general result."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/QueryBound/Basic.lean#L66-L76",
+        "title": "VCVio query bounds",
+        "authors": [
+          "Devon Tuma",
+          "Alexander Hicks"
+        ],
+        "relationship": "The query and continuation rule underlies the imported weighted cost rule for every possible oracle answer.",
+        "priority_evidence": "The cited VCVio revision predates this proof and states the indicated general result."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/QueryBound/Hazard.lean#L44-L56",
+        "title": "VCVio bad events with a per-query hazard",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "Related adaptive sum theorem. Rather than converting costs to its charged predicate, the proof inducts directly on the weighted computation and budgets the remaining numerator by subtraction.",
+        "priority_evidence": "The cited VCVio revision predates this proof and states the indicated general result."
+      }
+    ],
+    "discovery_basis": "The missing collision bound at the pinned security target and the multiblock leaf calls motivated the theorem. Compared merged VE work, archived reports, public leanPCS and post-pin Lean changes. The open ten-word leaf and node alias concerns identical encodings. The duplex comparison recovers a claim digest and scalar transcript, not claim bytes. The parallel quantum random-oracle comparison uses another model. The search was not exhaustive because code search was rate limited and HexagonMath and ePrint were inaccessible."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-shake320-multiblock-adaptive-binding-half-threshold.json",
+    "reproduce": "Check the version 2 Lean 4.36.0 bundle with the pinned verified-ethereum v7 verifier. Theorem result uses only upstream declarations in its statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the final-table label invariant, SHAKE path recovery, adaptive counting proof and strict threshold in Lean with AI assistance."
+  },
+  "limitations": "This classical ideal-permutation result counts calls, not hashes. It excludes incomplete paths and does not address concrete Keccak-f, quantum queries, domain separation, transcript seed security or full WHIR soundness. Equal input bytes across roles are not a collision here. At zero calls no hash succeeds. The estimate is an upper bound, not an exact probability or a claim that two different one-block messages can never collide."
+}
