@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Adaptive value-cache optimum for leanVM openings: one evolving slot costs 2W against static (n+1)W, native bytes (formal)",
+  "claim": "Contribution.result has three components over the pinned Spec.Prover.Run. With saved l i the buildTreeM level digest, a cache is a list of digest values; vcost c l i is zero when saved l i is a cached value and otherwise w l i plus the children's vcost; touched c l i is the list of digests computed expanding node (l,i) from cache c. (1) Exact adaptive optimum: for every demand list ds and starting cache c with c.length <= b, the Bellman value V ds c (minimum over next caches that are sublists of c ++ touched of the current demand, within budget b) is attained by an execution policy Exec ds c (V ds c), and V ds c <= t for every policy Exec ds c t. (2) Byte reproduction: for every value cache c, row and in-range positions ps, serving the batch from c emits exactly (buildTreeM F h word).openingBytes row ps, and read c l i equals saved l i for all l <= h, i < 2^(h-l). (3) Exact separation at b=1, uniform weight W, n>=1, saved 0 0 = saved 0 1, saved 0 2 != saved 0 0: V over n demands of leaf (0,0), then n of leaf (0,1), then n of leaf (0,2), from the empty cache, equals 2W; every static value cache of length at most 1 has fill plus score at least (n+1)W, with equality for the cache [saved 0 0]; and 2W < (n+1)W when W>0 and n>1. The root statement uses no candidate-defined declarations; helpers exist only in the proof. Lean 4.36.0, no sorry.",
+  "novelty": "Checked 2027-01-02 on MuncleUscles/verified-ethereum: exact-phrase PR search 'adaptive replacement' returns 9 hits, of which the opening-cache ones are #6933 (equal-digest static value-cache optimum, merged +325, limitation: compressed entries and adaptive replacement remain outside) and #6903 (adaptive address-cache optimum, author-closed 2027-01-02 for a platform stall, not a merit verdict, address-keyed state and a different separation); 'adaptive value cache' returns only #6903/#6933 among cache work; 'compressed entries cache' returns only #6903/#6933. Slug leanvm-opening-adaptive-value-cache is absent from the research tree (404). Nearest neighbours: #6862 optimizes fixed address caches and excludes adaptive replacement verbatim; #6933 optimizes fixed value caches and excludes adaptive replacement verbatim; #6871 fans one opening into sub-batches with least address-based hash work. No sibling states a Bellman optimum over evolving digest-value caches, a touched-value fill constraint, or a 2W against (n+1)W two-phase identical-leaf separation. Import precedent in the same track at the current pin era: #6933, #6862 and #6871 merged importing Spec.Prover.Run. No code was copied from any unmerged PR; the statement and proof were written for this submission.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6933",
+      "relationship": "Equal-digest cache optimum for leanVM openings, merged and credited 325: exact minimum over fixed digest-value lists plus native byte reproduction. Its limitation leaves adaptive replacement outside; this proves the evolving value-cache Bellman optimum, byte reproduction from every state, and the exact two-phase separation from every static value cache."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6862",
+      "relationship": "Static digest-cache planner for leanVM openings, merged and credited 325: exact minimum over fixed address caches. Its limitation excludes adaptive replacement verbatim; this cache evolves after each demand and is keyed by digest value, not address."
+    },
+    {
+      "reference": "leanEthereum/leanVM@10faa2fc Spec/Prover/Run.lean (Tree.openingBytes, buildTreeM, sibling)",
+      "relationship": "The pinned code under discussion: pruned opening bytes and tree construction the adaptive value-cache reader reproduces from every cache state."
+    }
+  ],
+  "research_direction": "leanVM prover opening digest-cache frontier: adaptive replacement optimum over evolving value-keyed cache slots.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6933",
+        "title": "Equal-digest cache optimum for leanVM openings: value slots beat address slots W against (n+1)W, native bytes (formal)",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Parent whose limitation leaves adaptive replacement outside verbatim; this closes that clause with an evolving value-keyed cache optimum.",
+        "priority_evidence": "Merged pull request in the track ledger, credited 325."
+      }
+    ],
+    "discovery_basis": "Limitation-first scout of fresh ve merges after #6937 stopped pre-jury: #6933 and #6862 both exclude adaptive replacement verbatim, novelty search showed no adaptive value-cache sibling, and two identical leaves followed by a different leaf give an exact unbounded static-versus-adaptive gap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-opening-adaptive-value-cache.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-opening-adaptive-value-cache.json; locally the exact isolated bundle (import Spec.Prover.Run) compiles clean with Lean 4.36.0 -DwarningAsError=true against the pinned Spec chain, no sorry, canonical s-expr render of the root type 29847 bytes (<32768)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: Bellman optimum over evolving digest-value caches with touched-value fill constraint, byte-exact reader from every cache state, and exact 2W versus (n+1)W two-phase separation. AI-assisted formalization, disclosed here."
+  },
+  "limitations": "Demands are sibling nodes with independent recursive expansion per demand and arbitrary node weights; fills come only from digests touched by the current expansion and are uncharged beyond the expansion already paid, lookup and planning are uncharged, and compressed entries remain outside."
+}
