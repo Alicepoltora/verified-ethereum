@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exactly when can leanVM repair one additive NTT chunk if the faulty suppliers are unknown?",
+  "claim": "For the pinned leanVM additive NTT take an input of nominal length 2^(k+d), log inverse rate r and aligned chunks of L = 2^k field elements. A receiver sees t slots at specified addresses, possibly repeated. One unknown member of a finite family of masks contains all the faulty slots. Their returned arrays are arbitrary. Which requests can be answered exactly?\n\nBlockRepair.result proves a necessary and sufficient test for the existence of any decoder of a chosen chunk. For each pair of masks, take only slots outside their union. Find weights on those slots reproducing the requested entry on each of 2^d unit-vector transforms. These small transforms use the native stageTwiddles starting at stage k. The tests have no L factor in their matrix dimensions.\n\nI prove the exact column identity for every input and address, necessity even for nonlinear decoders, and correctness of an explicit decoder for any passing weights. Undo the local stages once per slot. Compute the candidate vectors indexed by pairs of masks. Take any row constant across its columns and run the destination's local stages. The true row is constant and every constant row gives the same answer. The proof covers all natural k, d, r, including native default reads for short messages and ignored suffixes.",
+  "novelty": "The test separates a storage layout problem from the width of the data it protects. It checks a single linear target in the shifted upper transform. A mask can describe all chunks of one supplier or overlap another mask. A decoder need not identify that supplier or recover other data. For instance, three copies of a requested chunk and two unrelated chunks can suffice to tolerate one unknown faulty slot with eight input chunks.\n\nThe key equality peels any local chunk out of the native array program and identifies each resulting coordinate with one smaller native NTT at the chunk address. To prove necessity, repeat scalar inputs down columns. Two possible messages with equal common observations can yield the same received arrays under the two masks. Exactness therefore implies a kernel inclusion, which produces the required weights. Conversely, intersect any constant row of proposed repairs with the actual mask's column. This gives an executable decoder even for repeated addresses and degenerate tables.\n\nI claim the native factorization, equivalence and decoder together. The general ideas of distinguishing pairs of inputs and taking spans of linear observations are standard.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6899",
+      "relationship": "My earlier proof recovers the whole normalized message from two intact half-message chunks at possibly different rates. I adapted its lower inverse sweep and address lemmas. Here all slots share a rate, the width can be a much smaller fraction of the input, and the receiver does not know which slots are reliable. The new question is whether any decoder can recover just one target."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5714",
+      "relationship": "Asks when a sample determines the full message uniformly in arbitrary twiddle tables. This theorem fixes the native table, permits unannounced whole-chunk faults and tests only the requested target. A complete aligned message block need not be available."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4762",
+      "relationship": "Shared column locator for LeanDA with a numerical error and erasure threshold. I work on leanVM's native binary-field additive transform and a supplied family of fault sets. Overlaps, repeated observations and target-only recovery matter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4226",
+      "relationship": "Minimum distance of full native codewords does not provide the short per-target tests or a decoder for grouped faults on repeated chunk addresses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3953",
+      "relationship": "Identifies the novel-basis evaluations. I factor the executable transform directly into local sweeps and one common smaller code on each column. No degree or distinct-label premise is required."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/964",
+      "relationship": "Basic butterfly, inverse and linearity facts. The new step is a column factorization at an arbitrary cut in the native transform with both directions of the faulty-observation criterion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6898",
+      "relationship": "Computes selected openings from the message. Here only other chunks and a fault catalogue are available."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2102.03094",
+      "relationship": "Function-correcting codes distinguish pairs by the value one needs to recover. Here both the encoder and its layout are fixed by leanVM. I derive a native column-size test and an executable decoder for arbitrary catalogues of unreliable slots."
+    }
+  ],
+  "research_direction": "leanVM prover and WHIR storage. Recover a requested codeword chunk from unreliable suppliers without reconstructing the message.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Ntt.lean",
+        "title": "Additive NTT and committed words",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The pinned definitions of nttStage and ntt, including default reads and the first replicated message array, are the reference for every result.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7 lines 51-90."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6899",
+        "title": "Repair a leanVM additive NTT chunk from two half-message chunks at independently chosen rates",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "My earlier proof recovers the whole normalized message from two intact half-message chunks at possibly different rates. I adapted its lower inverse sweep and address lemmas. Here all slots share a rate, the width can be a much smaller fraction of the input, and the receiver does not know which slots are reliable. The new question is whether any decoder can recover just one target.",
+        "priority_evidence": "Public ETHPQ research PR #6899 at the linked revision history."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5714",
+        "title": "Exactly which sampled rows recover the leanVM additive NTT message for every twiddle table?",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Asks when a sample determines the full message uniformly in arbitrary twiddle tables. This theorem fixes the native table, permits unannounced whole-chunk faults and tests only the requested target. A complete aligned message block need not be available.",
+        "priority_evidence": "Public ETHPQ research PR #5714 at the linked revision history."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2102.03094",
+        "title": "Function-Correcting Codes",
+        "authors": [
+          "Andreas Lenz, Rawad Bitar, Antonia Wachter-Zeh and Eitan Yaakobi"
+        ],
+        "relationship": "Function-correcting codes distinguish pairs by the value one needs to recover. Here both the encoder and its layout are fixed by leanVM. I derive a native column-size test and an executable decoder for arbitrary catalogues of unreliable slots.",
+        "priority_evidence": "arXiv:2102.03094, first posted 5 February 2021."
+      }
+    ],
+    "discovery_basis": "Searched the Verified Ethereum evidence index and open research PRs for NTT, chunk repair, column errors, erasure and recovery. Checked related leanVM issues and PRs, the native Ntt source, prior ETHPQ results above and the general function-correction literature. I found no equivalent native result in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-ntt-fault-catalogue.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-ntt-fault-catalogue.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check BlockRepair.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Adapted lower-stage lemmas from my own #6899. Derived and formalized the shifted column identity, necessity for arbitrary decoders, the finite mask criterion and its constructive converse. Wrote a native replay with rectangular elimination and comparison to actual codeword slices. No external ledger theorem is imported."
+  },
+  "limitations": "All observations and the target use the same log inverse rate. Addresses must be in bounds. Chunks are aligned and have one common nominal width. Every observation outside the actual mask must be exactly correct. An empty family gives a vacuous guarantee. The theorem neither authenticates responses nor checks these assumptions. It proves no cryptographic security property.\n\nThe finite criterion quantifies over weights. The supplied decoder assumes such weights are available. The auxiliary elimination program used for tests is outside the proof. Listing many possible failures can make the pair table large. The theorem gives no wall-clock or memory bound and no claim of optimal decoding cost. No change to the Rust prover is included."
+}
