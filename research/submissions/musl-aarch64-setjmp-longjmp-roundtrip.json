@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Musl AArch64 setjmp/longjmp roundtrip in Kraken: STP/LDP pairs restore X19-X30 and SP at offset 104, CSINC turns a zero return into one",
+  "claim": "Contribution.result is stated over pinned Kraken AArch64 definitions only (Operation, Directive, Executable, straightlineStep, MachineData, Reg64s, DataMem). With rg/addr operand abbreviations, the twelve saved registers X19-X30, the ten-instruction musl AArch64 setjmp integer projection (six STP pairs at buffer offsets 0-80, mov X2,SP, STR X2 at offset 104, mov X0,0, RET X30) and the eleven-instruction longjmp projection (six LDP pairs, LDR X2 at offset 104, mov SP,X2, cmp W1,0, csinc W0,W1,WZR,NE, BR X30) as explicit instruction lists, frame words X19-X30 at slots 0-11 and SP at slot 13: for every entry state m whose buffer words at slots 0-11 and 13 are present, setjmp returns to the original X30 with X0=0, SP and X19-X30 unchanged, each saved slot holding its frame word and the gap word at slot 12 (offset 96) unchanged; and for every later state u with the same X0 buffer pointer preserving those saved words, longjmp branches to the same X30 with original SP and X19-X30 restored, data memory equal to u's, and X0 equal to the low 32 bits of u's X1 zero-extended with zero converted to one, hence never zero. Lean 4.36.0, no sorry, axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "This is the AArch64 counterpart of the merged musl x64 roundtrip #6792, whose limitations state two straightlineStep judgments with buffer preservation and no signal-mask or lifetime modelling; no AArch64 setjmp/longjmp result exists in the track (title scan of 1140 open and closed PRs for setjmp/longjmp/sigsetjmp/jmp_buf/nonlocal/musl found only #6792). The x64 proof does not transfer: there is no return slot on the stack to preserve, the link register is itself a saved buffer word restored by the last LDP pair and then branched to, SP lives alone at offset 104 behind an untouched gap word at offset 96, and the zero-to-one conversion is the NE condition of CSINC after cmp W1,0 with W32 zero-extension, not an ADC carry. The new obstacle is pair access order: eleven STP/LDP accesses must be shown not to dirty adjacent frame slots, SP is restored in the middle of longjmp before the return value is formed, and X0/X1 must survive the pair loads unclobbered until CSINC. Import precedent at the current pin era: #6835 merged importing Kraken.AArch64.OmniSemantics; #6351 and #6789 merged on Kraken.AArch64.Semantics with explicit Operation statements, the shape used here instead of the AArch64 parser.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6792",
+      "relationship": "Musl x64 setjmp/longjmp roundtrip, merged and credited 475: eight saved words, stacked return address, ADC zero-to-one. This proves the AArch64 pair with STP/LDP frame layout, saved link register, SP at offset 104 past the gap word, and CSINC zero-to-one; no part of its proof transfers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6835",
+      "relationship": "Kraken AArch64 straight-line routine merged at the current pin era importing Kraken.AArch64.OmniSemantics, the import used here; unrelated arithmetic content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6351",
+      "relationship": "Kraken AArch64 explicit Operation.interp statement shape on Kraken.AArch64.Semantics, merged and credited 1200; this uses the same explicit-instruction shape for a memory roundtrip instead of a register-only frontier."
+    }
+  ],
+  "research_direction": "Cross-call correctness of C library assembly under Kraken AArch64 omni-semantics: nonlocal return across two entries.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/kraj/musl/blob/0784374d561435f7c787a555aeab8ede699ed298/src/setjmp/aarch64/setjmp.s",
+        "title": "musl src/setjmp/aarch64/setjmp.s",
+        "authors": [
+          "musl contributors"
+        ],
+        "relationship": "Transcribed instruction sequence: six STP pairs X19-X30 at offsets 0-80, mov x2,sp, str x2,[x0,#104], FP pairs omitted in the integer projection, mov x0,#0, ret. Same musl commit as #6792 cites for x86_64.",
+        "priority_evidence": "Upstream file at immutable Git revision 0784374d561435f7c787a555aeab8ede699ed298, verified by direct fetch."
+      },
+      {
+        "reference": "https://github.com/kraj/musl/blob/0784374d561435f7c787a555aeab8ede699ed298/src/setjmp/aarch64/longjmp.s",
+        "title": "musl src/setjmp/aarch64/longjmp.s",
+        "authors": [
+          "musl contributors"
+        ],
+        "relationship": "Transcribed instruction sequence: six LDP pairs, ldr x2,[x0,#104], mov sp,x2, FP pairs omitted, cmp w1,0, csinc w0,w1,wzr,ne, br x30.",
+        "priority_evidence": "Upstream file at immutable Git revision 0784374d561435f7c787a555aeab8ede699ed298, verified by direct fetch."
+      }
+    ],
+    "discovery_basis": "Scouted from the fresh #6792 musl x64 merge limitation-first; AArch64 is the unproved architecture with a different obstacle (STP/LDP pair order, saved LR, SP offset 104, CSINC). Novelty title scan over 1140 open/closed PRs found only #6792; slug absent from research tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/musl-aarch64-setjmp-longjmp-roundtrip.json",
+    "reproduce": "pnp check research/submissions/musl-aarch64-setjmp-longjmp-roundtrip.json --lean under Policy v7. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (single import Kraken.AArch64.OmniSemantics) against pinned Kraken@6930e39c, axioms propext, Classical.choice and Quot.sound only, no sorry, canonical pp.all statement 27710 bytes; proof terms restructured after a pre-jury nanoda stack overflow on the first submission (saveRun simp-unfolding and a filled-12/13 definitional conversion), locally rechecked with leanexport+nanoda_bin on Contribution.result with no typechecker errors."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: STP/LDP frame invariant with gap slot, two-entry roundtrip, CSINC return frontier."
+  },
+  "limitations": "Integer projection only: pinned Kraken AArch64 has no FP registers, so the musl d8-d15 STP/LDP pairs at offsets 112-168 are omitted and nothing is claimed about them. Two straightlineStep judgments over the displayed instructions; intervening computation is quantified by buffer preservation. Linking, signal masks, C lifetimes and hardware permissions are outside the model."
+}
