@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Index every leanVM write window in one reverse pass, with exact first faults and optimal capped trials",
+  "claim": "For any native executor Mem with in-range class indices and any ordered list of address/word writes, Slices.result constructs a reverse fold with a tagged TreeMap and an array of n+1 rows. For every start l from 0 through n and any requested length, one row predicts the result of the actual Mem.put fold from that snapshot, projecting away only the successful state. Requests can extend beyond the end. The row either covers the entire suffix or locates the first failing event, with the exact native conflict address, previous word and unequal incoming word. Safe endpoints are monotone. For each per-trial length cap, the greedy sequence that repeatedly advances to the earlier of that bound and the safe endpoint is feasible and reaches at least as far as every partition into the same number of individually successful trials. Each trial starts from the original snapshot. The statement includes the index construction, query semantics and optimizer.",
+  "novelty": "An error truncates a forward replay. An index for subwindows must also answer queries starting after that error, with different earlier writes in scope. Each reverse step consults the initial value and only the nearest future write sharing one semantic key. If that use agrees, both continuations coincide from then on. A disagreement can replace a later failure but cannot displace an earlier one. I prove this invariant for all suffixes, including linked classes, holes, literal cells, repeated equal words and writes beyond the allocated array. The ranked first fault doubles as an exact scheduling boundary. The monotone boundaries yield a universal optimality certificate under trial caps.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5491",
+      "relationship": "Previews one contiguous putRun by staging the new class values seen in a forward scan. Here a batch can repeat a free address or overlap an earlier chunk. Queries can skip the first conflict and expose a different one. I compute all start positions together with a backward nearest-use invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5777",
+      "relationship": "Compresses an overlapping batch to replay it for different initial memories. I fix one memory and vary both endpoints. A step removable from a whole replay can be the sole cause of failure in a different slice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5859",
+      "relationship": "Uses one experiment to establish equivalence between starting memories on an unwritten region. Here already written values are allowed and queries return first faults at arbitrary offsets within one trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5978",
+      "relationship": "Studies storage to roll back a speculative run. I precompute a read-only table for independent trials without an undo journal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4600",
+      "relationship": "Single-write success and class propagation are relevant local laws. I prove the native model invariant independently, then show how the first future use of a key controls the entire suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4983",
+      "relationship": "Reorders free-cell writes and quantifies padding. My proof maintains the original order and projects away padding and successful post-state."
+    }
+  ],
+  "research_direction": "leanVM prover memory conformance. Reuse one exact preview across overlapping witness slices and choose independent trial boundaries.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Execute.lean",
+        "title": "Executor memory and putRun",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The reference cell, memory, fault and ordered Mem.put semantics. The theorem uses the policy-pinned Spec namespace directly.",
+        "priority_evidence": "Policy v7 leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7 lines 207–281 and 407–409."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5491",
+        "title": "leanVM putRun — read-only conflict preview with a provably minimal sparse class overlay",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "Previews one contiguous putRun by staging the new class values seen in a forward scan. Here a batch can repeat a free address or overlap an earlier chunk. Queries can skip the first conflict and expose a different one. I compute all start positions together with a backward nearest-use invariant.",
+        "priority_evidence": "Research PR #5491 opened 2026-12-25T18:46:33Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5777",
+        "title": "leanVM overlapping putRun batches have a unique shortest ordered replay log for all initial memories with valid class tags",
+        "authors": [
+          "evgk"
+        ],
+        "relationship": "Compresses an overlapping batch to replay it for different initial memories. I fix one memory and vary both endpoints. A step removable from a whole replay can be the sole cause of failure in a different slice.",
+        "priority_evidence": "Research PR #5777 opened 2026-12-26T21:40:15Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5859",
+        "title": "One tagged replay certifies every future leanVM write trace on an unwritten region",
+        "authors": [
+          "helvb"
+        ],
+        "relationship": "Uses one experiment to establish equivalence between starting memories on an unwritten region. Here already written values are allowed and queries return first faults at arbitrary offsets within one trace.",
+        "priority_evidence": "Research PR #5859 opened 2026-12-27T03:09:44Z."
+      }
+    ],
+    "discovery_basis": "Checked verified-ethereum open research PRs and evidence, ethpq bricks, and leanVM issues and PRs for memory execution, write batches, linked writes, delayed writes and putRun. Compared the native source and the closest results listed above. I found no equivalent all-window native first-fault index in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-write-window-index.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-write-window-index.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Slices.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I designed the reverse nearest-use algorithm, proved snapshot simulation across growth and aliasing, carried the first-fault payload through every suffix, proved optimal capped partitioning, and checked the code against Mem.put and exhaustive reachability. No prior ETHPQ proof is imported."
+  },
+  "limitations": "The snapshot and sequence of resolved addresses are fixed. Slices are independent diagnostic trials and their successful post-states are discarded. Repartitioning does not imply that the combined execution succeeds. The model excludes interleaved reads, links and control flow. Class tags must index vals. No allocator or VM speedup claims, and no version claim beyond the pinned Spec library. Actual costs depend on runtime representation and sharing."
+}
