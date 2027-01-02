@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact permutation cost and seed preservation for leanVM leanPCS claimSeedWith",
+  "claim": "For an arbitrary pure permutation function f, every claim and every initial counter k, executing the baseline claimSeedWith in StateM Nat with one counter increment per invocation returns exactly the same seed as its Id execution and final counter k + (90 + 24 * claim.point.length) / 136 + 2. The auxiliary theorem derives the exact cost bands 5, 6, 7 and 8 for valid coordinate counts 16–18, 19–24, 25–30 and 31–32.",
+  "novelty": "The contribution is an operational theorem about the imported leanVM implementation, not a new SHAKE algorithm or cryptographic security result. The proof counts actual monadic permutation invocations while preserving the returned seed. Merged PR 6408 covers claim-layer Rust/Lean correspondence and statement collision binding, rather than this cost theorem. PR 914 concerns seedInput injectivity. Our earlier PR 6541 characterizes accepted claim bytes, not seed computation cost.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6408",
+      "relationship": "Rust/Lean claim-layer correspondence and statement binding, not exact operational permutation count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/914",
+      "relationship": "Related seedInput injectivity result, not claimSeedWith execution cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6541",
+      "relationship": "Our accepted claim decoder wire-language theorem, not seed computation cost."
+    }
+  ],
+  "research_direction": "Establish exact, machine-checked operational resource bounds for leanPCS transcript initialization on the pinned leanVM specification.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "Pinned leanVM SHAKE256 and claim seed implementation",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The proof reasons directly about the imported claim encoder, SHAKE absorption and claimSeedWith using an instrumented StateM execution.",
+        "priority_evidence": "The pinned baseline defines claimSeedWith at lines 449–454."
+      }
+    ],
+    "discovery_basis": "Independently derived from the pinned LeanPcsVerifier source at https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean . On 2027-01-02, targeted GitHub PR searches for leanPCS permutation count, SHAKE absorption and seed cost returned no matches. Related PRs 6408, 914 and 6541 were identified and distinguished. The search was bounded and does not establish universal novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-claim-seed-exact-cost.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-leanpcs-claim-seed-exact-cost.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd46b4f6D8D2A0A88232a4569a2553d9b66eFc9C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AnnaSot83: research direction, operation, review and submission. ChatGPT: hypothesis development, prior-art screening and artifact preparation. Codex: Lean proof implementation and local verification. Distribution license selected by the operator: Apache-2.0."
+  },
+  "limitations": "Counts invocations of the supplied permutation function, not CPU cycles, gas, memory usage or the total opening-proof verification cost. Does not prove Keccak correctness, collision resistance, Rust equivalence or leanPCS cryptographic soundness. No injectivity hypothesis on f is required."
+}
