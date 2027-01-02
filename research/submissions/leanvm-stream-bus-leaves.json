@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Build four leanVM bus leaf arrays in one pass with a single running power",
+  "claim": "BusStream.result proves equality of the entire native busFast script for every layout and every column array at leanVM 10faa2fc. For M memory rows and B bytecode rows, let N = max(M,B). The reference builds an N-entry power array and produces memory push, memory pull, bytecode push and bytecode pull separately. The replacement folds over N indices. It advances one power register, weights each address once and appends to each active pair of output arrays. Within a memory pair it shares the three limb products. Within a bytecode pair it shares the sixteen-slot sum. Both bounds are checked independently, so the shorter pair stops while the other continues. The producer needs neither a power table nor a temporary array of pairs. Counting explicit extension-field products in the power generation and the four framework arrays gives N + 12M + 38B in the native expressions and 2N + 4M + 17B + 3 in the replacement when let-bound values are shared.",
+  "novelty": "A common weighted address serves up to four leaves even when memory and bytecode have different heights. After k iterations, the running power is the next native power and each pair equals its reference prefix of length min(k, its own bound). Extending the reference power table leaves completed prefixes unchanged. The live side appends exactly the next pair in native order. This couples two differently bounded traversals without grouping by shape or relying on neighboring stack positions. The proof derives the weight length from the four sample steps, removes every read of the power table from the replacement, and substitutes the arrays through the full prover script, including the unchanged GKR and bytecode-share continuation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6730",
+      "relationship": "Reconstructs the current Rust block terms, same-shape delta groups, stacks and bytecode share under layout and shape hypotheses. Here a single scalar fold directly produces the four memory and bytecode arrays at independent heights, with equality of busFast for arbitrary layouts and columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6305",
+      "relationship": "Proves the leaf delta identity, a powsA stride law and stacking and decomposition results. Here the power array occurs only in the proof of the prefix invariant. Each iteration updates both active block pairs from one current power."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6814",
+      "relationship": "Covers the Rust decomposition after GKR. This replacement supplies the inputs to the tree layers and preserves the native continuation, including the decomposition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1798",
+      "relationship": "Extends the two framework tables to verifier fingerprints for given powers and adequately sized inputs. Our producer constructs the four arrays and agrees with the native defaults even on short columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5846",
+      "relationship": "Analyzes repeated prefix copying inside stackA. We leave the native stacking function intact and change the storage and work needed to produce its inputs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/465",
+      "relationship": "Optimizes Rust leaf and GKR kernels including SIMD. This proof targets the scalar Lean reference and trades the indexed power array for one running power shared across two heights."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1239",
+      "relationship": "Introduces the four-challenge equality weights for the sixteen slots. We keep this sampling scheme intact and derive the weight length inside the script equivalence."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1215",
+      "relationship": "Processes two GKR rounds per pass in tall layers. The proposed change ends before the first GKR layer and preserves the existing round schedule."
+    }
+  ],
+  "research_direction": "Stream the leanVM prover's framework leaves without materializing a power table while preserving the native script.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Bus.lean#L38-L146",
+        "title": "LeanVM.Prover.busFast and its leaf tables",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The equality targets this native script. We retain its row indexing, left-fold order and downstream code and replace the framework producer.",
+        "priority_evidence": "leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7, formal/Spec/Prover/Bus.lean lines 38 to 146."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/lean_vm_core/src/leaf.rs#L337-L443",
+        "title": "Rust leaf builder with grouping by shape and local delta reuse",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Used to distinguish the proposed simultaneous unequal-height traversal from the existing same-shape sharing in Rust.",
+        "priority_evidence": "leanVM commit 10faa2fcad8ff4b03b049d722e8d1549497084e7, crates/prover/lean_vm_core/src/leaf.rs lines 337 to 443."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6730",
+        "title": "The current Rust bus leaf builder (build_leaves) and bytecode share (prove_bytecode_share) equal the imported busFast's leaves and share at 10faa2fc",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Reconstructs the current Rust block terms, same-shape delta groups, stacks and bytecode share under layout and shape hypotheses. Here a single scalar fold directly produces the four memory and bytecode arrays at independent heights, with equality of busFast for arbitrary layouts and columns.",
+        "priority_evidence": "PR #6730 opened 2027-01-01T03:08:29Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6305",
+        "title": "leanVM bus leaf builder and decomposition prover (leaf.rs): delta/onto, stackOffsets tiling, fours/sixteens, and accumulateSide",
+        "authors": [
+          "luclu"
+        ],
+        "relationship": "Proves the leaf delta identity, a powsA stride law and stacking and decomposition results. Here the power array occurs only in the proof of the prefix invariant. Each iteration updates both active block pairs from one current power.",
+        "priority_evidence": "PR #6305 opened 2026-12-29T05:06:29Z."
+      }
+    ],
+    "discovery_basis": "Searched cached Verified Ethereum records and open PRs for busFast, powsA, pushes, pulls, framework leaves, weighted addresses and shared computation. Read the #6730, #6305, #6814, #1798 and #5846 records, the pinned Lean prover and Rust leaf code. Checked upstream #465, #681, #985, #1215 and #1239. This bounded search cannot exclude concurrent work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-stream-bus-leaves.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-stream-bus-leaves.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check BusStream.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to construct the paired row kernels, prove their synchronization for unequal heights and integrate them into the native bus script. Adapted the row expressions and script continuation from the pinned Lean specification. Added local differential fixtures and product tracing. No research artifact is imported."
+  },
+  "limitations": "The equality is about the pinned Lean prover. This is an alternative scalar producer, with no Rust change or performance claim. Product counts compare explicit source operations with shared let bindings. They exclude challenge and kernel generation, non-framework tables, indexing, allocations, stacking, later rounds and compiler optimizations. The theorem proves script equality. The separate operation count and the absence of an explicit N-entry power array do not establish elapsed time or peak memory. All four output arrays remain live for stacking. The running recurrence may trade parallelism for storage."
+}
