@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Scatter leanVM WHIR weights directly into lane order without an equality table or final transpose",
+  "claim": "Direct.result proves entry-for-entry equality of the initial WHIR weight array for every list of scales and native ClaimDesc values at m >= 6, and equality of the full openingFast script for every stack and R. The replacement starts in the final output layout. On each successful placement guard it walks the low-bit-first equality tree depth first with a running field product, address and stride. The leaf applies the ring map when required and adds the scaled result directly at j / H + 64 * (j % H), where H is 2^(m-6). A failed guard evaluates the existing full-cube weight at the inverse index. The result covers unequal list lengths, arbitrary claim overlap and every native fallback.",
+  "novelty": "The usual breadth-first eqTable is never constructed on a successful placement, including the full-stack OOD case. The proof identifies each recursive subproblem with an interleaved lane of the native array expansion. It tracks hits and misses separately under a permuted destination, proves the inverse permutation on the bounded cube and carries the resulting relation through every claim in order. Thus ringPhi is deferred to a single leaf, and the final stack permutation disappears. No field rearrangement, disjointness or nonzero assumption is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/948",
+      "relationship": "Gives an entrywise description of native scatter including out-of-bounds behavior. Here the output is accumulated by a branching traversal in rotated order without a vals table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1019",
+      "relationship": "Proves the existing Rust factored basis and lift give the specified starting weight. This is an alternative direct array builder, with no low-rank decomposition, projection or lift."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2469",
+      "relationship": "Establishes denotational correctness. Here the result replaces the evaluation algorithm and preserves openingFast for all lists of the native descriptions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4513",
+      "relationship": "Proves inner-product preservation through the final permutation. Here the permutation is moved inside every write and the whole array is preserved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5830",
+      "relationship": "Compresses the projected matrices used in the initial six sumcheck rounds. Here the array is constructed directly before level execution and the rounds stay unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6880",
+      "relationship": "Projects consecutive equal-dot point contributions by gamma mass. The direct builder neither groups equal patterns nor forms dot products. It handles ring claims, overlapping blocks, the whole cube and all fallback branches."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/694",
+      "relationship": "Introduces and glues queries at a later WHIR level. The proposed replacement changes construction at the start of the stacked opening only."
+    }
+  ],
+  "research_direction": "Reduce temporary tables and passes in leanVM's stacked WHIR opening while preserving the exact prover script.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Whir.lean#L102-L156",
+        "title": "LeanVM.Prover.addClaim, basisNat and basisTableA",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Source for placement guards, fallback semantics and final address permutation. The theorem targets these definitions and the same file's openingFast.",
+        "priority_evidence": "leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7, formal/Spec/Prover/Whir.lean."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Mle.lean#L19-L23",
+        "title": "LeanVM.Prover.eqTable",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The proof derives a strided interleaving invariant from this breadth-first array expansion.",
+        "priority_evidence": "leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7, formal/Spec/Prover/Mle.lean."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/948",
+        "title": "leanVM WHIR basis scatter addSlice/addFull/addClaim/basisTableA characterized exactly (formal)",
+        "authors": [
+          "lsinatra"
+        ],
+        "relationship": "Gives an entrywise description of native scatter including out-of-bounds behavior. Here the output is accumulated by a branching traversal in rotated order without a vals table.",
+        "priority_evidence": "PR #948 opened 2026-12-12T17:04:49Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1019",
+        "title": "leanVM Rust stack-opening basis and lift equal the imported basisTableA",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Proves the existing Rust factored basis and lift give the specified starting weight. This is an alternative direct array builder, with no low-rank decomposition, projection or lift.",
+        "priority_evidence": "PR #1019 opened 2026-12-12T23:12:19Z."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned Lean definitions, published Verified Ethereum submissions, open research PRs and public leanVM issue and PR searches for WHIR and basisTableA. Compared the native array descriptions to Rust basis, projection, rotation and lift results, in particular #948, #1019, #2469, #4513, #5830 and open #6880. This is a bounded search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-whir-direct-basis.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-whir-direct-basis.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Direct.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to design the depth-first emitter and its rotated fallback, prove its interleaving and address invariants, and substitute it into openingFast. Adapted native guard conditions and the opening continuation from the pinned specification. Added a separate differential harness. No other research artifact is imported."
+  },
+  "limitations": "The formal result proves table and script equality. The source-level scratch analysis concerns the depth-first emitter and assumes a uniquely owned destination for in-place modification. It excludes the destination, claim list, field and ring operations, fallback costs, runtime array copies and other prover phases. The recursion can have worse cache locality than a linear traversal. No Rust or elapsed time improvement is claimed. Local peak RSS observations for individual synthetic OOD cases are outside the formal result and establish no general memory guarantee. The m < 6 branch is outside the theorem."
+}
