@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Fan out one leanVM pruned opening into overlapping sub-batches with the least shared hash work",
+  "claim": "Given any honest Tree.openingBytes for a source list of in-range positions whose rows have the transmitted width, construct the native opening bytes for every requested list drawn from the source positions using only the source bytes, height, width, public position lists and the same pure permutation. Each list may contain duplicates in any order, and recipients may overlap, repeat or be empty. The algorithm reads raw rows and carried siblings at computed offsets in the reversed input. The program stores one digest per address in an explicit bottom-up list and makes every recipient's wire string from the resulting table and raw rows. A node below the root is in that list precisely when the source visits it and some nonempty recipient misses it. The work list has no duplicates, covers every required sibling that was not supplied, and is closed under unsupplied children. Every address predicate satisfying these two rules contains the entire list. Consequently the same plan minimizes all nonnegative per-address hash costs under these dependency rules. The theorem uses native buildTreeM and Tree.openingBytes for both ends and needs no injectivity or security hypothesis.",
+  "novelty": "A relay can discard the original word and all tree levels after obtaining a single opening. The inverse of an opening union requires actual computation. For instance two adjacent leaves may supply each other's paths in the source while a recipient of just one leaf needs the other's missing digest. We identify exactly which visited paths need hashing across all recipients and stop at the actual free digests in the serialized input. Necessity follows by climbing from any proposed work item to the first ancestor visited by a recipient that missed the item. The preceding address must be provided to that recipient and the dependency rule forces the entire descent. Sufficiency is constructive. The program computes the list from positions alone, decodes native byte offsets, fills its table in dependency order, and reproduces all output packets. Empty recipients create no work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2254",
+      "relationship": "Combines two openings by selecting bytes for the union. Here one source must be split among many overlapping recipients. The requested sibling digests can be absent from the source, so selection alone cannot supply them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5881",
+      "relationship": "Characterizes a dependency-closed complement forest for rebuilding one cut from leaves. The relay has no such tree or leaf store. It has an opening with serialized rows and a particular set of free digests, and shares the required computations across arbitrary recipients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6862",
+      "relationship": "My earlier proof chooses a static storage budget with whole-word access, paying on each recursive miss. Here we only have one opening byte string and materialize fresh intermediate results once for all recipients. I adapt the local tree level and serializer equations from that proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6851",
+      "relationship": "Proves a coverage inequality for repeated openings and their union. It gives no decoding algorithm for the reverse direction, where an internal node needed by one recipient was pruned from the input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4253",
+      "relationship": "Finds the extra helper addresses when adding LeanDA cells. This algorithm sends leanVM sub-openings using only the larger opening and charges hash evaluations at addresses instead of fetching new helpers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2161",
+      "relationship": "Counts the carried sibling tokens and sizes in one proof. Here the source layout is also a lookup table and determines which hash evaluations the shared plan must perform."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5605",
+      "relationship": "Optimizes total wire size over partitions into two batches. Our recipients are supplied, possibly overlapping or repeated. The objective is the hash work to construct all their bytes."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean#L27-L90",
+      "relationship": "Pinned buildTreeM, sibling selection, openingTokens and the reversed wire order of Tree.openingBytes."
+    }
+  ],
+  "research_direction": "Efficient production and redistribution of native leanVM pruned Merkle opening bytes.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2254",
+        "title": "Exact Byte-Preserving Combination of leanVM Pruned Merkle Openings",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Combines two openings by selecting bytes for the union. Here one source must be split among many overlapping recipients. The requested sibling digests can be absent from the source, so selection alone cannot supply them.",
+        "priority_evidence": "Merged on the research branch at 2026-12-16T01:32:13Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5881",
+        "title": "leanVM CutTree sibling-only reconstruction: exact complement forest, optimal hash work and identical opening bytes",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Characterizes a dependency-closed complement forest for rebuilding one cut from leaves. The relay has no such tree or leaf store. It has an opening with serialized rows and a particular set of free digests, and shares the required computations across arbitrary recipients.",
+        "priority_evidence": "Merged on the research branch at 2026-12-27T12:10:45Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6862",
+        "title": "Choose the cheapest static digest cache for a leanVM opening workload and reproduce every native proof byte",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "My earlier proof chooses a static storage budget with whole-word access, paying on each recursive miss. Here we only have one opening byte string and materialize fresh intermediate results once for all recipients. I adapt the local tree level and serializer equations from that proof.",
+        "priority_evidence": "Merged on the research branch at 2027-01-01T22:33:30Z."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Run.lean#L27-L90",
+        "title": "Running a prover script against the verifier program",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Pinned buildTreeM, sibling selection, openingTokens and the reversed wire order of Tree.openingBytes.",
+        "priority_evidence": "The track pins the referenced commit 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      }
+    ],
+    "discovery_basis": "Searched ETHPQ credited records, the open Verified Ethereum list, historical PRs and leanVM PRs for opening projection, multiproofs, pruned openings, subsets, token layouts and cache reuse. Read the nearest union, cut forest, coverage, two-batch, LeanDA and static cache contributions and pinned Spec.Prover.Run. The search cannot exclude concurrent work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-opening-relay.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-opening-relay.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Relay.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Used Codex to derive the least multi-recipient work set, prove the decoder offsets, dependency closure in both directions and native byte equality, and run differential tests. Adapted my local buildTreeM level and opening traversal proofs from #6862. The bundle uses only pinned baseline imports."
+  },
+  "limitations": "The source is an honest full-width opening for the specified indices, and all destination indices occur in it. The byte transformation leaves transcript-selected query positions in a verifier run outside its scope. No authentication of untrusted input or acceptance of a full proof is claimed. Minimality is for address-based bottom-up schedules with carried siblings available for free, leaf hashes from full rows, and internal hashes from both children. It does not cover exploiting equal digest values, precomputed information beyond the input, different hash circuits or the cost of indexing, list operations and storage. The example counts planned hash evaluations. It makes no claim about time or compiler performance."
+}
