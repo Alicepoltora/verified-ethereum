@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Build leanPCS guest hints independently and prove the sorted walk minimizes both pair hashes and hint entries",
+  "claim": "For every list of leanPCS openings, ParentWalk.result proves equality of the entire native leanPcsLevelHints stream with the unchanged cap followed by independent query jobs. Job j uses the sorted position array, its opening and original query index. It obtains a merge owner by log₂(j) rounded down plus one bisection steps, with no earlier job output. At each level below the cap the charged pair hashes visit each occupied parent exactly once. Charging owner entries too visits each occupied child exactly once. The theorem gives both totals as sums of distinct node counts. For either metric, any permutation costs exactly the sorted total plus the sum of repeated node visits at each level. Equality holds precisely when no charged node repeats within a level. When each path reaches the walk depth, the actual number of owner and sibling entries is the second total and their cell count is that total plus twice the first.",
+  "novelty": "For every walk width, the two charges detect changes of adjacent prefixes at exponents t+1 and t respectively. This makes a local XOR divergence test account for a whole level, including duplicates and cap transitions. Sorting turns the last path previously hashed past t into the first occurrence of the current parent prefix. A shrinking interval proves the array search for every rank and level, then the merge case gives the exact owner entry. The same prefix argument proves both order optima and accounts for every extra visit in an arbitrary permutation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6412",
+      "relationship": "Interprets a backward owner search as the last prior path hashed past a level. I prove that on the real sorted walk this is the first index with the current parent prefix, and implement that lookup with a bounded array search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6549",
+      "relationship": "Compares a transcription of the Rust aggregation witness with leanPcsStatementHints. Its mutable owner array carries state between queries. Here each job can derive every owner independently and the cost comparison covers every permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6794",
+      "relationship": "Counts pushes for an individual query. I derive both global minima, the exact cost of reentering a node and the joint number of actual owner and sibling cells."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6681",
+      "relationship": "Gives entries of leanPcsLevelHints in terms of native owners. The new program replaces all backward searches and proves exact stream equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6667",
+      "relationship": "Describes the indexed sort, as does #6754. I use monotonicity to derive disjoint node runs and a lower-bound search with no prior-job dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6509",
+      "relationship": "Computes how far one path is hashed from its predecessor. I compare the costs of complete walks at every height."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6441",
+      "relationship": "Projects checked pairs into cap nodes and active flags. My transformation leaves the entire cap call unchanged and schedules the below-cap work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6871",
+      "relationship": "Our earlier result concerns overlapping sub-batches of a leanVM pruned proof. Here the native leanPCS aggregation walk retains every occurrence, and optimization concerns ordering and generating guest hints."
+    }
+  ],
+  "research_direction": "Prove parallel construction of leanVM leanPCS hints and exact pair-hash and advice costs below the cap.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Guest/Prover.lean",
+        "title": "Native leanPCS tie, owner, query pushes and level witness",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The level builder, native tie measurements and complete output stream are the subjects of the theorem.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8f, formal/Spec/Guest/Prover.lean lines 542–657."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm/LeanVM/Protocol/LeanPcs/AgreeOwnedHonest.lean",
+        "title": "The honest owned walk",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The upstream walk proves that an owner correctly joins the two paths. I derive the all-ranks prefix search and the simultaneous optima without importing those lemmas.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8f, AgreeOwnedHonest.lean lines 40–49, 136 and 303."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6549",
+        "title": "leanVM Rust aggregation leanPCS witness equals imported leanPcsStatementHints",
+        "authors": [
+          "pyggie"
+        ],
+        "relationship": "Compares a transcription of the Rust aggregation witness with leanPcsStatementHints. Its mutable owner array carries state between queries. Here each job can derive every owner independently and the cost comparison covers every permutation.",
+        "priority_evidence": "Verified Ethereum PR #6549 opened 2026-12-30T21:25:50Z, revision cf9fe95c11b33bb9274fb127165d02ab210a4ae0."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6412",
+        "title": "leanPCS guest owner/tie exact frontier: leanPcsOwnerAt is the last earlier path hashed past t, tieOf/hashed/code classified (formal)",
+        "authors": [
+          "urmymahabub-spec"
+        ],
+        "relationship": "Interprets a backward owner search as the last prior path hashed past a level. I prove that on the real sorted walk this is the first index with the current parent prefix, and implement that lookup with a bounded array search.",
+        "priority_evidence": "Verified Ethereum PR #6412 opened 2026-12-29T17:16:44Z, revision 3900e1ebf323189f212388ff2af0ec5882a11344."
+      }
+    ],
+    "discovery_basis": "Checked the current Verified Ethereum credited index, open research PRs, closed title and body matches, the nearest claims and leanVM open PRs and issues. Compared the native level builder, Rust tree_hints, guest Ties and upstream AgreeOwnedHonest. I found sort, individual tie, owner validity and stream lemmas, but no exact all-order excess formula or independent bisection reconstruction of the whole native level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-parallel-walk.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-leanpcs-parallel-walk.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check ParentWalk.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I proved the two prefix identities, repeated-run cost law and equality criteria, derived the independent logarithmic owner search, connected it to the actual stream and payload counts and developed an executable replay. No prior research proof artifacts are imported."
+  },
+  "limitations": "The cost comparison uses the pinned adjacent-tie rule on permutations of the positions. It does not assert that every permutation is a legal guest witness. Pair hashes count below-cap levels only. The entry and cell comparison excludes fixed headers, rows and the cap, and assumes sufficiently long paths. Stream equality has no such precondition. Sorting and cap construction are unchanged. Search steps are logical probes, with no wall-clock or Rust speed claim. No security property or change to verification rules is claimed."
+}
