@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact accepted wire language of the pinned leanVM leanPCS claim decoder",
+  "claim": "For every byte list bs, LeanPcs.Claim.decode bs returns some claim if and only if bs consists of version byte 1, a count byte s, and a remaining payload, with LeanPcs.ValidSize s.toNat and total byte length 90 + 24*s.toNat. The theorem quantifies over arbitrary payload bytes and proves both implications over the actual pinned Lean decoder. In particular, no extra payload-value restriction is necessary for syntactic acceptance.",
+  "novelty": "PR #6405 already claims the valid-size encode/decode roundtrip on this baseline. We do not claim that result as novel and use an independently implemented roundtrip only as a supporting lemma. The proposed incremental contribution is the exact accepted byte language, including sufficiency for every payload of the correct length. PR #1291 concerns an older Rust wire codec; PR #6428 concerns individual element encoding. The targeted search did not identify an explicitly claimed equivalent acceptance theorem for this baseline. This is bounded prior-art evidence, not a guarantee of novelty.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6405",
+      "relationship": "Same baseline claim codec and prior roundtrip claim. Our root statement instead characterizes acceptance for arbitrary input byte lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1291",
+      "relationship": "Related canonical Rust codec for a different 82+24*n wire format and older baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6428",
+      "relationship": "Related element-level codec properties. Our root statement concerns complete claim decoder acceptance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/538",
+      "relationship": "Prior formal treatment of assembler wire packing and native hash preimages, not this decoder theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2006",
+      "relationship": "Parser taxonomy for an older 82+16*n leanPCS draft wire representation."
+    }
+  ],
+  "research_direction": "Exact wire-format conformance of the pinned Spec leanPCS claim parser.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Schemes/LeanPcsVerifier.lean",
+        "title": "Pinned leanVM LeanPcs claim encoder and decoder",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The proof imports and reasons directly about the baseline Claim.encode, Claim.decode, ValidSize and component codecs.",
+        "priority_evidence": "The pinned baseline defines the codec at lines 407-433."
+      }
+    ],
+    "discovery_basis": "Targeted GitHub PR searches across open, merged and closed work on 2026-12-30. An independent hypothesis was first tested on 1476 decoder inputs with zero discrepancies. The initial local proof compiled under Lean 4.36.0 with the three permitted axioms. The search is not an exhaustive equivalence audit of all previous formal proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-leanpcs-claim-accepted-wire-language.json",
+    "reproduce": "Run the official pinned PNP client check on this record with --lean using the verified-ethereum Policy v7 image and no additional proof dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd46b4f6D8D2A0A88232a4569a2553d9b66eFc9C3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The human operator directed the investigation, performed local baseline experiments, ran compilation and competition checks. Codex assisted proof construction and repair. ChatGPT assisted theorem formulation, source review, prior-art comparison and local submission packaging."
+  },
+  "limitations": "The theorem concerns syntactic acceptance by the pinned Lean claim decoder only. It does not prove opening-proof soundness, Rust/Lean equivalence, hash collision resistance, or a security vulnerability. The valid-size roundtrip is a supporting lemma, not a separate novelty claim. Scientific merit and novelty remain subject to review."
+}
