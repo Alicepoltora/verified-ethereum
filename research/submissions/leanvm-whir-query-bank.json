@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM WHIR verifier batch factors with an exact minimum number of mixed products under whole-word XOR",
+  "claim": "For m ≤ d ≤ 64 and any list of d-bit queries, QueryBank.result proves two evaluators equal to native inducedWeight for every m-coordinate terminal point and every weight list. The first shares a triangular table of Σᵢ(d−i−1) mixed E×K products. The second uses query-only masks and n products. Row i costs the binary rank of the queries shifted right i places together with 1, minus one. The theorem gives this via the exact size of their XOR span. The total n never exceeds the triangular count and equals it for full-span queries. Any implementation exposing all these factors as fixed XORs of the point coordinates, free constants and k additional E-valued signals must have k ≥ n, even if those signals mix coordinates arbitrarily.",
+  "novelty": "The shifted-query criterion distinguishes equal factors. Here the size of the entire additive span determines the exact cost of producing them. The diagonal coefficient is free. I build query-dependent bases and masks independent of the point, prove equality of both full native evaluations and recover each coefficient profile by testing the corresponding sum on unit vectors. This forces the lower bound even across rows, before any products of the resulting factors are formed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4495",
+      "relationship": "kimpers counts binary products of already formed nonconstant factors. I optimize the stage that forms the factors, before any of those products. I rederive the shifted-query criterion against the current Spec."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5688",
+      "relationship": "DikaCream optimizes per-query subspace arithmetic for both verifier consumers. Here query bits address shared challenge products across the entire nonfinal batch. The lower bound charges whole extension-field signals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3653",
+      "relationship": "xieyang285 proves abstract kernel and normalization results for the subspace loops. I use a direct binary-word proof of the concrete identity to price a new verifier implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/662",
+      "relationship": "Rebases whole query weights over the extension field. My masks act before the products, over binary sums of challenge wires. The exact count concerns all factors individually."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6296",
+      "relationship": "Optimizes the terminal novel polynomial evaluator, including coefficient summaries. This submission treats nonfinal levels and the induced weights evaluated at the terminal point."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/656",
+      "relationship": "Shares normalizer setup between queries. I reuse mixed products involving the challenges and eliminate per-query subspace evaluation in the factor loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2294",
+      "relationship": "Optimizes the inversions that set up normalization. I keep the pinned normalization and change how the verifier uses it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6925",
+      "relationship": "Establishes linearity in the batch weights. The mixed products saved here are internal to each query and independent of those weights."
+    }
+  ],
+  "research_direction": "Use the binary span of WHIR query positions to minimize mixed products in leanVM verifier factor generation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Verifier/Whir.lean",
+        "title": "Native WHIR subspaceAt, inducedWeight and glueLevel",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "These definitions specify the exact per-query factors and aggregate to preserve, including order and the zip with weights.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8f, lines 70–93, 110–119 and 149."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4495",
+        "title": "feat(whir): prove optimal product sharing for leanVM terminal queries",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "kimpers counts binary products of already formed nonconstant factors. I optimize the stage that forms the factors, before any of those products. I rederive the shifted-query criterion against the current Spec.",
+        "priority_evidence": "Verified Ethereum PR #4495 opened 2026-12-22T04:56:14Z, revision 8212c814151bd711f1743ba741da1b8253cf7183."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5688",
+        "title": "leanVM WHIR normalized query recurrence: exact final and induced weights with at least 45% fewer base-field products",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "DikaCream optimizes per-query subspace arithmetic for both verifier consumers. Here query bits address shared challenge products across the entire nonfinal batch. The lower bound charges whole extension-field signals.",
+        "priority_evidence": "Verified Ethereum PR #5688 opened 2026-12-26T11:32:58Z, revision 8d3b128d320c4683cda9313945fab0f9c3e98ed0."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3653",
+        "title": "leanVM WHIR subspace normalizers exact: kernel is the span, normalized values are coset indicators, spanned root collapses to zero",
+        "authors": [
+          "xieyang285"
+        ],
+        "relationship": "xieyang285 proves abstract kernel and normalization results for the subspace loops. I use a direct binary-word proof of the concrete identity to price a new verifier implementation.",
+        "priority_evidence": "Verified Ethereum PR #3653 opened 2026-12-19T11:32:54Z, revision 2b8800b076e7357ee0230dfb0e2c82b1f437155c."
+      }
+    ],
+    "discovery_basis": "Reviewed current Verified Ethereum credits and open research, searched public inducedWeight submissions and leanVM WHIR issues and PRs, and compared the nearest results and the pinned Rust verifier. Upstream leanVM #343 tabulates prover weights. I found no exact binary-rank cost and matching implementation for the verifier's mixed products."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-whir-query-bank.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-whir-query-bank.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check QueryBank.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I proved the native word and subspace identities, triangular and adaptive evaluators, mask realization and cross-coordinate minimum, and built a separate Rust replay. No prior research proof artifacts are imported."
+  },
+  "limitations": "The comparison charges one extra whole E signal per mixed product and makes fixed XOR masks, constants and the point coordinates free. It requires every factor for every listed query as a function of all m independent point coordinates. It excludes the later E×E products, aggregation, subspace setup, mask selection, storage and time. Bit-level circuits, special points and direct computation of only the aggregate are outside the lower bound. Lean proves the algorithm and the existence of optimal masks. The Rust implementation and timings are separate checks."
+}
