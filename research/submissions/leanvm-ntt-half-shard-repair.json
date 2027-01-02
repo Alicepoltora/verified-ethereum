@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Repair a leanVM additive NTT chunk from two half-message chunks at independently chosen rates",
+  "claim": "Shards.result takes the actual leanVM ntt of a message normalized to 2^(k+1) K elements. Each observed chunk has length L = 2^k and starts at a multiple of L. The two chunks can belong to encodings of the same input with different log inverse rates. Give chunk c the label hatAt k (floor(c/2)*2^(k+1)) plus the low bit of c. For any two in-range observations with unequal labels, the stated algorithm recovers all 2L input positions under the native zero-default convention and produces the exact requested chunk at every address of every target rate. The two labels at 2d and 2d+1 always differ.\n\nThe algorithm inverts the bottom k stages locally on each observation using reindexed twiddles. One scalar inverse and one difference vector are shared by all requests. A requested label needs a scalar weight, an affine update per position and only the requested chunk's k-stage forward transform. No untouched part of the codeword is an input to this calculation.",
+  "novelty": "A local inverse of one half-message chunk stops at the first butterfly output, before a whole message is available. The two observed halves need not be siblings. After peeling their different lower networks, both are evaluations of the same array of affine functions. Interpolation there suffices for repair, bypassing reconstruction followed by a full re-encode. The proof lifts the pinned half-product cache equations through both address bits, the complete descending stage recursion and an ascending inverse. The resulting interface erases the rate after establishing the address bounds. It also covers empty, short and overlong message arrays.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5976",
+      "relationship": "The systematic rate-one-half parity construction takes the original systematic half and fuses its zero-twiddle inverse boundary with a parity encoder. I take two half-message chunks of encoded data. They can come from unrelated cosets and rates. Their peeled values are interpolated across the top butterfly, with no systematic input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6153",
+      "relationship": "Its octet construction rebuilds queries after a gathered pass and localizes a deep transform. The present construction inverts two observed chunks from their final values and interpolates the unknown input, allowing a different destination rate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4762",
+      "relationship": "Uses a polynomial locator for arbitrary errors and erasures across a fixed LeanDA column layout. Here observations are intact, aligned half-message chunks in the native leanVM ntt. No locator or monomial interpolation is needed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/695",
+      "relationship": "Shows old words persist under rate expansion. The algorithm here works when the requested chunk is missing, including positions beyond the original code domain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/964",
+      "relationship": "Establishes individual butterfly equations including inverse recovery. I implement a local inverse stage and prove a whole inverse sweep. The new step uses two independently inverted chunks to obtain the common affine map at every lane."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6655",
+      "relationship": "Shares a twiddle plan across a ladder. I instead construct only the restricted lower-stage twiddles for each chunk, shifted by its global offset."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3953",
+      "relationship": "Proves additive NTT evaluation correctness via the novel basis. I work directly with ntt.go and the native product cache and never convert to polynomials."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Ntt.lean",
+      "relationship": "The pinned definitions of nttStage and ntt, including default reads and the first replicated message array, are the reference for every result."
+    }
+  ],
+  "research_direction": "leanVM prover and WHIR codeword storage. Rebuild missing additive NTT chunks directly from surviving encoded data.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Spec/Prover/Ntt.lean",
+        "title": "Additive NTT and committed words",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The pinned definitions of nttStage and ntt, including default reads and the first replicated message array, are the reference for every result.",
+        "priority_evidence": "Pinned leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7 lines 51-90."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5976",
+        "title": "LeanDA systematic encoder: fused inverse/forward boundary and one-table parity-only NTT",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "The systematic rate-one-half parity construction takes the original systematic half and fuses its zero-twiddle inverse boundary with a parity encoder. I take two half-message chunks of encoded data. They can come from unrelated cosets and rates. Their peeled values are interpolated across the top butterfly, with no systematic input.",
+        "priority_evidence": "ETHPQ submission 2026-12-27T21:50:44.109Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6153",
+        "title": "leanVM sparse NTT query rebuild: exact octet-local deep transforms, disjoint scatter and live intermediate bound",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Its octet construction rebuilds queries after a gathered pass and localizes a deep transform. The present construction inverts two observed chunks from their final values and interpolates the unknown input, allowing a different destination rate.",
+        "priority_evidence": "ETHPQ submission 2026-12-28T22:24:40.568Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4762",
+        "title": "Sharp LeanDA repair with one shared column locator for errors and erasures",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Uses a polynomial locator for arbitrary errors and erasures across a fixed LeanDA column layout. Here observations are intact, aligned half-message chunks in the native leanVM ntt. No locator or monomial interpolation is needed.",
+        "priority_evidence": "ETHPQ submission 2026-12-24T05:10:35.108Z."
+      }
+    ],
+    "discovery_basis": "Searched the Verified Ethereum ledger, bricks, open PRs, local research submissions and upstream LeanVM issues and PRs for NTT, cosets, interpolation, rate changes and shard repair. Compared the older systematic parity, query rebuild, codeword evaluation and column repair results. Search coverage is bounded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-ntt-half-shard-repair.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-ntt-half-shard-repair.json --lean with the pinned verified-ethereum Policy v7 environment on Lean 4.36.0. Check Shards.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. Designed the two-source interpolation and shift rule. Proved the address decomposition and inverse sweep from the native NTT and derived the recovery and repair equations. Added an executable native differential test. No other ledger proof is imported."
+  },
+  "limitations": "The theorem assumes two unmodified chunks of encodings of the same message. The unequal-label condition is testable and is proved for every sibling pair. No general distinctness claim is made for arbitrary indices. No error correction, authentication, Merkle reconstruction, arbitrary scattered erasures or Rust performance claim. This is a local algorithm for the pinned Lean specification."
+}
