@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM x86-64 leanvm_verify entry screen: exact Kraken step counts to each rejection and the callq, memory frozen outside the RBX slot or 40-byte frame per step",
+  "claim": "X64VmClock.screen is stated over pinned leanVM@10faa2fc definitions only (NativeRustcX64 rspOf, retOf, reg, Placed, Mapped, NoWrap, Apart, BytesAt, InRange, SameOutside, Saved, bytesOf; Sym.Env.ofMachine, Env.load, byteOf) and Kraken's x86-64 step1 and Host.exe. The code is the first 60 directives of leanvm_verify as leanVM ingests them from Bridge/rustc_vm/vm/asm/vm-x86_64.s, through the callq of the Rust verifier, parsed by Kraken's x86-64 parser. For every Host placing that code at k and every entry state m whose 48 bytes from RSP - 40 and 80-byte context at RDI are mapped, do not wrap and are apart, let q, L, g, n, w, z be the context's little-endian words at offsets 0, 8, 16, 24, 64, 72 (the proof's pointer and byte length, the program's pointer and word count, the working area's pointer and count, as upstream's x86-64 proof reads them). Then the machine runs exactly N Kraken steps, each from a code address: N = 8 if L or n is at least 2^32; else 10 if z < 100196; else 18 if w = 0 or w mod 8 != 0; else 25 if g = 0 or g mod 8 != 0; else 38 (L = 0, n < 5), 38 (L != 0, q = 0), 40 (L != 0, q != 0, n < 5), 40 (L = 0, n >= 5) or 42 (L != 0, q != 0, n >= 5). Before every step and at the end, memory equals the entry memory outside a window: empty on the first four rejections, [RSP - 8, RSP) on the rejections after pushq %rbx (null proof pointer, short program), [RSP - 40, RSP) on the dispatch. A rejection ends at retOf m with RSP 8 above, RAX = 0, Saved m, and after the push the entry RBX bytes in [RSP - 8, RSP), so its final memory is determined exactly. The dispatch ends at the callq with RSP = RDX = RSP - 40, RDI = g, RSI = n, RCX = 1 if L = 0 else q, R8 = L, R9 = w, and the 40 bytes from RSP - 40 holding context bytes 32 to 63 and the entry RBX. Lean 4.36.0 in the verified-ethereum v7 image 7e0e8499, no sorry, axioms [propext, Classical.choice, Quot.sound].",
+  "novelty": "The x86-64 obligation that the AArch64 count (#6449) does not have: x86-64 leanvm_verify pushes RBX and opens its 32-byte frame before the last two guards (the proof-pointer and program-length tests), so those rejections write the 8-byte slot below the return address and must restore RSP and RBX before retq. The record proves that memory is frozen exactly outside [RSP - 8, RSP) on those paths, with the slot holding the entry RBX, fully frozen on the first four rejections and confined to the 40 bytes below RSP on the dispatch, at every step, with the exact step count of every path and, at the callq, the six argument registers and the frame's bytes. Method, credited: #6449's counted executor and path proof, re-proved on leanVM's x86-64 executor (Elf.X64.Sym), and #5310's windowed write check (its inW and written_win; here inWin lo hi over one 48-byte region whose offset 40 is the return address). New in the proof: one keep predicate whose window (none, the RBX slot, the 40-byte frame) is chosen by the branch outcomes, the slot and frame read back as entry bytes, and all seven rejection exits returning through the same symbolic load at offset 40, the entry's retOf. The x86-64 partition differs from the AArch64 one: the count-width and work-count tests are separate branches (8, 10; one CCMP, 12, on AArch64), null and misaligned pointers merge through sete/setne/orb on 8-bit registers (18, 25), and the dispatch runs past the frame to the callq (40, 42); #6449 stops before the AArch64 frame is allocated, when nothing is stored yet, so it carries full memory equality. Upstream's leanvmVerify_spec is Eventually-based: no step count, nothing about intermediate states. Consumer: formal/Proofs/lean_vm_asm/TCB.md:53, the VM verifier's own TCB: 'The memory conclusion is at return, not a claim about all intermediate states. `Eventually` puts no bound on instruction count'. This record constrains both for x86-64 leanvm_verify up to its call.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/6449",
+      "relationship": "Credited AArch64 twin (misaka-eth): VmClock.dispatch, exact step counts of the same entry screen on AArch64, with data memory, SP and X30 equal to their entry values before each step because the AArch64 routine stores nothing before its frame. This record is its x86-64 adaptation: the same statement shape (Nat.repeat guard, classical step choice), its counted executor go/go_sound re-proved on the x86-64 symbolic executor, and the frame obligation x86-64 adds. Its root lives in the AArch64 environment, which cannot be imported beside Kraken's x86-64 syntax (both declare instHashableConstExpr.hash), so it is cited, not declared."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm_asm/NativeRustcVmX64/Top/Leanvm.lean#L198-L205",
+      "relationship": "Upstream x86-64 contract leanvmVerify_spec for the same code, Eventually-based under LeanvmVerifyPre. It reaches the call with the same registers and the public input copied to the frame (T12 in Top/Leanvm/Call.lean), and its rejections return with memory unchanged outside the 801,568-byte working area and an 18,768-byte stack frame (Fin in Top/Leanvm/Exit.lean). It gives no step count and no per-step window. The test lemmas cond_b0, cond_b1, and7_eq, nz_eq, cond_area and cond_b10 (Top/Leanvm/Basic.lean#L39-L105) and low8_replaceLow (Transcript/Arith.lean) are adapted with credit; cond_area is generalized to any bytes above the flag bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/5310",
+      "relationship": "Credited (helvb): exact Kraken step counts and per-step memory confinement of seven x86-64 signature functions (memcpy, memset, keccak_f, hash, update, finalize, tree_fold) for the same TCB items. leanvm_verify is not among them. Its stepExact and labelAddr lemmas are reused as step_instr and label_addr, and its windowed write check (inW, written_win: every symbolic write inside a window, hence SameOutside at every step) is adapted as inWin and written_win."
+    }
+  ],
+  "research_direction": "leanVM assembly TCB: instruction count and intermediate states of the VM entry screen",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "x86-64 leanvm_verify assembly",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/rustc_vm/vm/asm/vm-x86_64.s#L18946-L19020",
+        "relationship": "The routine from its label through the callq; the statement's code literal is its ingested form. Checked locally to equal the first 60 directives of the ingested NativeRustcVmX64.Vm.LeanvmVerify.code.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      },
+      {
+        "title": "leanVM verifier machine-code TCB: what the theorems leave open",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm_asm/TCB.md#L53",
+        "relationship": "'The memory conclusion is at return, not a claim about all intermediate states. `Eventually` puts no bound on instruction count': the two items this record constrains for leanvm_verify's x86-64 entry.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      },
+      {
+        "title": "Upstream x86-64 leanvm_verify proof",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Proofs/lean_vm_asm/NativeRustcVmX64/Top/Leanvm/Basic.lean#L39-L105",
+        "relationship": "Test lemmas adapted for the seven branch conditions, as described in prior_art.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      },
+      {
+        "title": "x86-64 bridge definitions",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/formal/Bridge/Elf/X64/Basic.lean#L28-L69",
+        "relationship": "rspOf, retOf, calleeSaved, Kept, Saved, Mapped, BytesAt, InRange and SameOutside, which the statement uses.",
+        "priority_evidence": "Public pinned upstream source predates this record."
+      }
+    ],
+    "discovery_basis": "Scouted as the untwinned x86-64 side of credited #6449. Hand-counted the pinned routine, then took the counts from Lean's go computations (the record's numbers are Kraken's). Checked that upstream's NativeRustcVmX64 Leanvm proof has no step counts or per-step frame, and that leanVM commits after the pin change this proof only in the work-count constant (129000 on main) and add no step count or per-step frame. On 2027-01-02 searched this track's PRs in all states, titles and bodies, for leanvm_verify, entry screen, VmClock, NativeRustcVmX64, 6449, early-return and dispatch clock, and listed the newest 40 (through #6899). Searches may miss unindexed work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-verify-x86-entry-screen.json",
+    "reproduce": "pnp check research/submissions/leanvm-verify-x86-entry-screen.json --lean (verified-ethereum protocol 7342b87f, image 7e0e8499; imports Elf.X64.Sym, Bridge.Elf.X64.Spec.Mem, Bridge.Elf.Infix and Kraken.X64.Parser at leanVM 10faa2fc)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "Claude Opus 5.5",
+      "harness": "Claude Code"
+    },
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted Lean 4 proof (Claude Code): statement, the per-path windows and the x86-64 path proof, and the record. Counted executor and proof structure adapted from #6449 (misaka-eth); step_instr, label_addr and the windowed write check (inWin, written_win) adapted from #5310 (helvb); branch-test lemmas adapted from the leanVM contributors' NativeRustcVmX64 Leanvm proof."
+  },
+  "limitations": "Scope: the first 60 ingested directives of x86-64 leanvm_verify at leanVM 10faa2fc (through the callq), inlined as a literal parsed by Kraken's x86-64 parser because the verifier image does not build the NativeRustcVmX64 code modules; the literal was checked against the upstream ingestion locally, not in the artifact. Kraken@6930e39c's x86-64 semantics and the bridge's memory model are trusted, and so are the assembler, linker and loader. The Host is arbitrary but must place the code. The dispatch path stops at the callq: nothing is claimed about verify, the return from it, or the final verdict. Not claimed: first arrival at the return address, hardware timing, access permissions, AArch64 (credited #6449; Kraken's AArch64 and x86-64 syntax modules cannot share a Lean environment). The counts are for the pinned assembly; on upstream main the work-count immediate is 129000 instead of 100196 and the record does not cover that build. The precondition asks for the 48 bytes from RSP - 40 to be mapped on every path, including the early rejections that read only the return slot."
+}
