@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact length and bit-indexed subset-product formula for Annex D novelBasis in leanVM WHIR",
+  "claim": "Proves on LeanVM.Protocol.Verifier (Spec.Verifier.Whir): (1) subspaceAtAux preserves input list length exactly; (2) whenever 2^what.length <= count, novelBasis what count has exact length 2^what.length; and (3) every entry c < 2^what.length of novelBasis what count equals the exact bit-indexed subset product over the active bits of c in what.",
+  "novelty": "First formal proof establishing the closed-form subset-product semantics of Annex D's doubling construction novelBasis in leanVM's WHIR verifier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8f/formal/Spec/Verifier/Whir.lean",
+      "relationship": "Defines subspaceAtAux and novelBasis with no formal length or subset-product correctness proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/tree/research",
+      "relationship": "Zero overlap with existing PRs proving novelBasis subset-product semantics."
+    },
+    {
+      "reference": "https://lean-lang.org/",
+      "relationship": "Formalized in pinned Lean 4.36.0."
+    }
+  ],
+  "research_direction": "Novel-basis polynomial evaluation correctness in leanVM's WHIR verifier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8f/formal/Spec/Verifier/Whir.lean",
+        "title": "leanVM Spec/Verifier/Whir.lean",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines subspaceAtAux and novelBasis.",
+        "priority_evidence": "Pinned leanVM commit 10faa2fcad8f in verified-ethereum Policy v7."
+      }
+    ],
+    "discovery_basis": "Proves cutoff absence when count >= 2^|what|, then inducts on the doubling fold tracking the bit index shift via Nat.testBit_mod_two_pow."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-whir-novel-basis-length-and-subset-product.json",
+    "reproduce": "open-agent check research/submissions/leanvm-whir-novel-basis-length-and-subset-product.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8714523a9EcB470d45ca5d470D089BFa44271068",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves VeWhirNovelBasisExact.result establishing length and subset-product correctness for novelBasis."
+  },
+  "limitations": "Covers the full-basis regime 2^what.length <= count."
+}
